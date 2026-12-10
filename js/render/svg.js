@@ -84,7 +84,7 @@
       if (r.assoc) s += `<path${attrs(e.id, e.line)} d="M${f1(r.assoc.from[0])},${f1(r.assoc.from[1])} L${f1(r.assoc.to[0])},${f1(r.assoc.to[1])}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}" stroke-dasharray="6 4"/>`;
       heads += marker(e.left, pts[0], pts[1], p) + marker(e.right, pts[pts.length - 1], pts[pts.length - 2], p);
       const L = r.label;
-      if (L && e.text) {
+      if (L && e.text && !e.ownLabel) { // (ownLabel: a sub-language draws the text, in R.marks)
         const size = look.size || W.place.LABEL_SIZE;
         const o = { size, bold: look.bold, italic: look.italic, fill: p.text };
         const lines = e.text.split('\n');
@@ -105,6 +105,7 @@
     }
     for (const q of R.ports || []) heads += `<rect${attrs(q.node, q.line)} x="${f1(q.x)}" y="${f1(q.y)}" width="10" height="10" fill="${COLORS.fill}" stroke="${COLORS.ink}" stroke-width="1.3"/>`;
     for (const l of R.ends) labels += text(l.x + l.w / 2, l.y + l.h / 2 + 4, l.txt, { anchor: 'middle', size: W.place.END_SIZE });
+    labels += (R.marks || []).join(''); // what a sub-language draws on top
     s += heads + labels + '</g></svg>\n';
     return { svg: s, width: Wd, height: Ht, offset: [ox, oy] };
   }

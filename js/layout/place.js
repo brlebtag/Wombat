@@ -65,6 +65,9 @@
   }
 
   function place(model, opt = {}) {
+    // a sub-language may place its diagrams itself (UML's sequence diagram), or add to this layout (opt.plain: this one)
+    const lang = W.languages[model.lang];
+    if (lang && lang.place && !opt.plain) return lang.place(model, opt);
     const dir = model.dir || 'down';
     const flipY = dir === 'up', flipX = dir === 'left';
     const byId = new Map(model.nodes.map((n) => [n.id, n]));
@@ -96,6 +99,7 @@
       const lines = L.text ? L.text.split('\n') : [];
       const size = (e.look && e.look.size) || LABEL_SIZE;
       let lab = lines.length ? { w: Math.ceil(Math.max(...lines.map((l) => T.width(l, { size, bold: e.look && e.look.bold, italic: e.look && e.look.italic })))) + 4 + (L.readDir ? 12 : 0), h: lines.length * T.lineHeight(size) - 2 } : null;
+      if (lab && e.labelExtra) lab = { w: lab.w + e.labelExtra, h: lab.h }; // room for what a sub-language draws beside the text
       if (e.assocClass && lab) { // a box on the line and a text: the text near the line, the box farther
         const b = byId.get(e.assocClass).box;
         e.textRoom = lab;

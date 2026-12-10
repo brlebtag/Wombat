@@ -481,3 +481,17 @@ Built on 10/12/2026.
 - **The checks**, each an error that says what to write: the lines of use case diagrams (actor to use case, «include» and «extend» between use cases, `at=` names an extension point, generalization of two of a kind), the nodes of an activity (initial, final, decision, merge, fork, join, nodes in partitions), and the transitions of a state machine (initial, final, terminate, fork and join, guards closed, one initial and one history per block, states in regions).
 
 **Not drawn yet:** entry and exit points on the border of their state; a transition from a state to a state inside it; partitions inside partitions; an action with several pins on one side.
+
+## How it turned out: stage 5, UML interactions (0.5.0)
+
+Built on 10/12/2026.
+
+- **The sequence diagram has its own layout** (`js/uml/sequence.js`), as the proposal said: lifelines are columns in the order of the code, messages are rows in the order of the code, time goes down. The columns are as far apart as the texts of the messages between them need. A call with a block gets an activation bar (nested calls shift to the right); `return` answers it and ends the bar. `create` draws the head of a lifeline at its row, `destroy` ends it with an X; lost and found messages end and start at a black dot.
+- **A sub-language can now place its diagrams itself** (`place` in `W.languages`), or add to the layered layout (the communication diagram calls it with `plain`, then draws its arrows). The drawing gained `R.marks` (what a sub-language draws on top) and `ownLabel` (a line whose text the sub-language draws); a group can be an `overlay` (a fragment is drawn over the lifelines on purpose, so the checks do not count it as an overlap).
+- **Fragments** are frames with UML's operator in the corner. The first picture put the frame's edge on the activation bar of its first lifeline, with the tag over the bar. UML puts the tag left of the first lifeline and the guard right of it, on the same row: Wombat does that now, and keeps the room for the tag between the columns.
+- **The communication diagram** (`js/uml/communication.js`) uses the layered engine for the objects and links; after the layout, each group of messages that goes one way along a link gets a small arrow, parallel to the link, with the numbered texts beside it.
+- **A type after " : "** (`lifeline cache : Cache <<service>>`) is now read as words, so keywords and options can follow it.
+- **The plan's examples** used lifelines and objects that were never declared (`receipt`, `mail`, `bank`); in Wombat every name is declared, so the examples declare them. A sequence diagram is drawn in its `sd` frame unless `frame=off`, as UML draws it.
+- **The checks**, each an error that says what to write: the place of `return`, nothing after `destroy` or before `create`, `else` and `and`, empty fragments, the bounds of a loop, what a `ref` covers; the numbers of the communication messages and their links.
+
+**Not drawn yet:** messages that take time, gates, a `return` in each part of an `alt`, a link of an object to itself, and turning a sequence diagram into a communication diagram.

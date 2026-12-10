@@ -1,0 +1,18 @@
+diagram uml communication "Checkout messages"
+
+actor customer : Customer
+object web : WebShop
+object orders : OrderService
+object bank : PaymentGateway
+object mail : MailService
+
+customer -- web
+web -- orders
+orders -- bank
+web -- mail
+
+1 customer -> web : checkout(cart)
+1.1 web -> orders : place(cart)
+1.1.1 orders -> bank : charge(total)
+1.2 [ok] web ->> mail : confirm(order)
+1.3 web -> customer : showReceipt()

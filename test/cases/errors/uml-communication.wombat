@@ -1,0 +1,18 @@
+diagram uml communication
+# expect: uml-communication.wombat:12:3 error: a and b are already linked (line 11).
+# expect: uml-communication.wombat:14:1 error: the number 1 is already used (line 13). Each message has
+# expect: uml-communication.wombat:15:5 error: a message runs along a link, and a and c have none. Add
+# expect: uml-communication.wombat:16:1 error: a message has its number first: 1 x a -> b
+# expect: uml-communication.wombat:17:1 error: a message has its number first: 1 a -> b
+# expect: uml-communication.wombat:18:1 error: "2.x" is not a number of a message. Write 1, 2, 2.1, 2a
+object a : A
+object b : B
+object c : C
+a -- b
+a -- b
+1 a -> b : one()
+1 a -> b : again()
+2 a -> c : two()
+x a -> b : three()
+a -> b : four()
+2.x b -> a : five()

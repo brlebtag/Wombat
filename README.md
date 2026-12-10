@@ -29,7 +29,7 @@ Order "1" *-- "1..*" OrderLine
 - **The same picture everywhere:** a web page that opens with no installs, and a command line, give the same SVG and PNG, byte for byte.
 - **Checks for Claude:** `--check`, `--info`, `--at` and `--diff` let Claude check a diagram before a person looks at it.
 
-**Status:** version 0.4.0 has `diagram free`, the UML structure diagrams (`uml class`, `uml object`, `uml package`, `uml component`, `uml deployment`) and three behavior diagrams (`uml usecase`, `uml activity`, `uml state`), the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`) and a simple page. The sequence and communication diagrams come next. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
+**Status:** version 0.5.0 has `diagram free`, the UML structure diagrams (`uml class`, `uml object`, `uml package`, `uml component`, `uml deployment`) the behavior diagrams (`uml usecase`, `uml activity`, `uml state`) and the interactions (`uml sequence`, `uml communication`), the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`) and a simple page. The studio (the page, with projects, themes and help) comes next. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
 
 ## Try it
 

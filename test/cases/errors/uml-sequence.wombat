@@ -1,0 +1,40 @@
+diagram uml sequence direction=right
+# expect: uml-sequence.wombat:1:1 error: a sequence diagram always goes down, in the order of the code:
+# expect: uml-sequence.wombat:17:1 error: "return" answers a call: write it in the block of the call,
+# expect: uml-sequence.wombat:20:3 error: the return ends the call: nothing comes after it in the block.
+# expect: uml-sequence.wombat:23:3 error: an asynchronous message (->>) has no answer. Use a call (->)
+# expect: uml-sequence.wombat:25:3 error: "=>" is not a message of a sequence diagram. Write a -> b :
+# expect: uml-sequence.wombat:26:6 error: "d" is not declared. Did you mean a? Declare it at the top:
+# expect: uml-sequence.wombat:29:3 error: "else" is for alt. Start another fragment after the "}" of
+# expect: uml-sequence.wombat:32:6 error: the loop runs at least 5 times and at most 3: the minimum is
+# expect: uml-sequence.wombat:37:1 error: this alt holds no message. Put messages in its block, or remove
+# expect: uml-sequence.wombat:39:1 error: say which lifelines the ref covers: ref Other over=a,b
+# expect: uml-sequence.wombat:36:1 error: c was destroyed (line 35): nothing happens on its lifeline
+# expect: uml-sequence.wombat:40:10 error: b is used at line 18, before it is created here. Move the
+lifeline a : A
+lifeline b : B
+lifeline c : C
+return x
+a -> b : one() {
+  return y
+  b -> c : two()
+}
+a ->> b : three() {
+  return z
+}
+a => b : four()
+a -> d : five()
+opt {
+  a -> b : six()
+} else {
+  a -> c : seven()
+}
+loop 5..3 {
+  a -> b : eight()
+}
+destroy c
+a -> c : nine()
+alt [ok] {
+}
+ref Other
+create a -> b : B()

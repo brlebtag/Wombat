@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.4.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md).
+Everything Wombat 0.5.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md).
 
 ## The file
 
@@ -28,6 +28,8 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml usecase` | actors, use cases, the subject (goes across) |
 | `uml activity` | actions, decisions, forks, partitions |
 | `uml state` | states, transitions, pseudostates, regions |
+| `uml sequence` | lifelines, messages in the order of time, fragments (its own layout; always down; in the frame `sd` unless `frame=off`) |
+| `uml communication` | objects, links, numbered messages along the links |
 
 ## diagram free
 
@@ -151,6 +153,32 @@ The three behavior diagrams ([the chapter](05-uml-behavior.md)). Every name is d
 **Checks:** use case: an association joins an actor and a use case; `<<include>>` and `<<extend>>` join two use cases with a dashed arrow; `at=` names a point of the extended use case; actors are outside the subject. Activity: nothing into an initial node, nothing out of a final node; every flow out of a decision has a guard, at most one `[else]`; one flow into a decision, a fork; one flow out of a merge, a join; with partitions, every node is in one. State: nothing into an initial state, and its line has no trigger and no guard; nothing out of a final state or a terminate; no trigger and no guard out of a fork or into a join; one initial state and one history of each kind per block; with regions, every state is in a region.
 
 **Not drawn yet:** entry and exit points on the border, a line from a state to a state inside it, partitions in partitions.
+
+## diagram uml sequence, communication
+
+The two interaction diagrams ([the chapter](06-uml-interactions.md)).
+
+| Sequence | Means |
+|---|---|
+| `lifeline web : WebShop`, `lifeline :Server`, `actor customer : Customer` | a column (declared outside the blocks; <<keywords>> and options after the type) |
+| `a -> b : call(x)`, with `{ … }` | a call; the block is the activation of b |
+| `a ->> b : signal` | an asynchronous message |
+| `return value` | the answer, last in the block of a call |
+| `create a -> b : B()`, `destroy b` | b starts at this row; b ends here |
+| `a -> a : m()`, `a ->> * : m`, `* ->> a : m` | to itself; lost; found |
+| `alt [g] { } else [h] { }`, `opt [g] { }`, `loop 1..3 [g] { }`, `par { } and { }`, `break [g] { }`, `critical`, `neg`, `assert`, `strict`, `seq`, `ignore m1, m2 { }`, `consider m1, m2 { }` | fragments |
+| `ref Name(args) [over=a,b]` | a reference to another interaction, over the lifelines it uses |
+| `note "Text." on a` | a note beside a lifeline, at this row |
+
+| Communication | Means |
+|---|---|
+| `object web : WebShop`, `actor customer : Customer` | an object |
+| `a -- b` | a link |
+| `1.2 [guard] a -> b : text`, `2a a ->> b : text`, `3*[i=1..n] a -> b : text` | a numbered message along the link of a and b |
+
+**Checks:** sequence: `return` in the block of a call, once, last; nothing after a `destroy` or before a `create`; `else` only in `alt`, `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses; no `direction`, `rank`, `place` or `align`. Communication: every message has a number (`1`, `2.1`, `2a`), used once; it runs along a link.
+
+**Not drawn yet:** messages that take time, gates, a `return` in each part of an `alt`; a link of an object to itself.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 

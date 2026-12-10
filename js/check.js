@@ -65,6 +65,7 @@
       const a = m.groups[i], c = m.groups[j];
       const ba = R.clusters[a.id], bc = R.clusters[c.id]; if (!ba || !bc) continue;
       if (ancestors(a.id).includes(c.id) || ancestors(c.id).includes(a.id)) continue;
+      if (a.overlay || c.overlay) continue; // a frame drawn over others on purpose (UML's fragments)
       if (boxesHit(shrink(ba, 1), shrink(bc, 1))) { overlaps++; problems.push({ kind: 'groupOn', a, b: c }); }
     }
     // texts on boxes, on other texts, on other lines

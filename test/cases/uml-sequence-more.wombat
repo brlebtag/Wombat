@@ -1,0 +1,25 @@
+diagram uml sequence "Sync" frame=off
+
+lifeline app : App
+lifeline cache : Cache <<service>>
+lifeline :Server
+
+* ->> app : wake
+app -> app : refresh() {
+  app -> cache : get(key) {
+    note "Hits most of the time." on cache
+    return value
+  }
+}
+par {
+  app ->> :Server : push(change)
+} and {
+  opt [cache is old] {
+    loop [more pages] {
+      app -> :Server : page(n) {
+        return items
+      }
+    }
+  }
+}
+app ->> * : log(done)

@@ -1,0 +1,28 @@
+diagram uml sequence "Checkout"
+
+actor customer : Customer
+lifeline web : WebShop
+lifeline orders : OrderService
+lifeline receipt : Receipt
+lifeline bank : PaymentGateway
+lifeline mail : MailService
+
+customer -> web : checkout(cart) {
+  web -> orders : place(cart) {
+    create orders -> receipt : Receipt(order)
+    loop 1..3 [not charged] {
+      orders -> bank : charge(total) {
+        return result
+      }
+    }
+    alt [result.ok] {
+      orders ->> mail : sendConfirmation()
+    } else {
+      orders -> orders : cancel()
+    }
+    destroy receipt
+    return order
+  }
+  return page
+}
+ref Login(customer) over=customer,web
