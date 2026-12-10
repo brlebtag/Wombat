@@ -1,0 +1,8 @@
+diagram free "The lines"
+# The heads of a line: > arrow, |> triangle, * filled diamond, o diamond, x cross. Dots make it dashed.
+whole *-- part : filled diamond
+team "1" o-- "0..*" member : diamond
+child --|> parent : triangle
+client ..> service : dashed arrow
+a <-> b : both ways
+cause --x blocked : cross

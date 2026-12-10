@@ -1,0 +1,24 @@
+diagram free "A web app"
+# Groups inside groups, and a hint: the two stores on the same layer.
+node user "User" shape=person
+group cloud "Cloud" {
+  group front "Front" {
+    node cdn "CDN" shape=cloud
+    node web "Web server" shape=rounded
+  }
+  group back "Back" {
+    node api "API" shape=hexagon
+    node queue "Jobs" shape=queue
+    node worker "Worker"
+  }
+  node db "Database" shape=cylinder
+  node files "Files" shape=folder
+}
+user -> cdn : HTTPS
+cdn -> web
+web -> api : REST
+api -> queue -> worker
+api -> db : SQL
+worker -> files
+worker -> db
+rank same db files

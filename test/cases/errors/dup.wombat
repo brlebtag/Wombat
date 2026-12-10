@@ -1,0 +1,4 @@
+diagram free
+# expect: dup.wombat:4:6 error: "a" is already declared (line 3)
+node a
+node a

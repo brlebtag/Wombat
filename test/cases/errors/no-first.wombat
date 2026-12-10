@@ -1,0 +1,2 @@
+# expect: no-first.wombat:2:1 error: the first line must say the kind of diagram
+a -> b

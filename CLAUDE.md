@@ -2,7 +2,7 @@
 
 A diagram language with automatic layout: you declare the parts and how they connect, and Wombat places them and draws the lines. A web page (HTML, CSS and plain JavaScript, no dependencies, no build) and a command line (Node 18+, no dependencies) run the same files of `js/`, so the picture is the same, byte for byte. It has sub-languages: `diagram free` (any shape, any line) and `diagram uml …` (strict UML, following [uml-diagrams.org](https://www.uml-diagrams.org/)). It is a sibling of the Weasel (drawing with code) and the Ferret (music with code), and follows their rules.
 
-**Status:** a proposal. Nothing is built yet. Start with [the plans](docs/plans/README.md).
+**Status:** being built, stage by stage (see [the plans](docs/plans/README.md)). The guide is in [`docs/guide/`](docs/guide/README.md). `npm test` runs the checks; `node cli/wombat.js file.wombat --check` checks a diagram.
 
 ## How the work goes
 

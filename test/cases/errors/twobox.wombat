@@ -1,0 +1,3 @@
+diagram free
+# expect: twobox.wombat:3:8 error: two boxes with no line between them
+a -> b c

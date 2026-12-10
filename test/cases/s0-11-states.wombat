@@ -1,0 +1,25 @@
+diagram free "Connection states"
+node closed "Closed" shape=rounded
+node listen "Listen" shape=rounded
+node synrcv "SYN received" shape=rounded
+node synsent "SYN sent" shape=rounded
+node est "Established" shape=rounded
+node fin1 "FIN wait 1" shape=rounded
+node fin2 "FIN wait 2" shape=rounded
+node wait "Time wait" shape=rounded
+node closew "Close wait" shape=rounded
+node last "Last ACK" shape=rounded
+closed -> listen : open
+closed -> synsent : connect
+listen -> synrcv : SYN
+synsent -> est : SYN+ACK
+synrcv -> est : ACK
+listen -> closed : close
+synsent -> closed : timeout
+est -> fin1 : close
+est -> closew : FIN
+fin1 -> fin2 : ACK
+fin2 -> wait : FIN
+wait -> closed : timeout
+closew -> last : close
+last -> closed : ACK

@@ -1,0 +1,12 @@
+# The Wombat guide
+
+Wombat draws diagrams from text. You write the parts and how they connect; Wombat places them and draws the lines.
+
+1. [Your first diagram](01-first-diagram.md): install nothing, write five lines, get a picture.
+2. [Free diagrams](02-free.md): every shape, every line, groups, notes, styles and the layout hints.
+3. [The reference](20-reference.md): every statement, option and command on one page.
+
+Wombat runs in two places that give the same picture, byte for byte:
+
+- **the page:** open `index.html` (straight from the disk, or with `npm run web`), write on the left, see the diagram on the right;
+- **the command line:** `node cli/wombat.js diagram.wombat` writes `diagram.svg` next to it. It needs Node 18 or newer, and nothing else.

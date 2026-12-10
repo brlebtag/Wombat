@@ -1,0 +1,8 @@
+diagram free "Place and align"
+a -> b -> c
+a -> d
+note "beside" on c
+place d left of b
+place x below c
+align a c
+x -> y weight=0 : no pull

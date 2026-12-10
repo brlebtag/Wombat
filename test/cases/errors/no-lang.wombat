@@ -1,0 +1,2 @@
+diagram flow
+# expect: no-lang.wombat:1:9 error: "flow" is not a kind of diagram

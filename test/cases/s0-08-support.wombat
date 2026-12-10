@@ -1,0 +1,19 @@
+diagram free "Support flow" direction=right
+node start "Ticket arrives" shape=pill
+node triage "Triage" shape=diamond
+node bot "Answer with a template"
+node human "Send to a person"
+node vip "Paying customer?" shape=diamond
+node fast "Answer in 1 hour"
+node slow "Answer in 1 day"
+node done "Closed" shape=pill
+start -> triage
+triage -> bot : known problem
+triage -> human : new problem
+human -> vip
+vip -> fast : yes
+vip -> slow : no
+bot -> done
+fast -> done
+slow -> done
+done ..> triage : reopened

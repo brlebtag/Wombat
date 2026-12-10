@@ -1,0 +1,10 @@
+diagram free "Loops and chains"
+node s "Start" shape=pill
+s -> s : retry
+s -> s : again
+s -> t -> u -> s : back
+group g "Group" {
+  group h "Inner" {
+    node u "Up"
+  }
+}

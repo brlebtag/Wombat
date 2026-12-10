@@ -1,0 +1,4 @@
+diagram free
+# expect: style.wombat:4:8 error: there is no style "wran". Did you mean warn?
+style warn fill=red
+node a style=wran

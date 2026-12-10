@@ -1,0 +1,32 @@
+diagram free "Cloud network"
+node users "Users" shape=person
+node dns "DNS" shape=hexagon
+group cloud "Cloud" {
+  node cdn "CDN"
+  group region "Region us-east" {
+    node lb "Load balancer"
+    group vpc "VPC" {
+      group pub "Public subnet" {
+        node nat "NAT gateway"
+        node bastion "Bastion"
+      }
+      group priv "Private subnet" {
+        node app1 "App server 1"
+        node app2 "App server 2"
+        node db "Database" shape=cylinder
+      }
+    }
+  }
+  node s3 "Object storage" shape=cylinder
+}
+users -> dns
+users -> cdn
+cdn -> s3
+cdn -> lb
+lb -> app1
+lb -> app2
+app1 -> db
+app2 -> db
+app1 -> nat
+app2 -> nat
+bastion -> app1

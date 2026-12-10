@@ -1,0 +1,3 @@
+diagram free
+# expect: font.wombat:3:6 warning: "a" has letters that the font inside Wombat does not have
+node a "日本"

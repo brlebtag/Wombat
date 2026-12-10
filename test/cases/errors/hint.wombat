@@ -1,0 +1,5 @@
+diagram free
+# expect: hint.wombat:5:1 warning: this hint contradicts the lines
+a -> b
+b -> c
+place a below c

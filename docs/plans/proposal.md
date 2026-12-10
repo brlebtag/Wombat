@@ -247,7 +247,7 @@ shop.wombat:18:1 warning: 6 crossings between "sales" and "billing". Try directi
 
 ## The page
 
-The same page as the siblings, in English:
+The same page as the siblings, in English. **The studio follows the Weasel closely** (asked on 10/12/2026): a Help menu with the shortcuts, the Code / Image views, many projects kept in the browser, menus with icons, and the studio themes.
 
 - the code on one side and the diagram on the other, redrawn as you type; three views (**Code**, **Split**, **Diagram**) with dividers you can drag;
 - menus (File, Edit, View, Help), the themes Dark, Light and System, examples, and many diagrams kept in the browser, with a `.zip` of all;
@@ -407,3 +407,33 @@ Two bugs found on the way:
 **Improvised on the side:** `zoom.js` enlarges a piece of an SVG so I can look at the details (where an arrowhead is, whether two lines lie on each other). It belongs to the eyes of stage 2, as an option of the command line.
 
 **Decided on 10/12/2026: our own engine.** ELK stays in the prototype as a yardstick for the next stages. Next comes stage 1, which waits for its own go ahead.
+
+## How it turned out: stage 1, the core and free (0.1.0)
+
+Built on 10/12/2026, with the go ahead for all the stages.
+
+**What is in it:**
+
+- **The shared reader** (`js/core/read.js`, `common.js`): lines, blocks `{ }`, quoted texts, options, labels after ` : `, comments; every error with file, line and column, and "did you mean" (two swapped letters count as one mistake). The first line picks the sub-language.
+- **`diagram free`, complete** (`js/free/free.js`): the 14 shapes, lines with heads on either end, dashed lines, chains, texts at the ends, labels, loops, groups inside groups, notes on boxes, styles, and boxes made on the fly.
+- **The font widths** (`js/text/inter.js`, made by `tools/font.js` from Inter 4.1): the layout measures every word the same in Node and in the browser. The outlines are already in `js/text/inter-outlines.js`, for the PNG of stage 2.
+- **The engine** (`js/layout/`): the prototype, cleaned up, plus the hints. `rank same` (with lines along the layer: straight from side to side, or turning under the boxes), `place … below/above/left of/right of`, `align`, `weight=0`, and the four directions (`up` and `left` mirror `down` and `right`). A hint that contradicts the lines gives a warning and is left out.
+- **Lines end on the outline** of the diamond, the ellipse, the cloud, the cylinder and the others (each shape says which points are inside it).
+- **The SVG** (`js/render/`), with `data-id` and `data-line` on every part, so the page goes from a click to the line.
+- **The command line** (`cli/wombat.js`: `-o`, `--check`, `-q`), the local server (`cli/web.js`, with the folder mode of the Ferret), a simple page, 4 examples and 23 test cases (the free diagrams of stage 0 among them), compared byte for byte.
+
+**The browser and Node give the same SVG**, byte for byte: checked on the 4 examples (the same SHA-256).
+
+**What changed from the prototype:**
+
+- A line with no label spans one layer, not two (only a label needs a layer of its own). Diagrams got shorter, and on the stage 0 corpus the crossings went from 29 to 19 (ELK: 23). The observer (05) and the services (09) went to 0 crossings.
+- The name of a group slides along its top to the first place no line passes over.
+- Two loops on one box keep apart.
+
+**Still to do** (from stage 0, not done here):
+
+- Ordering moves that take a box and the middle points of its lines together (05-observer).
+- Coordinates that put a child under its parent more often (02-shapes).
+- With `direction=right`, the label of a line along a layer can sit on a line coming into the box (flat-right has one).
+
+**Improvised on the side:** to look at the SVGs I turned them into PNG with the Weasel's canvas (`@napi-rs/canvas`), in the scratchpad. Stage 2 replaces that with Wombat's own PNG and `--png`.

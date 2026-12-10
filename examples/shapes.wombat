@@ -1,0 +1,19 @@
+diagram free "The shapes" direction=right
+# Every shape of a free diagram, from left to right.
+node a "box"
+node b "rounded" shape=rounded
+node c "pill" shape=pill
+node d "ellipse" shape=ellipse
+node e "circle" shape=circle
+node f "diamond" shape=diamond
+node g "hexagon" shape=hexagon
+node h "cylinder" shape=cylinder
+node i "cloud" shape=cloud
+node j "document" shape=document
+node k "person" shape=person
+node l "queue" shape=queue
+node m "folder" shape=folder
+node n "note" shape=note
+a -> b -> c -> d -> e
+f -> g -> h -> i -> j
+k -> l -> m -> n

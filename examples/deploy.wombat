@@ -1,0 +1,18 @@
+diagram free "Deploy"
+# From a push to production. Run: wombat examples/deploy.wombat
+style warn fill=#fde2e1 stroke=#c0392b
+
+node dev "Developer" shape=person
+node repo "Git" shape=cylinder
+group ci "CI" {
+  node build "Build" shape=rounded
+  node test "Test" shape=diamond
+}
+node prod "Production" shape=cloud style=warn
+
+dev -> repo : push
+repo -> build -> test
+test -> prod : green
+test -> dev : red
+build -> build : retry
+note "Under one hour." on prod

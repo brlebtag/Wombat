@@ -1,0 +1,21 @@
+{
+  "name": "wombat",
+  "version": "0.1.0",
+  "description": "A diagram language with automatic layout: declare the parts and how they connect, and Wombat places them and draws the lines. A web page and a command line that give the same picture, byte for byte.",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "wombat": "cli/wombat.js"
+  },
+  "scripts": {
+    "web": "node cli/web.js",
+    "wombat": "node cli/wombat.js",
+    "test": "node tools/bump.js --check && node tools/examples.js --check && node test/regress.js",
+    "test:update": "node test/regress.js --update",
+    "examples": "node tools/examples.js",
+    "bump": "node tools/bump.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

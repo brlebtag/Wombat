@@ -1,0 +1,185 @@
+/* Wombat — what every sub-language shares: the first line ("diagram …"), options, the line operators that look
+   like the drawing (-> --|> *-- ..>), styles, notes and the layout hints (rank same, place, align). */
+(function (W) {
+  'use strict';
+  const { diag, closest } = W;
+
+  // ---- the sub-languages register here: W.languages['free'], W.languages['uml class'], … ----
+  W.languages = W.languages || {};
+
+  // ---- line operators: an optional head, a solid (-) or dashed (..) line, an optional head ----
+  const LEFT = { '<|': 'triangle', '<': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross' };
+  const RIGHT = { '|>': 'triangle', '>': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross' };
+  const OP = /^(<\||<|\*|o|x)?(-+|\.{2,})(\|>|>|\*|o|x)?$/;
+  function parseOp(w) {
+    const m = OP.exec(w);
+    if (!m) return null;
+    return { left: m[1] ? LEFT[m[1]] : null, right: m[3] ? RIGHT[m[3]] : null, dashed: m[2][0] === '.', text: w };
+  }
+
+  // ---- names ----
+  const ID = /^[\p{L}_][\p{L}\p{N}_.-]*$/u;
+  const isId = (w) => ID.test(w) && !OP.test(w);
+
+  // ---- colors: #rgb, #rrggbb or a name of CSS (js/core/colors.js) ----
+  const isColor = (v) => /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || Object.prototype.hasOwnProperty.call(W.colorNames, String(v).toLowerCase());
+
+  // ---- the style properties, for boxes, groups and lines ----
+  const STYLE_KEYS = {
+    fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool',
+  };
+  function styleValue(k, v, st, tok, ctx) {
+    const kind = STYLE_KEYS[k];
+    if (kind === 'color') {
+      if (!isColor(v)) { ctx.error(st.line, tok.col, `"${v}" is not a color. Write #rgb, #rrggbb or a name such as red, blue, gray.`); return undefined; }
+      return v.toLowerCase();
+    }
+    if (kind === 'width' || kind === 'size') {
+      const n = Number(v);
+      const [lo, hi] = kind === 'width' ? [0.5, 8] : [8, 40];
+      if (!(n >= lo && n <= hi)) { ctx.error(st.line, tok.col, `${k}=${v}: use a number from ${lo} to ${hi}.`); return undefined; }
+      return n;
+    }
+    if (kind === 'bool') {
+      if (v === '' || v === 'true' || v === 'yes') return true;
+      if (v === 'false' || v === 'no') return false;
+      ctx.error(st.line, tok.col, `${k}=${v}: use ${k}=true or ${k}=false.`); return undefined;
+    }
+    return v;
+  }
+
+  // the options of a statement, checked against what it accepts: { name: 'color'|'width'|… or a list of words }
+  function readOptions(st, toks, accepts, ctx, what) {
+    const o = {};
+    for (const t of toks) {
+      if (t.t !== 'option') continue;
+      if (!(t.k in accepts)) {
+        const near = closest(t.k, Object.keys(accepts));
+        ctx.error(st.line, t.col, `${what} has no option "${t.k}".${near ? ` Did you mean ${near}=?` : ''} It accepts: ${Object.keys(accepts).join(', ')}.`);
+        continue;
+      }
+      const a = accepts[t.k];
+      if (Array.isArray(a)) {
+        if (!a.includes(t.v)) { const near = closest(t.v, a); ctx.error(st.line, t.col, `${t.k}=${t.v} is not known.${near ? ` Did you mean ${t.k}=${near}?` : ''} Use one of: ${a.join(', ')}.`); continue; }
+        o[t.k] = t.v;
+      } else if (a === 'style') {
+        if (!ctx.styles[t.v]) { const near = closest(t.v, Object.keys(ctx.styles)); ctx.error(st.line, t.col, `there is no style "${t.v}".${near ? ` Did you mean ${near}?` : ''} Declare it first: style ${t.v} fill=… stroke=…`); continue; }
+        o.style = t.v;
+      } else if (a === 'number') {
+        const n = Number(t.v);
+        if (!Number.isFinite(n) || n < 0) { ctx.error(st.line, t.col, `${t.k}=${t.v}: use a number (0 or more).`); continue; }
+        o[t.k] = n;
+      } else if (a === 'text') o[t.k] = t.v;
+      else { const v = styleValue(t.k, t.v, st, t, ctx); if (v !== undefined) o[t.k] = v; }
+    }
+    return o;
+  }
+
+  // the look of an element: its style, then its own options on top
+  function lookOf(opts, ctx) {
+    const s = Object.assign({}, opts.style ? ctx.styles[opts.style] : {});
+    for (const k of Object.keys(STYLE_KEYS)) if (opts[k] !== undefined) s[k] = opts[k];
+    return s;
+  }
+
+  // ---- the context a sub-language builds the model in ----
+  function context(file, model) {
+    const ctx = {
+      file, model, styles: {},
+      error: (line, col, msg) => model.errors.push(diag('error', file, line, col, msg)),
+      warn: (line, col, msg) => model.warnings.push(diag('warning', file, line, col, msg)),
+    };
+    return ctx;
+  }
+
+  // style name k=v …
+  function readStyle(st, ctx) {
+    const name = st.toks[1];
+    if (!name || name.t !== 'word' || !isId(name.v)) { ctx.error(st.line, st.col, 'a style needs a name: style warn fill=#fde2e1 stroke=#c0392b'); return; }
+    const s = {};
+    for (const t of st.toks.slice(2)) {
+      if (t.t !== 'option') { ctx.error(st.line, t.col, `"${t.v || t.t}" is not an option. A style has only name=value pairs: ${Object.keys(STYLE_KEYS).join(', ')}.`); continue; }
+      if (!(t.k in STYLE_KEYS)) { const near = closest(t.k, Object.keys(STYLE_KEYS)); ctx.error(st.line, t.col, `a style has no "${t.k}".${near ? ` Did you mean ${near}?` : ''} It accepts: ${Object.keys(STYLE_KEYS).join(', ')}.`); continue; }
+      const v = styleValue(t.k, t.v, st, t, ctx);
+      if (v !== undefined) s[t.k] = v;
+    }
+    if (ctx.styles[name.v]) ctx.warn(st.line, name.col, `the style "${name.v}" was already declared; this one replaces it.`);
+    ctx.styles[name.v] = s;
+  }
+
+  // ---- layout hints: rank same a b …, place a below|above|left of|right of b, align a b … ----
+  function readHint(st, ctx) {
+    const w = st.toks.map((t) => (t.t === 'word' || t.t === 'string' ? t.v : null));
+    const ref = (i) => ({ id: w[i], line: st.line, col: st.toks[i].col });
+    const head = w[0];
+    if (head === 'rank') {
+      if (w[1] !== 'same' || st.toks.length < 4 || w.slice(2).some((x) => x === null)) { ctx.error(st.line, st.col, 'write: rank same A B (two or more names, on the same layer)'); return; }
+      ctx.model.hints.push({ kind: 'rank', ids: st.toks.slice(2).map((_, i) => ref(i + 2)), line: st.line, col: st.col });
+      return;
+    }
+    if (head === 'align') {
+      if (st.toks.length < 3 || w.slice(1).some((x) => x === null)) { ctx.error(st.line, st.col, 'write: align A B (two or more names, lined up across the layers)'); return; }
+      ctx.model.hints.push({ kind: 'align', ids: st.toks.slice(1).map((_, i) => ref(i + 1)), line: st.line, col: st.col });
+      return;
+    }
+    // place
+    let rel = null, k = 2;
+    if (w[2] === 'below' || w[2] === 'above') { rel = w[2]; k = 3; }
+    else if ((w[2] === 'left' || w[2] === 'right') && w[3] === 'of') { rel = w[2]; k = 4; }
+    if (!w[1] || !rel || !w[k] || st.toks.length !== k + 1) { ctx.error(st.line, st.col, 'write: place A below B (or above, left of, right of)'); return; }
+    ctx.model.hints.push({ kind: 'place', rel, a: ref(1), b: ref(k), line: st.line, col: st.col });
+  }
+
+  // after all the elements: the hints must name elements that exist
+  function checkHints(ctx, has, names) {
+    const ok = (r) => {
+      if (has(r.id)) return true;
+      const near = closest(r.id, names());
+      ctx.error(r.line, r.col, `"${r.id}" is not an element of this diagram.${near ? ` Did you mean ${near}?` : ''}`);
+      return false;
+    };
+    ctx.model.hints = ctx.model.hints.filter((h) => (h.kind === 'place' ? ok(h.a) & ok(h.b) : h.ids.map(ok).every(Boolean)));
+  }
+
+  // ---- the first line: diagram <sub-language> ["Title"] [direction=…] ----
+  const DIRS = ['down', 'right', 'up', 'left'];
+  function parse(text, file = 'diagram.wombat') {
+    const { statements, errors } = W.read(text, file);
+    const model = { file, lang: null, title: '', dir: 'down', nodes: [], groups: [], edges: [], hints: [], errors: errors.slice(), warnings: [] };
+    const first = statements[0];
+    const langs = Object.keys(W.languages);
+    if (!first || first.toks[0]?.v !== 'diagram') {
+      model.errors.push(diag('error', file, first ? first.line : 1, first ? first.col : 1,
+        `the first line must say the kind of diagram, for example: diagram free${langs.length > 1 ? `   (or: ${langs.filter((l) => l !== 'free').slice(0, 3).map((l) => 'diagram ' + l).join(', ')})` : ''}`));
+      return model;
+    }
+    const words = first.toks.filter((t) => t.t === 'word').map((t) => t.v);
+    let lang = null, used = 1;
+    if (W.languages[words.slice(1, 3).join(' ')]) { lang = words.slice(1, 3).join(' '); used = 3; }
+    else if (W.languages[words[1]]) { lang = words[1]; used = 2; }
+    if (!lang) {
+      const asked = words.slice(1, 3).join(' ') || '(nothing)';
+      const near = closest(asked, langs) || closest(words[1] || '', langs);
+      model.errors.push(diag('error', file, first.line, (first.toks[1] || first.toks[0]).col,
+        `"${asked}" is not a kind of diagram Wombat knows.${near ? ` Did you mean "diagram ${near}"?` : ''} Known: ${langs.join(', ')}.`));
+      return model;
+    }
+    model.lang = lang;
+    const ctx = context(file, model);
+    const rest = first.toks.slice(used);
+    for (const t of rest) {
+      if (t.t === 'string' && !model.title) model.title = t.v;
+      else if (t.t === 'option' && t.k === 'direction') {
+        if (DIRS.includes(t.v)) model.dir = t.v;
+        else { const near = closest(t.v, DIRS); ctx.error(first.line, t.col, `direction=${t.v} is not known.${near ? ` Did you mean direction=${near}?` : ''} Use: ${DIRS.join(', ')}.`); }
+      } else if (t.t === 'option') ctx.error(first.line, t.col, `the diagram line has no option "${t.k}". It accepts: direction=${DIRS.join('|')}.`);
+      else ctx.error(first.line, t.col, `"${t.v || t.t}" is not expected here. The first line is: diagram ${lang} "Title" direction=down`);
+    }
+    if (first.block || first.inline) ctx.error(first.line, first.col, 'the diagram line has no block: write the elements on the lines below it.');
+    W.languages[lang].build(statements.slice(1), ctx);
+    return model;
+  }
+
+  W.lang = { parseOp, isId, isColor, readOptions, lookOf, readStyle, readHint, checkHints, context, STYLE_KEYS, LEFT, RIGHT, DIRS };
+  W.parse = parse;
+})(globalThis.Wombat = globalThis.Wombat || {});

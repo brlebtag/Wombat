@@ -1,0 +1,95 @@
+/* Wombat — the SVG of a diagram. The order of drawing: the groups (outermost first), the lines, the boxes, then
+   the heads of the lines and every text on top. Each element carries data-id and data-line, so the page can go
+   from a click on the picture to its line in the code. */
+(function (W) {
+  'use strict';
+  const T = W.text, D = W.draw;
+  const { f1, esc, text, COLORS } = D;
+  const PAD = 16;
+
+  // the head at the end P of a line whose last piece comes from Q
+  function marker(kind, P, Q, p) {
+    if (!kind) return '';
+    let dx = P[0] - Q[0], dy = P[1] - Q[1];
+    const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const nx = -dy, ny = dx;
+    const at = (a, b) => `${f1(P[0] - dx * a + nx * b)},${f1(P[1] - dy * a + ny * b)}`;
+    const sw = `stroke="${p.stroke}" stroke-width="${p.line}"`;
+    switch (kind) {
+      case 'arrow': return `<polyline points="${at(11, 6)} ${at(0, 0)} ${at(11, -6)}" fill="none" ${sw}/>`;
+      case 'arrowFilled': return `<polygon points="${at(0, 0)} ${at(11, 5)} ${at(11, -5)}" fill="${p.stroke}" ${sw}/>`;
+      case 'triangle': return `<polygon points="${at(0, 0)} ${at(15, 8)} ${at(15, -8)}" fill="${COLORS.fill}" ${sw}/>`;
+      case 'diamond': return `<polygon points="${at(0, 0)} ${at(9, 5.5)} ${at(18, 0)} ${at(9, -5.5)}" fill="${COLORS.fill}" ${sw}/>`;
+      case 'diamondFilled': return `<polygon points="${at(0, 0)} ${at(9, 5.5)} ${at(18, 0)} ${at(9, -5.5)}" fill="${p.stroke}" ${sw}/>`;
+      case 'cross': return `<path d="M${at(8, 5)} L${at(16, -5)} M${at(8, -5)} L${at(16, 5)}" fill="none" ${sw}/>`;
+      case 'circle': return `<circle cx="${f1(P[0] - dx * 6)}" cy="${f1(P[1] - dy * 6)}" r="6" fill="${COLORS.fill}" ${sw}/>`;
+    }
+    return '';
+  }
+
+  const attrs = (id, line) => ` data-id="${esc(id)}" data-line="${line}"`;
+
+  // the SVG text of the picture; R from W.place
+  function renderSVG(model, R) {
+    const B = R.bounds;
+    const head = model.title ? 28 : 0;
+    const ox = PAD - B.x, oy = PAD + head - B.y;
+    const Wd = Math.ceil(B.w + 2 * PAD), Ht = Math.ceil(B.h + 2 * PAD + head);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}">`;
+    s += `<style>text{font-family:${T.FAMILY.replace(/'/g, '&apos;')};font-kerning:none;white-space:pre}</style>`;
+    s += `<rect width="${Wd}" height="${Ht}" fill="${COLORS.back}"/>`;
+    if (model.title) s += text(PAD, PAD + 8, model.title, { bold: true, size: 14, fill: COLORS.title });
+    s += `<g transform="translate(${f1(ox)},${f1(oy)})">`;
+    // groups, outermost first
+    const gById = new Map(model.groups.map((g) => [g.id, g]));
+    const depth = (g) => { let d = 0, p = g.parent; while (p) { d++; p = gById.get(p).parent; } return d; };
+    const groups = model.groups.map((g, i) => ({ g, i })).sort((a, b) => depth(a.g) - depth(b.g) || a.i - b.i).map((x) => x.g);
+    for (const g of groups) {
+      const b = R.clusters[g.id]; if (!b) continue;
+      const look = g.look || {};
+      s += `<g${attrs(g.id, g.line)}>`;
+      if (W.groupKinds && W.groupKinds[g.kind]) s += W.groupKinds[g.kind](g, b);
+      else {
+        s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="10" fill="${look.fill || COLORS.soft}" stroke="${look.stroke || COLORS.group}" stroke-width="${look.line || 1.2}" stroke-dasharray="5 3"/>`;
+        s += text(b.x + (b.nameX || 10), b.y + 19, g.label, { bold: look.bold !== undefined ? look.bold : true, italic: look.italic, size: look.size || 12, fill: look.text || COLORS.groupText });
+      }
+      s += '</g>';
+    }
+    // lines, then boxes, then heads and texts
+    let heads = '', labels = '';
+    for (const e of model.edges) {
+      const r = R.edges[e.id]; if (!r) continue;
+      const pts = r.points;
+      const look = e.look || {};
+      const p = { stroke: look.stroke || COLORS.ink, line: look.line || 1.3, text: look.text || COLORS.text };
+      const d = pts.map((q, i) => `${i ? 'L' : 'M'}${f1(q[0])},${f1(q[1])}`).join(' ');
+      s += `<path${attrs(e.id, e.line)} d="${d}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"${e.dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
+      heads += marker(e.left, pts[0], pts[1], p) + marker(e.right, pts[pts.length - 1], pts[pts.length - 2], p);
+      const L = r.label;
+      if (L && e.text) {
+        const size = look.size || W.place.LABEL_SIZE;
+        const o = { size, bold: look.bold, italic: look.italic, fill: p.text };
+        const lines = e.text.split('\n');
+        const lh = T.lineHeight(size);
+        const cx = L.x + L.w / 2 - (e.readDir ? 6 : 0), cy = L.y + L.h / 2;
+        labels += `<g${attrs(e.id, e.line)}><rect x="${f1(L.x)}" y="${f1(L.y)}" width="${f1(L.w)}" height="${f1(L.h)}" fill="${COLORS.back}" opacity="0.85"/>`;
+        lines.forEach((l, i) => { labels += text(cx, cy + size * 0.35 + (i - (lines.length - 1) / 2) * lh, l, Object.assign({ anchor: 'middle' }, o)); });
+        const tw = Math.max(...lines.map((l) => T.width(l, o)));
+        const tx = cx + tw / 2 + 4;
+        if (e.readDir > 0) labels += `<polygon points="${f1(tx)},${f1(cy - 4)} ${f1(tx + 7)},${f1(cy)} ${f1(tx)},${f1(cy + 4)}" fill="${p.text}"/>`;
+        if (e.readDir < 0) labels += `<polygon points="${f1(tx + 7)},${f1(cy - 4)} ${f1(tx)},${f1(cy)} ${f1(tx + 7)},${f1(cy + 4)}" fill="${p.text}"/>`;
+        labels += '</g>';
+      }
+    }
+    for (const n of model.nodes) {
+      const b = R.nodes[n.id]; if (!b) continue;
+      s += `<g${attrs(n.id, n.line)}>${D.drawNode(n, b)}</g>`;
+    }
+    for (const l of R.ends) labels += text(l.x + l.w / 2, l.y + l.h / 2 + 4, l.txt, { anchor: 'middle', size: W.place.END_SIZE });
+    s += heads + labels + '</g></svg>\n';
+    return { svg: s, width: Wd, height: Ht, offset: [ox, oy] };
+  }
+
+  W.renderSVG = renderSVG;
+  W.marker = marker;
+})(globalThis.Wombat = globalThis.Wombat || {});

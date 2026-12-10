@@ -1,0 +1,13 @@
+diagram free "Deploy pipeline"
+node dev  "Developer"      shape=person
+node repo "Git repository" shape=cylinder
+group ci "CI" {
+  node build "Build"
+  node test  "Tests"
+  node scan  "Security scan"
+}
+node prod "Production" shape=cloud
+dev -> repo : push
+repo -> build -> test -> prod
+build -> scan
+scan ..> prod : blocks a bad release

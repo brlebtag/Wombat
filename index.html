@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wombat — diagrams from text</title>
+<meta name="description" content="Wombat: a diagram language with automatic layout. Declare the parts and how they connect, and Wombat places them and draws the lines.">
+<link rel="icon" type="image/svg+xml" href="docs/logo.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="docs/icon.png">
+<link rel="stylesheet" href="css/style.css?v=0.1.0">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="docs/logo.svg" width="24" height="24" alt="">Wombat <span class="tag">diagrams from text</span> <span id="ver" class="ver"></span></div>
+  <select id="exampleSel" title="Open an example (your code is kept: it comes back with the first item)"></select>
+  <span class="grow"></span>
+  <button type="button" id="saveSvg" title="Download the picture as SVG (Ctrl+S)">Download SVG</button>
+  <a class="help" href="docs/guide/README.md" target="_blank" rel="noopener" title="The guide">Guide</a>
+</header>
+<main>
+  <section class="code">
+    <div class="editor">
+      <div id="gutter" class="gutter" aria-hidden="true"></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The code of the diagram"></textarea>
+    </div>
+    <ul id="msgs" class="msgs" aria-live="polite"></ul>
+  </section>
+  <section class="view">
+    <div id="pic" class="pic" title="Click a part to go to its line in the code"></div>
+    <div id="stats" class="stats"></div>
+  </section>
+</main>
+<script src="js/text/inter.js?v=0.1.0"></script>
+<script src="js/text/text.js?v=0.1.0"></script>
+<script src="js/core/read.js?v=0.1.0"></script>
+<script src="js/core/colors.js?v=0.1.0"></script>
+<script src="js/core/common.js?v=0.1.0"></script>
+<script src="js/free/free.js?v=0.1.0"></script>
+<script src="js/layout/nsimplex.js?v=0.1.0"></script>
+<script src="js/layout/layered.js?v=0.1.0"></script>
+<script src="js/render/shapes.js?v=0.1.0"></script>
+<script src="js/layout/place.js?v=0.1.0"></script>
+<script src="js/render/svg.js?v=0.1.0"></script>
+<script src="js/check.js?v=0.1.0"></script>
+<script src="js/wombat.js?v=0.1.0"></script>
+<script src="js/examples.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>

@@ -29,7 +29,28 @@ Order "1" *-- "1..*" OrderLine
 - **The same picture everywhere:** a web page that opens with no installs, and a command line, give the same SVG and PNG, byte for byte.
 - **Checks for Claude:** `--check`, `--info`, `--at` and `--diff` let Claude check a diagram before a person looks at it.
 
-**Status:** a proposal; nothing is built yet. Read [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
+**Status:** version 0.1.0 has `diagram free`, the layout engine, the SVG, the command line and a simple page. UML comes next. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
+
+## Try it
+
+Open `index.html` in a browser: write on the left, the diagram appears on the right. Or, with [Node](https://nodejs.org/) 18 or newer and nothing else:
+
+```
+node cli/wombat.js examples/deploy.wombat            # writes examples/deploy.svg
+node cli/wombat.js examples/deploy.wombat --check    # errors, warnings and the layout numbers
+npm run web                                          # the page at http://localhost:5321
+```
+
+A free diagram:
+
+```
+diagram free "Deploy"
+node dev "Developer" shape=person
+node repo "Git" shape=cylinder
+dev -> repo : push
+repo -> build -> test
+test -> prod : green
+```
 
 ## License
 

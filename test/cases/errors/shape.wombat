@@ -1,0 +1,3 @@
+diagram free
+# expect: shape.wombat:3:8 error: shape=box3 is not known. Did you mean shape=box?
+node a shape=box3

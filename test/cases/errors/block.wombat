@@ -1,0 +1,4 @@
+diagram free
+# expect: block.wombat:3:1 error: this block is never closed
+group g "G" {
+  a -> b

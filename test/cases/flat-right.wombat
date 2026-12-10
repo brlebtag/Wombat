@@ -1,0 +1,13 @@
+diagram free "Lines along a layer, right" direction=right
+# rank same puts boxes on one layer; a line between two of them runs along it
+node a "Client"
+node b "Server"
+node c "Cache"
+node d "Log"
+top -> a
+top -> b
+top -> c
+a -> b : request
+a -> c : near
+b -> d
+rank same a b c

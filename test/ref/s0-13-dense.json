@@ -1,0 +1,14 @@
+{
+ "boxes": 18,
+ "lines": 35,
+ "groups": 0,
+ "crossings": 14,
+ "bends": 62,
+ "length": 4032,
+ "overlaps": 0,
+ "throughBox": 0,
+ "lineOverlap": 0,
+ "labelHits": 0,
+ "width": 370,
+ "height": 500
+}
