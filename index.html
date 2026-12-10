@@ -7,54 +7,135 @@
 <meta name="description" content="Wombat: a diagram language with automatic layout. Declare the parts and how they connect, and Wombat places them and draws the lines.">
 <link rel="icon" type="image/svg+xml" href="docs/logo.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.5.0">
+<!-- the theme (View › Theme) before the page is painted, so it does not flash; js/studio/theme.js changes it -->
+<script>try{var p=localStorage.getItem('wombat.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="css/style.css?v=0.6.0">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="docs/logo.svg" width="24" height="24" alt="">Wombat <span class="tag">diagrams from text</span> <span id="ver" class="ver"></span></div>
-  <select id="exampleSel" title="Open an example (your code is kept: it comes back with the first item)"></select>
+  <div class="brand"><img src="docs/logo.svg" width="22" height="22" alt="">Wombat<span id="ver" class="ver" title="The version of Wombat"></span></div>
+  <nav id="menubar" class="menubar" aria-label="Menus"></nav>
   <span class="grow"></span>
-  <button type="button" id="saveSvg" title="Download the picture as SVG (Ctrl+S)">Download SVG</button>
-  <button type="button" id="savePng" title="Download the picture as PNG, at twice the size (Ctrl+Shift+S)">Download PNG</button>
-  <a class="help" href="docs/guide/README.md" target="_blank" rel="noopener" title="The guide">Guide</a>
+  <span id="folderTag" class="folder-tag" data-icon="folder" hidden><span></span></span>
+  <div id="layoutSw" class="seg" role="group" aria-label="View">
+    <button type="button" data-layout="code" title="Code: only the code (Alt+1)">Code</button>
+    <button type="button" data-layout="split" title="Split: the code and the diagram side by side (Alt+2)">Split</button>
+    <button type="button" data-layout="diagram" title="Diagram: only the diagram (Alt+3)">Diagram</button>
+  </div>
+  <button type="button" id="btnDownload" class="primary" data-icon="download" title="Download the picture (SVG or PNG), the code, or all the diagrams as a .zip">Download</button>
+  <input type="file" id="fileIn" accept=".wombat,.txt" multiple hidden>
 </header>
-<main>
-  <section class="code">
+
+<main id="main" data-layout="split">
+  <section id="codeSide" class="code">
+    <div class="filebar">
+      <select id="fileSel" title="The diagram you see (Alt+PageUp, Alt+PageDown). They are kept in this browser." aria-label="The diagram you see"></select>
+      <button type="button" id="fileAdd" class="ic" title="A new diagram (Alt+N)" aria-label="New diagram"></button>
+      <button type="button" id="fileRen" class="ic" title="Rename this diagram" aria-label="Rename"></button>
+      <button type="button" id="fileDel" class="ic" title="Delete this diagram from this browser" aria-label="Delete"></button>
+      <button type="button" id="fileZip" class="ic" title="Download all the diagrams as a .zip" aria-label="Download all"></button>
+    </div>
     <div class="editor">
       <div id="gutter" class="gutter" aria-hidden="true"></div>
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The code of the diagram"></textarea>
+      <div class="area">
+        <pre id="hl" class="hl" aria-hidden="true"></pre>
+        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The code of the diagram"></textarea>
+      </div>
+      <div id="curline" class="curline" aria-hidden="true"></div>
     </div>
     <ul id="msgs" class="msgs" aria-live="polite"></ul>
   </section>
+  <div id="divider" class="divider" role="separator" aria-orientation="vertical" title="Drag to change the width (a double click puts it back)"></div>
   <section class="view">
-    <div id="pic" class="pic" title="Click a part to go to its line in the code"></div>
-    <div id="stats" class="stats"></div>
+    <div id="pic" class="pic" title="Click a part to go to its line in the code; drag a box beside another to write a hint"></div>
   </section>
 </main>
-<script src="js/text/inter.js?v=0.5.0"></script>
-<script src="js/text/text.js?v=0.5.0"></script>
-<script src="js/core/read.js?v=0.5.0"></script>
-<script src="js/core/colors.js?v=0.5.0"></script>
-<script src="js/core/common.js?v=0.5.0"></script>
-<script src="js/free/free.js?v=0.5.0"></script>
-<script src="js/uml/structure.js?v=0.5.0"></script>
-<script src="js/uml/behavior.js?v=0.5.0"></script>
-<script src="js/layout/nsimplex.js?v=0.5.0"></script>
-<script src="js/layout/layered.js?v=0.5.0"></script>
-<script src="js/render/shapes.js?v=0.5.0"></script>
-<script src="js/uml/draw.js?v=0.5.0"></script>
-<script src="js/uml/draw-behavior.js?v=0.5.0"></script>
-<script src="js/uml/sequence.js?v=0.5.0"></script>
-<script src="js/uml/communication.js?v=0.5.0"></script>
-<script src="js/layout/place.js?v=0.5.0"></script>
-<script src="js/render/svg.js?v=0.5.0"></script>
-<script src="js/text/inter-outlines.js?v=0.5.0"></script>
-<script src="js/render/raster.js?v=0.5.0"></script>
-<script src="js/render/png.js?v=0.5.0"></script>
-<script src="js/check.js?v=0.5.0"></script>
-<script src="js/report.js?v=0.5.0"></script>
-<script src="js/wombat.js?v=0.5.0"></script>
-<script src="js/examples.js?v=0.5.0"></script>
-<script src="js/app.js?v=0.5.0"></script>
+
+<footer class="statusbar">
+  <button type="button" id="errBtn" class="errs ok" title="Go to the next error or warning (F8)">no problems</button>
+  <span id="stats" class="stats"></span>
+  <span id="note" class="note" aria-live="polite"></span>
+  <span class="grow"></span>
+  <span id="caretInfo" class="caret-info"></span>
+  <div class="zoom">
+    <button type="button" id="zOut" class="ic" data-icon="zoomOut" title="Zoom out (Ctrl+-)" aria-label="Zoom out"></button>
+    <button type="button" id="zoomPct" class="zpct" title="Real size, 100% (Ctrl+1)">100%</button>
+    <button type="button" id="zIn" class="ic" data-icon="zoomIn" title="Zoom in (Ctrl+=)" aria-label="Zoom in"></button>
+    <button type="button" id="zFit" class="ic" data-icon="fit" title="Fit in the view (Ctrl+0)" aria-label="Fit"></button>
+  </div>
+</footer>
+
+<div id="dragTip" class="drag-tip" hidden></div>
+
+<aside id="help" class="help" hidden aria-label="The language in one minute">
+  <div class="help-head"><h2>The language in one minute</h2><button type="button" id="helpClose" class="x" title="Close (Esc)">✕</button></div>
+  <div class="help-body">
+    <p>One statement per line. You say the parts and how they connect; Wombat places them and draws the lines. <code>#</code> starts a comment (at the start of a line, or after a space).</p>
+    <h3>The first line</h3>
+    <table>
+      <tr><td><code>diagram free "Title"</code></td><td>any shape, any line</td></tr>
+      <tr><td><code>diagram uml class "Title"</code></td><td>strict UML: <code>class</code>, <code>object</code>, <code>package</code>, <code>component</code>, <code>deployment</code>, <code>usecase</code>, <code>activity</code>, <code>state</code>, <code>sequence</code>, <code>communication</code></td></tr>
+      <tr><td><code>direction=right</code></td><td>at the end of the first line: the lines go across (down is the default)</td></tr>
+    </table>
+    <h3>Boxes, groups and lines</h3>
+    <table>
+      <tr><td><code>node api "Public API" shape=hexagon</code></td><td>a box: a name, a text, options</td></tr>
+      <tr><td><code>group ci "CI" { … }</code></td><td>a group, around the boxes inside the braces</td></tr>
+      <tr><td><code>a -> b : sends</code></td><td>a line with a head and a text; <code>--</code> has no head, <code>..&gt;</code> is dashed, <code>a -> b -> c</code> is a chain</td></tr>
+      <tr><td><code>note "Text." on api</code></td><td>a note beside a box</td></tr>
+      <tr><td><code>style main fill=#eef bold=true</code></td><td>a look to give to boxes: <code>style=main</code></td></tr>
+    </table>
+    <h3>Hints, when a box is not where you want it</h3>
+    <table>
+      <tr><td><code>rank same a b c</code></td><td>on the same layer</td></tr>
+      <tr><td><code>place a below b</code></td><td>also <code>above</code>, <code>left of</code>, <code>right of</code>. Or drag the box in the diagram: Wombat writes the line</td></tr>
+      <tr><td><code>align a b c</code></td><td>in one line across the layers</td></tr>
+    </table>
+    <h3>The studio</h3>
+    <ul>
+      <li>The diagram is drawn again a moment after each change. With errors, the last good picture stays, faded, and the messages under the code say what to do: click one to go to its line.</li>
+      <li>Click a part of the diagram to go to its line; the cursor on a line lights up its part.</li>
+      <li>Your diagrams stay in this browser: the list above the code, and the File menu. <b>File › Download all as .zip</b> keeps a copy.</li>
+      <li>All the shortcuts: <b>Help › Keyboard shortcuts</b> (<kbd>Shift+F1</kbd>). Everything else: <a href="docs/guide/README.md" target="_blank" rel="noopener">the guide</a>.</li>
+    </ul>
+  </div>
+</aside>
+
+<aside id="keys" class="help keys" hidden aria-label="Keyboard shortcuts">
+  <div class="help-head"><h2>Keyboard shortcuts</h2><button type="button" id="keysClose" class="x" title="Close (Esc)">✕</button></div>
+  <div class="keys-find"><input type="search" id="keysFind" placeholder="Search: zoom, line, comment…" aria-label="Search the shortcuts"></div>
+  <div id="keysBody" class="help-body"></div>
+</aside>
+
+<script src="js/text/inter.js?v=0.6.0"></script>
+<script src="js/text/text.js?v=0.6.0"></script>
+<script src="js/core/read.js?v=0.6.0"></script>
+<script src="js/core/colors.js?v=0.6.0"></script>
+<script src="js/core/common.js?v=0.6.0"></script>
+<script src="js/free/free.js?v=0.6.0"></script>
+<script src="js/uml/structure.js?v=0.6.0"></script>
+<script src="js/uml/behavior.js?v=0.6.0"></script>
+<script src="js/layout/nsimplex.js?v=0.6.0"></script>
+<script src="js/layout/layered.js?v=0.6.0"></script>
+<script src="js/render/shapes.js?v=0.6.0"></script>
+<script src="js/uml/draw.js?v=0.6.0"></script>
+<script src="js/uml/draw-behavior.js?v=0.6.0"></script>
+<script src="js/uml/sequence.js?v=0.6.0"></script>
+<script src="js/uml/communication.js?v=0.6.0"></script>
+<script src="js/layout/place.js?v=0.6.0"></script>
+<script src="js/render/svg.js?v=0.6.0"></script>
+<script src="js/text/inter-outlines.js?v=0.6.0"></script>
+<script src="js/render/raster.js?v=0.6.0"></script>
+<script src="js/render/png.js?v=0.6.0"></script>
+<script src="js/check.js?v=0.6.0"></script>
+<script src="js/report.js?v=0.6.0"></script>
+<script src="js/wombat.js?v=0.6.0"></script>
+<script src="js/examples.js?v=0.6.0"></script>
+<script src="js/studio/theme.js?v=0.6.0"></script>
+<script src="js/studio/zip.js?v=0.6.0"></script>
+<script src="js/studio/colors.js?v=0.6.0"></script>
+<script src="js/studio/keys.js?v=0.6.0"></script>
+<script src="js/studio/menu.js?v=0.6.0"></script>
+<script src="js/app.js?v=0.6.0"></script>
 </body>
 </html>

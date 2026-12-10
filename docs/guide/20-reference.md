@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.5.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md).
+Everything Wombat 0.6.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md).
 
 ## The file
 
@@ -184,14 +184,18 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 
 **The warnings of the layout** (on the page and on the command line, also without `--check`): boxes or groups on each other, a box inside a group not its own, a line over a box, two lines on top of each other, a label on a box, a line or another label, many crossings (at least 4, and more than a third of the lines), text smaller than 9, and letters the font inside Wombat does not have.
 
-## The page
+## The page (the studio)
+
+The chapter [the studio](07-the-studio.md) has all of it, with every shortcut.
 
 - `index.html` opens straight from the disk; `npm run web` serves it at `http://localhost:5321` (`-- --port 8080` for another port).
+- The menus File, Edit, View and Help; the views Code, Split and Diagram (Alt+1, Alt+2, Alt+3); the themes Light, Dark and System (View › Theme).
+- Many diagrams kept in this browser: new, open files, examples, rename, duplicate, delete, download all as a `.zip`.
 - The picture is drawn again as you type; with errors, the last good picture stays, faded, and the messages are listed under the code (a click goes to the line).
-- A click on a part of the picture goes to its line in the code.
-- **Download SVG** (Ctrl+S) and **Download PNG** (Ctrl+Shift+S, at twice the size) save the picture. The PNG is drawn by Wombat: the same bytes as `-o file.png -s 2`.
-- The menu at the top opens the examples; "Your diagram" brings your code back. Your code is kept in this browser.
-- `npm run web -- --dir diagrams/` is the folder mode of the server (the page will use it in a later version).
+- A click on a part of the picture goes to its line; the cursor on a line lights up its part; dragging a box beside another writes `place a below b` (or above, left of, right of) in the code.
+- **Download**: the picture as SVG (Ctrl+S) or PNG (Ctrl+Shift+S, at twice the size: the same bytes as `-o file.png -s 2`), the code, or all as a `.zip`.
+- F1: the language in one minute; Shift+F1: the shortcuts.
+- `npm run web -- --dir diagrams/`: folder mode. The list is the `.wombat` files of the folder; what you change is saved there, and what another program saves there appears on the page at once.
 
 ## The same picture everywhere
 

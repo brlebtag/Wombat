@@ -495,3 +495,21 @@ Built on 10/12/2026.
 - **The checks**, each an error that says what to write: the place of `return`, nothing after `destroy` or before `create`, `else` and `and`, empty fragments, the bounds of a loop, what a `ref` covers; the numbers of the communication messages and their links.
 
 **Not drawn yet:** messages that take time, gates, a `return` in each part of an `alt`, a link of an object to itself, and turning a sequence diagram into a communication diagram.
+
+## How it turned out: stage 6, the studio (0.6.0)
+
+Built on 10/12/2026, following the Weasel's studio, as asked.
+
+- **The menus** (File, Edit, View, Help) work as the Weasel's (`js/studio/menu.js`): a click opens, moving the mouse opens the next one, the arrows walk, Esc closes, and the focus stays in the code. Each item has an **icon** (16×16, drawn with lines in the color of the text, so they follow the theme) and its shortcut. The Download button opens the same items as a small menu.
+- **The views** Code, Split and Diagram (Alt+1, 2, 3), with a line to drag between code and diagram. The zoom fits the diagram in the view by default (never above 100%), with Ctrl+=, Ctrl+-, Ctrl+1, Ctrl+0 and Ctrl+wheel.
+- **Many diagrams in the browser** (`wombat.projects` in the browser's storage): a list above the code, new, open files, examples (opened as a diagram of your own), rename, duplicate, delete, and download all as a `.zip`. The `.zip` is written by Wombat (`js/studio/zip.js`, stored, not compressed: no library), with a fixed date, so the same diagrams give the same bytes. The code that the page of 0.1 to 0.5 kept becomes the first diagram, "My diagram".
+- **The themes** Light, Dark and System, as the Weasel's: the theme is set before the page is painted, so it does not flash. Only the studio changes; the diagram is the same white picture.
+- **Help:** F1 is the language in one minute, Shift+F1 the shortcuts with a search. The shortcuts are data (`js/studio/keys.js`), and `npm test` checks that every one is in the guide and that every key a menu shows is in the list (`test/keys.js`), as the Weasel does.
+- **The code has colors:** a copy of the text with colors lies under the text area, line for line (`js/studio/colors.js`). The editor keeps the undo of the browser: every change the studio makes (comments, moving lines, the hints) goes through it, so Ctrl+Z takes it back.
+- **Click to line, and back:** a click on a part goes to its line; the cursor on a line lights up its part in orange.
+- **Dragging writes hints:** drop a box beside another and Wombat writes `place a below b` (or above, left of, right of): the nearest box, and the side. It replaces the box's own `place` line, if there is one, and Ctrl+Z takes it back, also in the Diagram view (the code stays in the page with no width, so its undo still works). Only boxes whose names are in the code take part: the first try wrote `place prod above note1`, a name Wombat gives a note and nobody writes. Not in sequence diagrams (`hints: false` on the language), where the order of the code is the order of time.
+- **Folder mode** (`npm run web -- --dir diagrams/`): the list is the folder's `.wombat` files; the page saves a change 0.3 seconds after you stop typing, and a file that another program saves appears at once (the disk wins, as one step that Ctrl+Z takes back). Tried with a scratch folder: a file written from the command line showed on the page, and a line typed on the page reached the disk.
+
+**What was checked, and how:** the page in the browser pane (menus, submenus, Dark, F1, Shift+F1 and its search, a drag in Split and in Diagram with its Ctrl+Z, comments, moving lines, a new diagram and a delete, an error with the faded picture), and the `.zip` with `unzip -t`. The browser pane was hidden, and its screenshots showed only a corner of the page; a small viewport (680×510) made the whole page fit, so the narrow layout now starts below 640 pixels instead of 760.
+
+**Not done yet:** find and replace in the code, and a hint for `rank same` (dragging gives `place` only).

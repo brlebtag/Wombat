@@ -8,9 +8,10 @@ Wombat draws diagrams from text. You write the parts and how they connect; Womba
 4. [UML: the structure of a system](04-uml-structure.md): class, object, package, component and deployment diagrams.
 5. [UML: what a system does](05-uml-behavior.md): use case, activity and state machine diagrams.
 6. [UML: who talks to whom](06-uml-interactions.md): sequence and communication diagrams.
-7. [The reference](20-reference.md): every statement, option and command on one page.
+7. [The studio](07-the-studio.md): the page, your diagrams in the browser, the views, the themes, folder mode and the shortcuts.
+8. [The reference](20-reference.md): every statement, option and command on one page.
 
 Wombat runs in two places that give the same picture, byte for byte:
 
-- **the page:** open `index.html` (straight from the disk, or with `npm run web`), write on the left, see the diagram on the right;
+- **the page (the studio):** open `index.html` (straight from the disk, or with `npm run web`), write on the left, see the diagram on the right;
 - **the command line:** `node cli/wombat.js diagram.wombat` writes `diagram.svg` next to it (`-o diagram.png` for a PNG). It needs Node 18 or newer, and nothing else.

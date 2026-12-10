@@ -50,6 +50,6 @@ Every message says the file, the line and the column, and what to do. With an er
 
 ## On the page
 
-Open `index.html` in a browser (or run `npm run web` and go to the address it prints). Write on the left; the picture on the right changes as you type. Click a box to jump to its line in the code. The page keeps your diagram in this browser.
+Open `index.html` in a browser (or run `npm run web` and go to the address it prints). Write on the left; the picture on the right changes as you type. Click a box to jump to its line in the code. The page keeps your diagrams in this browser; [the studio](07-the-studio.md) tells the rest (the menus, the views, the themes, the shortcuts).
 
 Next: [free diagrams](02-free.md), with groups, notes, styles and the layout hints.

@@ -537,5 +537,5 @@
     },
   };
 
-  W.languages['uml sequence'] = { build, place: placeSeq, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd' };
+  W.languages['uml sequence'] = { build, place: placeSeq, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false };
 })(globalThis.Wombat = globalThis.Wombat || {});
