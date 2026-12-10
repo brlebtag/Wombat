@@ -92,7 +92,7 @@ A UML rule broken (an arrow that UML does not allow between two elements, two in
 
 ## The page
 
-- **My diagrams are gone.** The page keeps them in the browser you used, and only there: another browser, or a private window, has its own (empty) list. **File › Download all as .zip** keeps a copy on the disk.
+- **My diagrams are gone.** The page keeps them in the browser you used, and only there: another browser, a private window, or another address (the page online, `index.html` from the disk and `npm run web` each have their own) has its own list. **File › Download all as .zip** keeps a copy on the disk.
 - **Folder mode does not show my files.** Open the address that `npm run web -- --dir folder` prints (`http://localhost:5321`), not the file `index.html`: the page reads the folder through that small server.
 
 ## Talking with Claude

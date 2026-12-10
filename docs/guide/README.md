@@ -31,7 +31,7 @@ Chapters 4 to 6 can be read in any order, after the first three.
 
 ## Two places, one picture
 
-- **The page (the studio):** open `index.html` (straight from the disk, or with `npm run web`), write on the left, see the diagram on the right.
+- **The page (the studio):** open it online at <https://brlebtag.github.io/Wombat/>, or open `index.html` (straight from the disk, or with `npm run web`); write on the left, see the diagram on the right.
 - **The command line:** `node cli/wombat.js diagram.wombat` writes `diagram.svg` next to it (`-o diagram.png` for a PNG). It needs Node 18 or newer, and nothing else.
 
 Both run the same code, and give the same picture, byte for byte.

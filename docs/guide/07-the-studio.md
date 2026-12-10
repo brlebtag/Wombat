@@ -1,6 +1,6 @@
 # The studio
 
-The studio is the page of Wombat: the code on one side, the diagram on the other, drawn again a moment after each change. Open `index.html` straight from the disk, or run `npm run web` and go to `http://localhost:5321`. It needs no installs and no internet.
+The studio is the page of Wombat: the code on one side, the diagram on the other, drawn again a moment after each change. Open it online at <https://brlebtag.github.io/Wombat/>, open `index.html` straight from the disk, or run `npm run web` and go to `http://localhost:5321`. It needs no installs, and from the disk no internet either.
 
 ## The screen
 

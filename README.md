@@ -5,6 +5,8 @@ Diagrams with code, laid out for you
 
 Wombat is a language for diagrams. You declare the parts and how they connect, one line at a time; Wombat picks the shapes, places everything and draws the lines, with the best layout it can find. It is a sibling of [Weasel](https://github.com/brlebtag/Weasel) (drawing with code) and [Ferret](https://github.com/brlebtag/Ferret) (music with code).
 
+**[Open the studio online →](https://brlebtag.github.io/Wombat/)** It runs in your browser, with nothing to install.
+
 ```
 diagram uml class "Shop"
 
@@ -34,7 +36,7 @@ Order "1" *-- "1..*" OrderLine
 
 ## Try it
 
-Open `index.html` in a browser: write on the left, the diagram appears on the right. Or, with [Node](https://nodejs.org/) 18 or newer and nothing else:
+Open the studio at <https://brlebtag.github.io/Wombat/>, or open `index.html` from this folder in a browser: write on the left, the diagram appears on the right. Or, with [Node](https://nodejs.org/) 18 or newer and nothing else:
 
 ```
 node cli/wombat.js examples/deploy.wombat            # writes examples/deploy.svg
@@ -54,6 +56,8 @@ dev -> repo : push
 repo -> build -> test
 test -> prod : green
 ```
+
+The page online is the same `index.html`, served by GitHub Pages: there is no server behind it, and your diagrams stay in your browser. To publish your own copy (a fork, for example): on GitHub, **Settings › Pages**, **Deploy from a branch**, the branch `master` and the folder `/ (root)`. The empty file `.nojekyll` tells GitHub to publish the files as they are.
 
 ## License
 
