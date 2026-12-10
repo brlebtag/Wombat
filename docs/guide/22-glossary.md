@@ -1,0 +1,47 @@
+# Glossary
+
+The words of this guide, in the order of the alphabet, with the chapter that teaches each one.
+
+| Word | What it means |
+|---|---|
+| **align** | a hint: `align a b c` puts these boxes on one line across the layers. [Free diagrams](02-free.md#layout-hints) |
+| **ask** | a question of Claude's, in the file: `ask "…" on a`. You answer with `answer="…"`. [Talking](08-talking.md#a-question-claude-to-you) |
+| **bend** | a corner of a line. `--check` counts them. [Checking](03-checking.md#the-numbers) |
+| **block** | the lines between `{` (at the end of a line) and `}` (alone on its line): the boxes of a group, the members of a class. [Free diagrams](02-free.md#groups) |
+| **box** | a part of the diagram, drawn as a shape: `node api "API"`. In UML, a class, a component, a state… [Your first diagram](01-first-diagram.md) |
+| **chain** | several lines in one: `a -> b -> c`. [Your first diagram](01-first-diagram.md#five-lines) |
+| **choose** | which version of some lines is drawn: `choose side a b use=b`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
+| **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](01-first-diagram.md#when-something-is-wrong) |
+| **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](03-checking.md) |
+| **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](20-reference.md#the-first-line) |
+| **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](01-first-diagram.md#left-to-right) |
+| **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](08-talking.md#a-remark-you-to-claude) |
+| **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](02-free.md#lines) |
+| **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](21-problems.md) |
+| **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](07-the-studio.md#folder-mode-working-with-claude) |
+| **fragment** | in a sequence diagram, a frame around some messages: `loop`, `alt`, `opt`, `par`… [UML interactions](06-uml-interactions.md) |
+| **frame** | the UML frame around a whole diagram, with its kind and name in a tab: `frame=on`. [UML structure](04-uml-structure.md) |
+| **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](02-free.md#groups) |
+| **head** | the end of a line: an arrow `>`, a triangle `\|>`, a diamond `*` or `o`, a cross `x`. [Free diagrams](02-free.md#lines) |
+| **hint** | a line that says where you want a box, without coordinates: `rank same`, `place`, `align`, `weight=`. [Free diagrams](02-free.md#layout-hints) |
+| **label** | the text of a line, after ` : `: `a -> b : push`. [Your first diagram](01-first-diagram.md#five-lines) |
+| **layer** | a row of boxes (a column, with `direction=right`). Lines go from one layer to the next. [Free diagrams](02-free.md#layout-hints) |
+| **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](06-uml-interactions.md) |
+| **line** | a connection between two boxes: `a -> b`. [Free diagrams](02-free.md#lines) |
+| **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](08-talking.md#lock-what-you-approved) |
+| **name** | how the code calls a box: `api` in `node api "Public API"`. Letters, digits, `_`, `.` and `-`, starting with a letter. [Free diagrams](02-free.md#boxes) |
+| **node** | the statement that declares a box: `node api "API" shape=hexagon`. (In a UML deployment diagram, a node is also a computer or a device.) [Free diagrams](02-free.md#boxes) |
+| **note** | a box with a folded corner, part of the picture: `note "…" on prod`. Not a message to Claude: that is a remark. [Free diagrams](02-free.md#notes) |
+| **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](20-reference.md) |
+| **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
+| **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
+| **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |
+| **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](02-free.md#boxes) |
+| **stereotype** | a UML keyword in guillemets: `<<entity>>`, drawn «entity». [UML structure](04-uml-structure.md) |
+| **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](07-the-studio.md) |
+| **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](02-free.md#styles) |
+| **swimlane** | in an activity diagram, a column (a partition) for who does the actions. [UML behavior](05-uml-behavior.md) |
+| **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |
+| **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
+| **warning** | something Wombat understands but that is probably not what you want, or a problem of the picture. The picture is still drawn. [Checking](03-checking.md) |
+| **weight** | on a line, how hard it pulls its boxes together: `weight=0` lets it go long. [Free diagrams](02-free.md#layout-hints) |

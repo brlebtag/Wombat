@@ -193,7 +193,7 @@
         }
         const cm = /^([^:]*):(.+)$/.exec(w); // alice:Customer, written together
         if (cm) { w = cm[1]; type = cm[2]; }
-        if (w && !isId(w)) { err(st.line, t.col, `"${w}" is not a name. A name starts with a letter and has letters, digits, _ . or -.`); return; }
+        if (w && !isId(w)) { err(st.line, t.col, W.lang.notName(w)); return; }
         if (w && (KINDS[w] || w === 'abstract' || w === 'association' || w === 'note')) { err(st.line, t.col, `"${w}" is a word of the language. Use another name.`); return; }
         name = w || null;
       }

@@ -22,7 +22,8 @@ The rest of the language is the same as in [free diagrams](02-free.md): `note`, 
 
 ## Class diagrams
 
-```
+<!-- picture: uml-class -->
+```wombat
 diagram uml class "Shop"
 
 abstract class Party {
@@ -45,6 +46,8 @@ Customer --|> Party
 Order ..|> Payable
 Customer "1" -- "0..* +orders" Order : places >
 ```
+
+![A class diagram: Customer under the abstract class Party with a triangle up to it, the association places from Customer to Order, Order with a dashed triangle to the interface Payable, and the enumeration OrderStatus](img/uml-class.svg)
 
 **The elements:** `class`, `abstract class` (its name in italics), `interface`, `datatype`, `primitive`, `enum`. A template has its parameters after the name: `class List<T>` (drawn in the dashed box at the corner).
 
@@ -82,7 +85,8 @@ The attributes go in the first compartment, the operations in the second. An enu
 
 ## Object diagrams
 
-```
+<!-- picture: uml-object -->
+```wombat
 diagram uml object "One order"
 
 object alice : Customer { email = "alice@example.org" }
@@ -96,13 +100,16 @@ alice -- order1 : places >
 order1 *-- :OrderLine
 ```
 
+![Three objects: alice : Customer, linked by places to order1 : Order, which owns an :OrderLine (a filled diamond); each shows the values of its attributes](img/uml-object.svg)
+
 An object is `name : Class`, underlined. Without a name (`object : OrderLine`), a line names it `:OrderLine`. The block holds the values: `name = value`.
 
 **Checks:** a link between objects has no multiplicity (a role is fine); objects have no generalization.
 
 ## Package diagrams
 
-```
+<!-- picture: uml-package -->
+```wombat
 diagram uml package "Shop" frame=on
 
 package shop {
@@ -119,6 +126,8 @@ sales ..> util <<access>>
 billing ..> base <<merge>>
 ```
 
+![The frame pkg Shop: the package shop holds sales and billing; sales imports billing and accesses util, billing merges base, and Domain model hangs from shop by a circle with a cross](img/uml-package.svg)
+
 A package with nothing inside is a folder with its name in the middle. A package with a block holds what is inside it, and its name goes on the tab. A `model` has a small triangle.
 
 **The lines:** `..>` with `<<import>>` (public), `<<access>>` (private), `<<merge>>` or `<<use>>`; `+--` for a member drawn outside its owner. A line to a package with contents stops at its border.
@@ -127,7 +136,8 @@ A package with nothing inside is a folder with its name in the middle. A package
 
 ## Component diagrams
 
-```
+<!-- picture: uml-component -->
+```wombat
 diagram uml component "Shop"
 
 component Web {
@@ -144,6 +154,8 @@ Web -- Orders : IOrders
 Orders -- Bank : IPayments
 ```
 
+![Three components one under the other: Web with a port, Orders, Bank; each pair joined by a ball and socket, IOrders and IPayments](img/uml-component.svg)
+
 A component is a box with the component icon. Inside its block:
 
 - `provides IOrders`: an interface it offers, drawn as a ball on a short line;
@@ -156,7 +168,8 @@ A component with other components (or classes) in its block holds them, as its p
 
 ## Deployment diagrams
 
-```
+<!-- picture: uml-deployment -->
+```wombat
 diagram uml deployment "Shop"
 
 device phone "Phone" <<mobile>>
@@ -173,6 +186,8 @@ server -- db : TCP/IP
 shop ..> Orders <<manifest>>
 ```
 
+![A phone node linked by HTTPS to the App server node, which holds the JVM, which holds the artifact shop.war; the App server is linked to the Database server, and shop.war manifests the component Orders](img/uml-deployment.svg)
+
 A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` (a file) has the page icon. What is in a node's block is deployed on it. An instance is underlined: `node s1 : Server`.
 
 **The lines:** `--` is a communication path (with multiplicities and a name); `..>` with `<<deploy>>` (from an artifact to a node) or `<<manifest>>` (from an artifact to the component it is the file of).
@@ -182,3 +197,6 @@ A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` 
 ## Not drawn yet
 
 Qualifiers (`Bank [account : Number] -- Person`), the lines of an association class, delegation from the port of a component to a part inside it, and a line from an element to the group that holds it. Wombat says so with an error, and what to write for now.
+
+
+Next: [UML: what a system does](05-uml-behavior.md), the use cases, activities and state machines.

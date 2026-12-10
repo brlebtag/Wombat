@@ -1,0 +1,3 @@
+diagram free "A label without spaces"
+# expect: label.wombat:3:6 error: "b:push" is not a name. A name starts with a letter and has letters,
+a -> b:push

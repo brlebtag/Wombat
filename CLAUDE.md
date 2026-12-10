@@ -10,7 +10,7 @@ A diagram language with automatic layout: you declare the parts and how they con
 - **Nothing starts without the user's "go ahead".** The proposal is explained again first, and each stage of a plan waits for its own "go ahead".
 - **First a prototype, with measurements,** when the idea is uncertain (in `.claude/prototypes/`, which git ignores). The result goes back into the plan. The user looks at the diagrams and decides; the numbers (crossings, bends, overlaps, time) only point where to look.
 - **Each stage is a version:** `package.json` and the `?v=` of `index.html` change together (`npm run bump 0.x.y`, not `version`, which is an npm command). The commit is `Wombat 0.x.y: what changed`, with the detail in the body; a new plan is `Plans: plan name`. At the end of each stage, the plan gets a "How it turned out" section.
-- **The guide follows every change:** the reference, the chapter that teaches the subject, the command line help, the page help and the README.
+- **The guide follows every change:** the reference, the chapter that teaches the subject, the command line help, the page help and the README. The examples of the guide are checked by `npm test`, and `npm run guide` draws their pictures again.
 - **Claude suggests what would help it.** A check done by eye that a command could do, a tool improvised on the side, a limit worked around: tell the user what happened and where, and the suggestion becomes a plan.
 
 ## Code rules

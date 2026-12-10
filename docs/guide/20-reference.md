@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.7.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md).
+Everything Wombat 0.8.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -13,7 +13,7 @@ Everything Wombat 0.7.0 reads and does, on one page. The chapters teach it: [fir
 
 ## The first line
 
-```
+```text
 diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML only)
 ```
 
@@ -248,7 +248,8 @@ Wombat measures text with the widths of the Inter font, carried inside it (`js/t
 
 | Command | What it does |
 |---|---|
-| `npm test` | the version, the examples file and the regression tests (the SVG byte for byte, the md5 of the PNG, the numbers, the messages, and the outputs of `test/commands.txt`) |
+| `npm test` | the version, the examples file, the shortcuts in the guide, the guide (its examples, pictures, links, and the options in this reference) and the regression tests (the SVG byte for byte, the md5 of the PNG, the numbers, the messages, and the outputs of `test/commands.txt`) |
+| `npm run guide` | draws the pictures of the guide again, from its examples (`docs/guide/img/`) |
 | `npm run test:update` | writes the test references again (after looking at the pictures that changed, in `test/out/`) |
 | `npm run examples` | writes `js/examples.js` from `examples/*.wombat` |
 | `npm run bump 0.2.0` | the version in `package.json`, `index.html` and `js/wombat.js` |

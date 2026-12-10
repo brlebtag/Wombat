@@ -1,0 +1,105 @@
+# Common problems
+
+What you see, why, and what to do. Every message of Wombat says the file, the line and the column (`shop.wombat:2:6`: line 2, the 6th letter); go there first. On the page, a click on the message does it.
+
+## The first line
+
+```
+shop.wombat:1:1 error: the first line must say the kind of diagram, for example: diagram free   (or: diagram uml class, diagram uml object, diagram uml package)
+```
+
+The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
+
+```
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication.
+```
+
+Use one of the kinds of the list. For a flow chart with any shapes, `diagram free`.
+
+## Texts, labels and blocks
+
+```
+shop.wombat:2:8 error: this text has no closing quote ("). Add one at the end of the text.
+```
+
+A text in quotes runs to the next `"`. A quote inside a text is written `\"`.
+
+```
+shop.wombat:2:6 error: "b:push" is not a name. A name starts with a letter and has letters, digits, _ . or -. For a label, put a space on each side of the colon: b : push
+```
+
+A label comes after ` : `, a colon with a space on each side: `a -> b : push`. Without the spaces, the colon is part of the name.
+
+```
+shop.wombat:2:1 error: this block is never closed. Add a line with "}" after its last line.
+shop.wombat:3:1 error: this "}" closes nothing. Remove it, or look for a missing "{" above.
+shop.wombat:2:13 error: a "{" must end the line (a block) or be closed on the same line. Move what follows to the next line.
+```
+
+A block opens with `{` at the **end** of a line, and closes with `}` **alone** on its line:
+
+```
+group back "Back end" {
+  node api "API"
+}
+```
+
+## Names and options
+
+```
+shop.wombat:3:11 error: "Custmer" is not declared. Declare it first, for example: class Custmer
+```
+
+In UML, every name is declared (`class Customer`) before a line uses it. The message often says "Did you mean…?": it is usually a typo. In `diagram free`, a name used in a line becomes a box, so a typo makes a new box instead: look at the picture.
+
+```
+shop.wombat:3:7 error: "c" is not an element of this diagram. Did you mean a?
+```
+
+A hint (`place`, `rank same`, `align`) names boxes that exist.
+
+```
+shop.wombat:2:12 error: a node has no option "colour". It accepts: shape, style, fill, stroke, text, line, size, bold, italic.
+shop.wombat:2:22 error: "reddish" is not a color. Write #rgb, #rrggbb or a name such as red, blue, gray.
+shop.wombat:1:14 error: direction=across is not known. Use: down, right, up, left.
+```
+
+An option is `name=value`, with no spaces around `=`. The message lists what the element accepts. The [reference](20-reference.md) has every option.
+
+## UML
+
+```
+shop.wombat:2:1 error: "#the" looks like a member: members go inside the block of a class: class Order { #the shop }
+```
+
+In UML, `#name` is a protected member, so a comment needs a space after the `#`: `# the shop`.
+
+```
+shop.wombat:5:1 error: a sequence diagram keeps the order of the code: "place" does not apply. Move the lines instead.
+```
+
+In a sequence diagram, the order of the lines is the order of time, from the top down. Move the lines in the code to change the picture.
+
+A UML rule broken (an arrow that UML does not allow between two elements, two initial states in one block…) is an error that says what to write instead. The chapters [4](04-uml-structure.md), [5](05-uml-behavior.md) and [6](06-uml-interactions.md) say "What Wombat checks" for each kind of diagram, and end with "Not drawn yet".
+
+## The picture is drawn, but…
+
+- **…it gets a warning** (crossings, a line over a box, a label on a line): [checking a diagram](03-checking.md) shows what each warning means and how to look closer.
+- **…a box is not where you want it:** add a hint, `rank same`, `place` or `align` ([free diagrams](02-free.md#layout-hints)); on the page, drag the box beside another one. Or try another `direction=` on the first line.
+- **…many lines cross:** when every box of one group connects to every box of another, the lines must cross wherever the boxes go. Say it once, with one box for the group ([checking a diagram](03-checking.md#the-warnings-of-the-layout)).
+- **…the text looks different in another program:** the SVG names the font Inter; a computer without it uses another font. `--text-curves` draws the letters as curves, the same everywhere. The PNG is always the same.
+- **…the page shows a faded picture:** the code has an error. The faded picture is the last one without errors; the message is under the code.
+
+## The page
+
+- **My diagrams are gone.** The page keeps them in the browser you used, and only there: another browser, or a private window, has its own (empty) list. **File › Download all as .zip** keeps a copy on the disk.
+- **Folder mode does not show my files.** Open the address that `npm run web -- --dir folder` prints (`http://localhost:5321`), not the file `index.html`: the page reads the folder through that small server.
+
+## Talking with Claude
+
+```
+shop.wombat:20:55 warning: "pya" is not a part of this diagram. Did you mean pay? Write the name of a box or a group after "on".
+shop.wombat:8:1 warning: the version side:c is not in its choose (line 11), so it is not drawn.
+```
+
+A remark or a question names parts that exist; a version is drawn only through its `choose`. See [talking with Claude in the file](08-talking.md).

@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/* Wombat — the pictures and the checks of the guide (docs/guide/).
+
+   A block ```wombat that starts with "diagram" (comments may come first) is a whole diagram. Marks on the lines just
+   before it, as HTML comments, say what to do with it:
+
+     <!-- picture: free-shapes -->            its picture is docs/guide/img/free-shapes.svg (the letters as curves,
+                                              the same on every computer); the chapter shows it with ![…](img/…)
+     <!-- picture: talk-a side=a -->          the same, with another version chosen (as --use side=a)
+     <!-- expect: error: "Ordr" is not … --> it must give this message (the start of it, after file:line:col)
+     <!-- file: examples/deploy.wombat -->    the block is that file, the same text
+
+   Every whole diagram must give no error or warning but the ones it expects. A block that does not start with
+   "diagram" is a piece of a diagram, and is not checked (it is in a chapter that shows it whole).
+
+   The other checks:
+   - every picture is up to date, and img/ has no picture that no chapter draws;
+   - every link from a chapter to a file leads to a file that exists, and to a heading that exists in it;
+   - the reference (20-reference.md) names every option of the command line and every kind of diagram.
+
+     npm run guide                    writes the pictures again
+     node tools/guide.js --check      checks everything and writes nothing (npm test uses it) */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { W } = require('../cli/runtime');
+
+const ROOT = path.join(__dirname, '..');
+const GUIDE = path.join(ROOT, 'docs', 'guide');
+const IMG = path.join(GUIDE, 'img');
+const check = process.argv.includes('--check');
+const problems = [];
+const say = (file, line, msg) => problems.push(`docs/guide/${file}:${line}: ${msg}`);
+const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+const chapters = fs.readdirSync(GUIDE).filter((f) => f.endsWith('.md')).sort();
+
+// the code blocks of a chapter: { lang, code, line (of the first line of code), marks: [{ kind, rest }] }
+function blocks(text) {
+  const out = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^```(\w*)\s*$/.exec(lines[i]);
+    if (!m) continue;
+    let j = i + 1;
+    while (j < lines.length && !/^```\s*$/.test(lines[j])) j++;
+    const marks = [];
+    for (let k = i - 1; k >= 0 && /^<!--.*-->\s*$/.test(lines[k]); k--) {
+      const d = /^<!--\s*(picture|expect|file):\s*(.*?)\s*-->\s*$/.exec(lines[k]);
+      if (d) marks.unshift({ kind: d[1], rest: d[2], line: k + 1 });
+    }
+    out.push({ lang: m[1], code: lines.slice(i + 1, j).join('\n') + '\n', line: i + 2, marks });
+    i = j;
+  }
+  return out;
+}
+
+// the text of a chapter without its code blocks (a "# comment" in a block is not a heading)
+function prose(text) {
+  let inCode = false;
+  return text.split('\n').map((l) => { if (/^```/.test(l)) { inCode = !inCode; return ''; } return inCode ? '' : l; });
+}
+
+// the anchor GitHub gives a heading: lower case, no punctuation, spaces as dashes
+const slug = (h) => h.trim().toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
+const headings = new Map();
+function anchorsOf(file) {
+  if (!headings.has(file)) {
+    const seen = new Map(), out = new Set();
+    for (const l of prose(read(file))) {
+      const m = /^#{1,6}\s+(.*)$/.exec(l);
+      if (!m) continue;
+      const s = slug(m[1]), n = seen.get(s) || 0;
+      out.add(n ? `${s}-${n}` : s);
+      seen.set(s, n + 1);
+    }
+    headings.set(file, out);
+  }
+  return headings.get(file);
+}
+
+const pictures = new Map(); // name -> chapter
+const shownAll = []; // [chapter, name]: the pictures shown, made in this chapter or in another
+const noCode = (l) => l.replace(/`[^`]*`/g, ''); // a link in backticks is an example, not a link
+for (const ch of chapters) {
+  const text = read(path.join(GUIDE, ch));
+  const shown = new Set([...prose(text).map(noCode).join('\n').matchAll(/!\[[^\]]*\]\(img\/([\w.-]+)\.svg\)/g)].map((m) => m[1]));
+  for (const name of shown) shownAll.push([ch, name]);
+
+  // the examples
+  for (const b of blocks(text)) {
+    const whole = /^(\s*#.*\n|\s*\n)*diagram\s/.test(b.code);
+    if (b.lang !== 'wombat') {
+      if (whole && !b.lang) say(ch, b.line, 'this block is a whole diagram: mark it ```wombat, so the guide checks it (or ```text, when it is not one)');
+      continue;
+    }
+    if (!whole) {
+      if (b.marks.length) say(ch, b.marks[0].line, 'a mark goes only before a whole diagram (a block that starts with "diagram")');
+      continue;
+    }
+    const file = b.marks.find((m) => m.kind === 'file');
+    if (file) {
+      const p = path.join(ROOT, file.rest);
+      if (!fs.existsSync(p)) say(ch, file.line, `${file.rest} does not exist`);
+      else if (read(p) !== b.code) say(ch, file.line, `the block is not the same as ${file.rest}: copy the file again`);
+    }
+    const r = W.run(b.code, ch);
+    const got = r.errors.concat(r.warnings).map((d) => `${d.level}: ${d.msg}`);
+    const want = b.marks.filter((m) => m.kind === 'expect').map((m) => m.rest);
+    for (const g of got) if (!want.some((w) => g.startsWith(w))) say(ch, b.line, `the example gives "${g}". Fix it, or mark it <!-- expect: ${g.slice(0, 60)}… -->`);
+    for (const w of want) if (!got.some((g) => g.startsWith(w))) say(ch, b.line, `the example does not give the message it expects: ${w}`);
+    for (const pic of b.marks.filter((m) => m.kind === 'picture')) {
+      const [name, ...uses] = pic.rest.split(/\s+/);
+      const use = {};
+      for (const u of uses) { const m = /^([\w-]+)=([\w-]+)$/.exec(u); if (m) use[m[1]] = m[2]; else say(ch, pic.line, `"${u}" is not a version to draw: write name=version, as side=a`); }
+      if (!/^[\w-]+$/.test(name)) { say(ch, pic.line, `"${name}" is not a good picture name: use letters, digits and -`); continue; }
+      if (pictures.has(name)) { say(ch, pic.line, `the picture ${name} is already made in ${pictures.get(name)}: give this one another name`); continue; }
+      pictures.set(name, ch);
+      if (!shown.has(name)) say(ch, pic.line, `show the picture below the example: ![what it shows](img/${name}.svg)`);
+      const rp = uses.length ? W.run(b.code, ch, { use }) : r;
+      if (uses.length) for (const d of rp.errors) say(ch, pic.line, `with ${uses.join(' ')}: ${d.msg}`);
+      if (!rp.svg) { say(ch, pic.line, `the example has errors, so it has no picture ${name}`); continue; }
+      const svg = W.textToCurves(rp.svg), dest = path.join(IMG, `${name}.svg`);
+      const have = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : null;
+      if (have === svg) continue;
+      if (check) say(ch, pic.line, `the picture img/${name}.svg is ${have === null ? 'missing' : 'old'}: run npm run guide`);
+      else { fs.mkdirSync(IMG, { recursive: true }); fs.writeFileSync(dest, svg); console.log(`docs/guide/img/${name}.svg`); }
+    }
+  }
+
+  // the links
+  prose(text).forEach((l, i) => {
+    for (const m of noCode(l).matchAll(/\]\(([^)\s]+)\)/g)) {
+      const target = m[1];
+      if (/^(https?:|mailto:)/.test(target)) continue;
+      const [file, anchor] = target.split('#');
+      const p = file ? path.resolve(GUIDE, file) : path.join(GUIDE, ch);
+      if (!fs.existsSync(p)) { say(ch, i + 1, `the link ${target} leads to no file`); continue; }
+      if (anchor && p.endsWith('.md') && !anchorsOf(p).has(anchor)) say(ch, i + 1, `the link ${target}: ${path.basename(p)} has no heading "#${anchor}"`);
+    }
+  });
+}
+
+// a picture shown must be made by an example (here or in another chapter)
+for (const [ch, name] of shownAll) if (!pictures.has(name)) say(ch, 1, `img/${name}.svg is shown, but no example makes it: add <!-- picture: ${name} --> before its example`);
+
+// the pictures that no chapter makes any more
+if (fs.existsSync(IMG)) {
+  for (const f of fs.readdirSync(IMG).filter((x) => x.endsWith('.svg'))) {
+    if (pictures.has(f.slice(0, -4))) continue;
+    if (check) problems.push(`docs/guide/img/${f}: no chapter makes this picture: run npm run guide`);
+    else { fs.unlinkSync(path.join(IMG, f)); console.log(`removed docs/guide/img/${f}`); }
+  }
+}
+
+// the reference names every option of the command line and every kind of diagram
+const ref = read(path.join(GUIDE, '20-reference.md'));
+const opts = JSON.parse(/const OPTS = (\[[^\]]*\])/.exec(read(path.join(ROOT, 'cli', 'wombat.js')))[1].replace(/'/g, '"'));
+for (const o of opts) if (!ref.includes('`--' + o)) problems.push(`docs/guide/20-reference.md: the command line has --${o}: add it to the table of "The command line"`);
+for (const k of Object.keys(W.languages)) if (!ref.includes('`' + k + '`')) problems.push(`docs/guide/20-reference.md: Wombat knows "diagram ${k}": add it to the table of "The first line"`);
+
+for (const p of problems) console.error(p);
+if (problems.length) process.exitCode = 1;
+else console.log(`the guide: ${chapters.length} chapters, ${pictures.size} pictures${check ? ', all up to date' : ''}, the examples, the links and the reference checked`);

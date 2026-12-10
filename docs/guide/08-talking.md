@@ -2,6 +2,9 @@
 
 You and Claude work on the same `.wombat` file. Claude reads the numbers (crossings, bends, overlaps), but some things no number can say: "this side is crowded", "I like the first version better", "this part is right, leave it". This chapter shows the lines that carry that talk, in the file itself. They work in every kind of diagram, and they draw nothing, but `choose`, which picks the version that is drawn.
 
+<!-- file: examples/checkout-talk.wombat -->
+<!-- picture: talk-side-b -->
+<!-- picture: talk-side-a side=a -->
 ```wombat
 diagram free "Checkout" direction=right
 # Talking with Claude in the file: two versions, two locks, a remark and a question
@@ -81,6 +84,12 @@ In the studio, the list **Talk with Claude** has a button for each version: a cl
 ```
 node cli/wombat.js examples/checkout-talk.wombat --use side=a -o side-a.png
 ```
+
+The two versions of the checkout, `a` and then `b` (the one the file draws):
+
+![Version a of the checkout: the payments in a box and the bank as a cylinder](img/talk-side-a.svg)
+
+![Version b of the checkout: the payments as a hexagon and the bank in a box](img/talk-side-b.svg)
 
 When you have chosen, the versions that lost can go, and the lines of the winner can leave their block.
 

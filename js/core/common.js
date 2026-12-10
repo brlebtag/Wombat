@@ -195,6 +195,12 @@
     return model;
   }
 
-  W.lang = { parseOp, isId, isColor, readOptions, lookOf, readStyle, readHint, checkHints, context, STYLE_KEYS, LEFT, RIGHT, DIRS };
+  // "x" is not a name, and what to write instead: a label glued to its name (b:push) needs spaces around the colon
+  function notName(w) {
+    const m = /^([A-Za-z_][\w.-]*):(\S.*)$/.exec(w);
+    return `"${w}" is not a name. A name starts with a letter and has letters, digits, _ . or -.${m ? ` For a label, put a space on each side of the colon: ${m[1]} : ${m[2]}` : ''}`;
+  }
+
+  W.lang = { notName, parseOp, isId, isColor, readOptions, lookOf, readStyle, readHint, checkHints, context, STYLE_KEYS, LEFT, RIGHT, DIRS };
   W.parse = parse;
 })(globalThis.Wombat = globalThis.Wombat || {});

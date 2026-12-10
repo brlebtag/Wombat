@@ -12,7 +12,9 @@ What the structure diagrams have is here too: every name is declared, `<<keyword
 
 ## Use case diagrams
 
-```
+<!-- file: examples/shop-usecases.wombat -->
+<!-- picture: uml-usecase -->
+```wombat
 diagram uml usecase "Online shop"
 
 actor Customer
@@ -36,6 +38,8 @@ pay -- Bank
 Clerk --|> Customer
 ```
 
+![The subject Shop with the use cases Browse catalog, Check out, Apply coupon and Pay by card; the actor Customer (and Clerk under it) on the left, the system Bank on the right; Apply coupon extends Check out, with its condition in a note](img/uml-usecase.svg)
+
 - **`actor`** is a stick figure (`icon=off` draws a box with «actor» instead). An actor is a person or another system that uses this one.
 - **`usecase`** is an ellipse: something an actor does with the system. Its block lists its **extension points**: `point payment "after the cart is confirmed"`.
 - **`subject`** is the system: a rectangle around its use cases. Actors stay outside it.
@@ -55,7 +59,9 @@ Clerk --|> Customer
 
 ## Activity diagrams
 
-```
+<!-- file: examples/shop-activity.wombat -->
+<!-- picture: uml-activity -->
+```wombat
 diagram uml activity "Order fulfilment"
 
 partition Customer {
@@ -83,6 +89,8 @@ notify -> after
 after -> done
 ```
 
+![Three swimlanes, Customer, Shop and Bank: Place order, Check stock, a decision that goes to Charge card when in stock and to Notify the delay otherwise, the object Order (paid), Ship, a merge and the end](img/uml-activity.svg)
+
 **The nodes:**
 
 | Written | Drawn | What it is |
@@ -108,7 +116,9 @@ An action can have **pins**, small squares for what goes in and what comes out: 
 
 ## State machine diagrams
 
-```
+<!-- file: examples/order-states.wombat -->
+<!-- picture: uml-state -->
+```wombat
 diagram uml state "Order"
 
 initial -> Open
@@ -131,6 +141,8 @@ Open -> Cancelled : cancel
 Paid -> Shipping
 Shipping -> final : delivered
 ```
+
+![The states of an order: Open (with entry and exit), Paid, Cancelled, and the composite state Shipping with Packing and InTransit inside; the transitions have their events, guards and effects](img/uml-state.svg)
 
 **A state** is a rounded box. Its block holds its **internal activities**, one per line, with a `/`: `entry / reserveStock()` (when it comes into the state), `do / pack()` (while it is in the state), `exit / log()` (when it leaves), or an event that is handled inside (`refresh / reload()`). On one line: `state Packing { do / pack() }`, several separated by `;`.
 
@@ -171,3 +183,6 @@ state Active {
 ## Not drawn yet
 
 Entry and exit points on the border of their state (they are drawn as small circles, inside), a line from a state to a state inside it, partitions inside partitions, and an action with several pins on one side.
+
+
+Next: [UML: who talks to whom](06-uml-interactions.md), the sequence and communication diagrams.

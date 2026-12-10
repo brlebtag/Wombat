@@ -126,4 +126,6 @@ web -> api lock : orders                                   (lock goes before the
 | checking a diagram (`--check`, `--info`, `--at`, `--diff`) | `docs/guide/03-checking.md` |
 | the studio, folder mode and the shortcuts | `docs/guide/07-the-studio.md` |
 | whole diagrams | `examples/*.wombat` (`deploy`, `web-app`, `checkout-talk`, the UML ones) |
+| a message you do not understand | `docs/guide/21-problems.md` |
+| a word you do not know | `docs/guide/22-glossary.md` |
 | what comes next | `docs/plans/` |

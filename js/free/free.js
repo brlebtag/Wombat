@@ -24,7 +24,7 @@
     const ref = (tok, st, parent) => {
       // a name in a line: a declared box, or a new plain box
       const id = tok.v;
-      if (tok.t === 'word' && !isId(id)) { ctx.error(st.line, tok.col, `"${id}" is not a name. A name starts with a letter and has letters, digits, _ . or -.`); return null; }
+      if (tok.t === 'word' && !isId(id)) { ctx.error(st.line, tok.col, W.lang.notName(id)); return null; }
       const n = byId.get(id);
       if (n && n.isGroup) { ctx.error(st.line, tok.col, `"${id}" is a group. A line connects two boxes: pick a box inside the group.`); return null; }
       if (n) return n;

@@ -83,7 +83,7 @@
       let i = 0, name = null, label = null, type = null;
       if (toks[0] && toks[0].t === 'word') {
         name = toks[0].v; i = 1;
-        if (!isId(name)) { err(st.line, toks[0].col, `"${name}" is not a name. A name starts with a letter and has letters, digits, _ . or -.`); return; }
+        if (!isId(name)) { err(st.line, toks[0].col, W.lang.notName(name)); return; }
         if (K[name] || name === 'note') { err(st.line, toks[0].col, `"${name}" is a word of the language. Use another name.`); return; }
       }
       if (toks[i] && toks[i].t === 'string') { label = toks[i].v; i++; }

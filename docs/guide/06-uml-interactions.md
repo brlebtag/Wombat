@@ -9,7 +9,9 @@ Two UML diagrams show the messages that parts of a system send each other:
 
 ## Sequence diagrams
 
-```
+<!-- file: examples/checkout-sequence.wombat -->
+<!-- picture: uml-sequence -->
+```wombat
 diagram uml sequence "Checkout"
 
 actor customer : Customer
@@ -39,6 +41,8 @@ customer -> web : checkout(cart) {
 }
 ref Login(customer) over=customer,web
 ```
+
+![The frame sd Checkout: lifelines from customer to mail, the messages in order of time, a created receipt that is destroyed, a loop and an alt fragment, and a ref to Login](img/uml-sequence.svg)
 
 **The lifelines** are the columns, in the order of the code: `lifeline web : WebShop` (a box with `name : Type`), `actor customer : Customer` (a stick figure), `lifeline :Server` (no name, only the type). A lifeline is declared outside the blocks; the columns follow the order of the declarations.
 
@@ -81,7 +85,9 @@ UML draws a sequence diagram in its frame, `sd` and the name: Wombat does too (`
 
 ## Communication diagrams
 
-```
+<!-- file: examples/checkout-communication.wombat -->
+<!-- picture: uml-communication -->
+```wombat
 diagram uml communication "Checkout messages"
 
 actor customer : Customer
@@ -102,6 +108,8 @@ web -- mail
 1.3 web -> customer : showReceipt()
 ```
 
+![The objects of the checkout joined by links, with numbered messages beside the links: 1 checkout, 1.1 place, 1.1.1 charge, 1.2 confirm, 1.3 showReceipt](img/uml-communication.svg)
+
 The objects and their **links** (`a -- b`) are placed like a free diagram (`direction=right` works). Each **message** runs along a link, and is drawn as a small arrow beside the link with its number and text.
 
 **The numbers** say the order: `1`, then `1.1` (sent while doing 1), then `1.1.1`, then `1.2`, then `2`. `2a` and `2b` run at the same time. After the number, a guard in brackets (`1.2 [ok]`) says when the message is sent, and `*[i=1..n]` says it repeats.
@@ -111,3 +119,6 @@ The objects and their **links** (`a -- b`) are placed like a free diagram (`dire
 ## Not drawn yet
 
 In a sequence diagram: messages that take time (slanted lines), gates on the frame, a lifeline that is a part of another, and a `return` in each part of an `alt`. In a communication diagram: a message from an object to itself. Wombat cannot yet turn a sequence diagram into a communication diagram.
+
+
+Next: [the studio](07-the-studio.md), the page where you write and see a diagram.

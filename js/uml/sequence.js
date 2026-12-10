@@ -55,7 +55,7 @@
       }
       const o = readOptions(st, rest, LOOK, ctx, an(kind));
       if (!name && !type) { err(st.line, st.col, `${an(kind)} needs a name, a type or both: ${kind} web : WebShop (or ${kind} :WebShop)`); return; }
-      if (name && !isId(name)) { err(st.line, toks[0].col, `"${name}" is not a name. A name starts with a letter and has letters, digits, _ . or -.`); return; }
+      if (name && !isId(name)) { err(st.line, toks[0].col, W.lang.notName(name)); return; }
       if (type !== null && !type) { err(st.line, st.col, `write the type after " : ": ${kind} ${name} : Type`); return; }
       const id = name || `:${type}`;
       if (parts.has(id)) { err(st.line, st.col, `"${id}" is already declared (line ${parts.get(id).line}). Use another name.`); return; }
