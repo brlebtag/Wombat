@@ -281,14 +281,14 @@ The files of `js/` are plain scripts, not ES modules, because modules do not loa
 ## Risks
 
 1. **Layout quality is the biggest risk.** The layered method is solid for flows and hierarchies. The difficult cases are groups inside groups with lines crossing between them, class diagrams with many associations (not a hierarchy at all), and labels on short lines. The answer: measure from day one, a set of real diagrams in the tests, the hints in the code, and the prototype below as the gate.
-2. **Writing our own engine is a lot of code.** The alternative is to copy ELK (the Eclipse Layout Kernel, about 1.5 MB of JavaScript, EPL license) into the page. It is the best open engine there is, but it is a dependency the size of the rest of the project, it knows nothing of UML, and it is harder to make byte for byte stable. The prototype compares the two on the same diagrams.
+2. **Writing our own engine is a lot of code.** The alternative is to copy ELK (the Eclipse Layout Kernel, about 1.5 MB of JavaScript, EPL license) into the page. It is the best open engine there is, but it is a dependency the size of the rest of the project, it knows nothing of UML, and it is harder to make byte for byte stable. The prototype compared the two on the same diagrams, and our own engine was chosen (see "How it turned out" at the end).
 3. **Text.** Without the font inside Wombat, the picture would change from machine to machine. With it, there is a rasterizer to write (the Ferret already has a small one for its sheet, `raster.js`, but without letters as curves).
 4. **Scope.** UML has 14 diagram kinds. They come in order of use: class, use case, activity, state machine, sequence, component, deployment, then package and object (cheap, on top of class). Communication, composite structure, timing, interaction overview, profile and information flow come later.
 5. **Speed.** The ordering step grows fast with big diagrams. A few hundred elements should draw in well under a second; above that, the page calculates in a separate thread (when served), as in the Ferret.
 
 ## Suggested path
 
-0. **Prototype with measurements** (in `.claude/prototypes/`, outside git). A tiny `free` reader and the class diagram, the layered engine with groups, orthogonal lines and the font widths, written to SVG. The same 12 to 15 diagrams also go through ELK. Measures: crossings, bends, overlaps, time, and a sheet with both versions side by side. **This is the gate:** you look and decide if our own layout is good enough, or if ELK is the better start.
+0. **Prototype with measurements** (in `.claude/prototypes/`, outside git). A tiny `free` reader and the class diagram, the layered engine with groups, orthogonal lines and the font widths, written to SVG. The same 12 to 15 diagrams also go through ELK. Measures: crossings, bends, overlaps, time, and a sheet with both versions side by side. **This is the gate:** you look and decide if our own layout is good enough, or if ELK is the better start. **Done:** our own engine.
 1. **The core and free** (0.1.0): the shared language, errors with line and column, `diagram free` complete, the layered engine with groups, SVG, a basic `--check`, the command line, a simple page and the regression tests.
 2. **The eyes** (0.2.0): the font inside, the PNG, `--info`, `--at`, `--diff`, `--json` and the layout warnings.
 3. **UML structure** (0.3.0): class, object and package, then component and deployment; the shared notation (notes, constraints, stereotypes, frames).
@@ -304,9 +304,9 @@ Each stage is one version, waits for its own "go ahead", and ends with a "How it
 
 - **Blocks: `{ }`, indentation, or `end`?** I recommend `{ }`: Claude knows it from PlantUML, Mermaid and D2, and a missing brace is a clear error, while a wrong indentation silently changes what is inside what.
 - **Edges: arrows that look like the drawing (`--|>`, `*--`, `..>`) or UML words (`generalization Customer Party`)?** I recommend the arrows, short and visual, with the UML name in every message and in `--info`.
-- **Our own layout engine, or ELK?** The prototype is done (see "How it turned out" below), and it points to our own. The decision waits for your eyes.
 - **Our own PNG and a font inside, or `@napi-rs/canvas` like the Weasel?** I recommend our own: no dependencies, and the same bytes everywhere.
 - **Which font?** I recommend Inter (OFL): clear at small sizes, with italic and bold.
+- **Letter widths in stage 1.** The layout of stage 1 already needs the width of every word, the same in Node and in the browser, but the plan brings the font only in stage 2. I recommend moving the widths into stage 1: a table of the widths of Inter (regular, italic, bold), made once from the font files by a tool in `tools/`. The letter outlines and the PNG stay in stage 2. Until then, the SVG names Inter, with a common font as the fallback.
 - **Must every element be declared in UML?** I recommend yes (a typo becomes an error with "did you mean"); `free` creates boxes on the fly.
 - **The file extension:** `.wombat`.
 - **The words of the conversation in the file**, since `note` is a UML element: `remark`, `ask`, `choose`, `lock`?
@@ -406,4 +406,4 @@ Two bugs found on the way:
 
 **Improvised on the side:** `zoom.js` enlarges a piece of an SVG so I can look at the details (where an arrowhead is, whether two lines lie on each other). It belongs to the eyes of stage 2, as an option of the command line.
 
-**Waiting for you:** look at the pictures and decide: our own engine (recommended) or ELK.
+**Decided on 10/12/2026: our own engine.** ELK stays in the prototype as a yardstick for the next stages. Next comes stage 1, which waits for its own go ahead.
