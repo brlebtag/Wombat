@@ -454,3 +454,16 @@ Built on 10/12/2026.
 **Speed:** the dense case of stage 0 (18 boxes, 35 lines) gives its PNG at twice the size in 0.2 seconds, the command included.
 
 **Still to do:** the crossing warning says how many crossings there are, not between which groups (the proposal's example). That needs groups of boxes that belong together; UML packages (stage 3) will give them.
+
+## How it turned out: stage 3, UML structure (0.3.0)
+
+Built on 10/12/2026.
+
+- **One reader for the five structure diagrams** (`js/uml/structure.js`): class, object, package, component and deployment. UML lets them mix, so an element of another kind is drawn with a warning, not refused. Every name is declared; the lines are read after all the elements, so a declaration may come below the line that uses it.
+- **The drawing** (`js/uml/draw.js`): the classifier with its compartments (the template box at the corner, the component and artifact icons), the folder, the 3D node, the ball, the cup, the ball in the cup (an assembly), the diamond of an n-ary association; and the package, the component and the node as groups around their contents.
+- **What the layout engine learned:** a line to a group (a package or a node with contents) is laid out to the first box inside it and cut at the group's border; a small symbol (the diamond, the ball) takes all its lines at the middle of its side (`onePort`); an association class goes in the room the engine keeps for a line's label, joined by a dashed line; a port is a square where its line meets the border, and a port with no line goes on the side with the fewest lines.
+- **The language:** `#name` is a protected member in UML (only `# ` with a space starts a comment there); a block can follow a ` : ` (`node s1 : Server {`); `+--` (containment) is a new head; `frame=on` on the first line draws the UML frame (`class`, `object`, `pkg`, `cmp`, `dep`).
+- **The checks of UML**, each an error that says what to write: one diamond per line, the whole of a composition is `1` or `0..1`, no generalization in a circle, a realization points to an interface, a class implements an interface with `..|>`, multiplicities well formed, enumeration literals are names, parameter directions, dependency keywords on dashed lines, the ends of `<<import>>`, `<<access>>`, `<<merge>>`, `<<deploy>>` and `<<manifest>>`, no association between packages, no multiplicity on links between objects, a component is not deployed on a node directly, an assembly joins what requires to what provides.
+- **The warnings caught a real problem at once:** a port with no line sat where an assembly line came in ("the text "api" of a port sits on the line…"). That is why such ports now go to the free side.
+
+**Not drawn yet** (an error says so, with what to write for now): qualifiers; the lines of an association class; delegation from a component's port to a part inside it (the line from an element to the group that holds it). They need the engine to end a line on a group's border from the inside.

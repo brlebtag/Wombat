@@ -1,0 +1,21 @@
+diagram uml class
+# expect: uml-class.wombat:14:3 error: only one end of an association can have a diamond
+# expect: uml-class.wombat:15:3 error: the whole of a composition is "1" or "0..1"
+# expect: uml-class.wombat:16:3 error: a realization points to an interface (or a component), and B is a class.
+# expect: uml-class.wombat:17:3 error: A implements the interface I: that is a realization
+# expect: uml-class.wombat:18:3 error: «use» is a dependency
+# expect: uml-class.wombat:11:13 error: "5..2": the lower bound is above the upper one.
+# expect: uml-class.wombat:12:3 error: "ni" is not a direction of a parameter. Did you mean in?
+# expect: uml-class.wombat:19:7 error: "Bx" is not declared. Did you mean B?
+class A {
+  + x : Int [5..2]
+  + f(ni a : B)
+}
+A *--* B
+A "0..*" *-- B
+A ..|> B
+A --|> I
+A -- B <<use>>
+A --> Bx
+class B
+interface I

@@ -28,8 +28,9 @@
 
   const isSpace = (c) => c === ' ' || c === '\t' || c === '\r';
 
-  // one line -> tokens: word, string, option (k=v), stereo (<<x>>), { and }; and the label after " : "
-  function lexLine(raw, line, file, out) {
+  // one line -> tokens: word, string, option (k=v), stereo (<<x>>), { and }; and the label after " : ". With
+  // opt.hash (UML), "#name" is a word (a protected member) and only "#" before a space starts a comment.
+  function lexLine(raw, line, file, out, opt = {}) {
     const toks = [];
     let label = null, i = 0;
     const n = raw.length;
@@ -37,7 +38,7 @@
       const c = raw[i];
       if (isSpace(c)) { i++; continue; }
       const col = i + 1;
-      if (c === '#') break;
+      if (c === '#' && !(opt.hash && /[\p{L}_]/u.test(raw[i + 1] || ''))) break;
       if (c === '"') {
         const r = readString(raw, i);
         if (r.open) out.push(diag('error', file, line, col, 'this text has no closing quote ("). Add one at the end of the text.'));
@@ -53,7 +54,7 @@
         if (v === '{' || /\s\{$/.test(v)) { opens = true; v = v.slice(0, -1).trim(); }
         if (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') v = readString(v, 0).v;
         label = { v, col: i + 2 + lead, at: i };
-        if (opens) toks.push({ t: '{', col: raw.lastIndexOf('{') + 1, at: raw.lastIndexOf('{'), end: raw.lastIndexOf('{') + 1 });
+        if (opens) toks.push({ t: '{', col: raw.lastIndexOf('{') + 1, at: raw.lastIndexOf('{'), end: raw.lastIndexOf('{') + 1, fromLabel: true });
         break;
       }
       if (c === '<' && raw.startsWith('<<', i)) {
@@ -79,14 +80,14 @@
   }
 
   // the whole text -> { statements, errors }. A statement: { line, col, raw, toks, label, block, inline, elseOf }
-  function read(text, file = 'diagram.wombat') {
+  function read(text, file = 'diagram.wombat', opt = {}) {
     const errors = [];
     const root = { block: [] };
     const stack = [root];
     const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
     lines.forEach((raw, k) => {
       const line = k + 1;
-      let { toks, label } = lexLine(raw, line, file, errors);
+      let { toks, label } = lexLine(raw, line, file, errors, opt);
       let closed = null;
       while (toks.length && toks[0].t === '}') {
         if (stack.length === 1) errors.push(diag('error', file, line, toks[0].col, 'this "}" closes nothing. Remove it, or look for a missing "{" above.'));
@@ -99,7 +100,7 @@
       if (open >= 0) {
         const lastClose = raw.lastIndexOf('}');
         const after = toks.slice(open + 1);
-        if (!after.length && !label) {
+        if (!after.length && (!label || toks[open].fromLabel)) {
           // a block that goes on in the next lines
           st.toks = toks.slice(0, open);
           st.block = [];
@@ -150,5 +151,6 @@
   }
 
   W.read = read;
+  read.lex = lexLine;
   W.closest = closest;
 })(globalThis.Wombat = globalThis.Wombat || {});

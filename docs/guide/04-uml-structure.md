@@ -1,0 +1,184 @@
+# UML: the structure of a system
+
+UML is the common language of software diagrams. Wombat draws it strictly: the shapes, the lines and the heads are UML's (UML 2.5, as [uml-diagrams.org](https://www.uml-diagrams.org/) shows them), and what UML does not allow is an error that says what to write instead.
+
+This chapter covers the five diagrams of the **structure**: what a system is made of.
+
+| First line | Shows |
+|---|---|
+| `diagram uml class` | classes, interfaces, data types, enumerations, and how they relate |
+| `diagram uml object` | objects (instances) and the links between them, at one moment |
+| `diagram uml package` | packages and their dependencies |
+| `diagram uml component` | components and the interfaces they provide and require |
+| `diagram uml deployment` | nodes, devices, execution environments and the artifacts on them |
+
+Three things are the same in all of them:
+
+- **every name is declared** before it is used in a line (`class Order`, `node db`). A name that is not declared is an error, with "did you mean…?". The declaration may come after the line that uses it.
+- **`<<keyword>>`** (or `«keyword»`) after a name or a line adds a stereotype: `class Order <<entity>>`, `A ..> B <<use>>`.
+- **`frame=on`** on the first line draws the UML frame around the diagram, with its kind and name in the tab: `diagram uml class "Shop" frame=on`.
+
+The rest of the language is the same as in [free diagrams](02-free.md): `note`, `style`, `rank same`, `place`, `align`, `direction=right`.
+
+## Class diagrams
+
+```
+diagram uml class "Shop"
+
+abstract class Party {
+  - id : UUID {readOnly}
+  + name : String
+}
+class Customer {
+  + email : String [0..1]
+  / age : Integer
+  + register(in email : String) : Customer
+  static + count : Integer = 0
+}
+interface Payable { + pay(amount : Money) : Receipt }
+enum OrderStatus { open, paid, shipped }
+class Order {
+  #status : OrderStatus
+}
+
+Customer --|> Party
+Order ..|> Payable
+Customer "1" -- "0..* +orders" Order : places >
+```
+
+**The elements:** `class`, `abstract class` (its name in italics), `interface`, `datatype`, `primitive`, `enum`. A template has its parameters after the name: `class List<T>` (drawn in the dashed box at the corner).
+
+**The members** go in the block, one per line (or on one line, separated by `;`). Wombat draws them as you write them:
+
+- an attribute: `+ name : Type [multiplicity] = default {properties}`;
+- an operation: `+ name(in param : Type) : Return` (the directions are `in`, `out`, `inout`, `return`);
+- the visibility is `+` public, `-` private, `#` protected, `~` package. **`#name` with no space is protected; `# ` with a space starts a comment.**
+- `/` before a name: derived. `static` before a member: underlined. `abstract` before an operation: in italics.
+
+The attributes go in the first compartment, the operations in the second. An enumeration lists its literals: `enum OrderStatus { open, paid, shipped }`.
+
+**The lines:**
+
+| Written | UML calls it | Drawn |
+|---|---|---|
+| `A -- B` | association | a line; its name in the middle, `>` at the end of the name for the reading direction |
+| `A --> B` | association you can navigate to B | an open arrowhead at B (`x--` marks an end you cannot navigate) |
+| `A o-- B` | aggregation (A is the whole) | a hollow diamond at A |
+| `A *-- B` | composition (A is the whole) | a filled diamond at A |
+| `A --|> B` | generalization (B is the general one) | a hollow triangle at B |
+| `A ..|> B` | realization (B is an interface) | dashed, a hollow triangle at B |
+| `A ..> B` | dependency | dashed, an open arrowhead at B; add `<<use>>`, `<<create>>`… |
+| `A +-- B` | containment (A owns B) | a circle with a cross at A |
+
+**The ends of a line** take a multiplicity and a role, in quotes beside the operator: `Customer "1" -- "0..* +orders" Order`. The multiplicity goes on one side of the line, the role on the other. A multiplicity is `1`, `*`, `0..1`, `1..*` or `2..5`.
+
+**An association class** sits beside its association, joined by a dashed line: `Student "*" -- "*" Course class=Enrollment`.
+
+**An association of three or more classes** is a diamond with a line to each: `association Booking : Room, Guest, Period`.
+
+**What Wombat checks:** only one end of a line has a diamond; the whole of a composition is `1` or `0..1`; a generalization does not go in a circle; a realization points to an interface; a class that implements an interface uses `..|>`, not `--|>`; a multiplicity is well formed; an enumeration lists names; a dependency keyword (`<<use>>`) is on a dashed line. A class with an abstract operation gets a warning until it is written `abstract class`.
+
+**The layout:** the general class goes above, the whole above its parts. Several subclasses of one class share one triangle.
+
+## Object diagrams
+
+```
+diagram uml object "One order"
+
+object alice : Customer { email = "alice@example.org" }
+object order1 : Order {
+  total = 30.00
+  status = paid
+}
+object : OrderLine { quantity = 2 }
+
+alice -- order1 : places >
+order1 *-- :OrderLine
+```
+
+An object is `name : Class`, underlined. Without a name (`object : OrderLine`), a line names it `:OrderLine`. The block holds the values: `name = value`.
+
+**Checks:** a link between objects has no multiplicity (a role is fine); objects have no generalization.
+
+## Package diagrams
+
+```
+diagram uml package "Shop" frame=on
+
+package shop {
+  package sales
+  package billing
+}
+package util
+package base
+model domain "Domain model"
+shop +-- domain
+
+sales ..> billing <<import>>
+sales ..> util <<access>>
+billing ..> base <<merge>>
+```
+
+A package with nothing inside is a folder with its name in the middle. A package with a block holds what is inside it, and its name goes on the tab. A `model` has a small triangle.
+
+**The lines:** `..>` with `<<import>>` (public), `<<access>>` (private), `<<merge>>` or `<<use>>`; `+--` for a member drawn outside its owner. A line to a package with contents stops at its border.
+
+**Checks:** `<<import>>` and `<<access>>` go from a package; `<<merge>>` joins two packages; packages are not joined by associations; an element is inside its package's block or joined with `+--`, not both.
+
+## Component diagrams
+
+```
+diagram uml component "Shop"
+
+component Web {
+  port http : HTTP
+  requires IOrders
+}
+component Orders <<service>> {
+  provides IOrders
+  requires IPayments
+}
+component Bank { provides IPayments }
+
+Web -- Orders : IOrders
+Orders -- Bank : IPayments
+```
+
+A component is a box with the component icon. Inside its block:
+
+- `provides IOrders`: an interface it offers, drawn as a ball on a short line;
+- `requires IPayments`: an interface it needs, drawn as a cup;
+- `port http : HTTP`: a small square on its border. A line can start at a port: `Web.http -- Proxy`.
+
+**An assembly** joins a component that requires an interface to one that provides it: `Web -- Orders : IOrders` is drawn as the ball inside the cup. Wombat checks that one end requires the interface and the other provides it.
+
+A component with other components (or classes) in its block holds them, as its parts: `component Shop { component : Search }`. A part without a name is `:Search` (not underlined).
+
+## Deployment diagrams
+
+```
+diagram uml deployment "Shop"
+
+device phone "Phone" <<mobile>>
+node server "App server" {
+  environment jvm "JVM" {
+    artifact shop "shop.war" <<executable>>
+  }
+}
+node db "Database server"
+component Orders
+
+phone "*" -- "1" server : HTTPS
+server -- db : TCP/IP
+shop ..> Orders <<manifest>>
+```
+
+A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` (a file) has the page icon. What is in a node's block is deployed on it. An instance is underlined: `node s1 : Server`.
+
+**The lines:** `--` is a communication path (with multiplicities and a name); `..>` with `<<deploy>>` (from an artifact to a node) or `<<manifest>>` (from an artifact to the component it is the file of).
+
+**Checks:** a node holds nodes, devices, execution environments and artifacts; a component is not deployed directly (an artifact manifests it); `<<deploy>>` goes from an artifact to a node.
+
+## Not drawn yet
+
+Qualifiers (`Bank [account : Number] -- Person`), the lines of an association class, delegation from the port of a component to a part inside it, and a line from an element to the group that holds it. Wombat says so with an error, and what to write for now.

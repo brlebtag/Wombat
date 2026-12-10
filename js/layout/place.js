@@ -55,8 +55,11 @@
     return H;
   }
 
-  // the room a group keeps around what is inside it, and for its name
+  // the room a group keeps around what is inside it, and for its name (a sub-language may draw its own groups:
+  // W.groupKinds[kind] = { pad(g), minW(g), draw(g, b) })
+  const kindOf = (g) => W.groupKinds && W.groupKinds[g.kind];
   function groupPad(g) {
+    if (kindOf(g) && kindOf(g).pad) return kindOf(g).pad(g);
     if (g.pad) return g.pad;
     return { top: 30, bottom: 12, left: 12, right: 12 };
   }
@@ -65,15 +68,24 @@
     const dir = model.dir || 'down';
     const flipY = dir === 'up', flipX = dir === 'left';
     const byId = new Map(model.nodes.map((n) => [n.id, n]));
-    // boxes
-    const nodes = model.nodes.map((n) => { n.box = D.sizeOf(n); return { id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null }; });
+    const groupIds = new Set(model.groups.map((g) => g.id));
+    const gById = new Map(model.groups.map((g) => [g.id, g]));
+    // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
+    for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
+    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(W.shapes[n.shape] && W.shapes[n.shape].onePort) }));
     const clusters = model.groups.map((g) => {
       const lw = Math.ceil(T.width(g.label, { size: 12, bold: true }));
       g.tw = lw;
       const p = groupPad(g);
-      return { id: g.id, parent: g.parent || null, pad: flipY ? { top: p.bottom, bottom: p.top, left: p.left, right: p.right } : p, minW: g.minW || lw + 24 };
+      const minW = kindOf(g) && kindOf(g).minW ? kindOf(g).minW(g) : g.minW || lw + 24;
+      return { id: g.id, parent: g.parent || null, pad: flipY ? { top: p.bottom, bottom: p.top, left: p.left, right: p.right } : p, minW };
     });
+    // a line to a group (a UML package or node with contents) is laid out to the first box inside the group, and
+    // cut where it meets the group's border
+    const inside = (n, gid) => { let p = n.parent; while (p) { if (p === gid) return true; p = (gById.get(p) || {}).parent; } return false; };
+    const repOf = (id) => (groupIds.has(id) ? (model.nodes.find((n) => !n.onEdge && inside(n, id)) || {}).id : id);
     // lines
+    const G0 = { dir: dir === 'right' || dir === 'left' ? 'right' : 'down' };
     const edges = model.edges.map((e) => {
       const L = labelOf(e);
       e.text = L.text; e.readDir = L.readDir;
@@ -82,14 +94,16 @@
       const head = up === 'dst' ? e.right : e.left;
       const lines = L.text ? L.text.split('\n') : [];
       const size = (e.look && e.look.size) || LABEL_SIZE;
-      const lab = lines.length ? { w: Math.ceil(Math.max(...lines.map((l) => T.width(l, { size, bold: e.look && e.look.bold, italic: e.look && e.look.italic })))) + 4 + (L.readDir ? 12 : 0), h: lines.length * T.lineHeight(size) - 2 } : null;
+      let lab = lines.length ? { w: Math.ceil(Math.max(...lines.map((l) => T.width(l, { size, bold: e.look && e.look.bold, italic: e.look && e.look.italic })))) + 4 + (L.readDir ? 12 : 0), h: lines.length * T.lineHeight(size) - 2 } : null;
+      if (e.assocClass) { const b = byId.get(e.assocClass).box; lab = G0.dir === 'down' ? { w: b.w + 24, h: b.h } : { w: b.w, h: b.h + 24 }; } // the class beside the line (below it, across), 24 pixels away
       const w = e.weight === undefined ? 1 : e.weight;
+      const u = repOf(e.src), v = repOf(e.dst);
       return {
-        id: e.id, u: e.flipped ? e.dst : e.src, v: e.flipped ? e.src : e.dst, kind: e.kind,
+        id: e.id, u: e.flipped ? v : u, v: e.flipped ? u : v, kind: e.kind,
         weight: w * (HEAD_WEIGHT[head] || 1), label: lab, bus: head === 'triangle',
       };
     });
-    const G = { dir: dir === 'right' || dir === 'left' ? 'right' : 'down', nodes, clusters, edges, hints: hintsOf(model) };
+    const G = { dir: G0.dir, nodes, clusters, edges, hints: hintsOf(model) };
     const R = W.layered(G, opt);
     for (const w of R.warnings) {
       const h = w.hint;
@@ -105,28 +119,165 @@
         if (r.label) r.label = m(r.label);
       }
     }
-    // the points in the order of the code, cut at the outline of the two boxes
+    // the points in the order of the code, cut at the outline of the two boxes (or at the border of a group)
     for (const e of model.edges) {
       const r = R.edges[e.id]; if (!r) continue;
-      const pts = r.points.map((p) => p.slice());
+      let pts = r.points.map((p) => p.slice());
       if (e.flipped && !r.loop) pts.reverse();
-      const n = pts.length;
-      if (n >= 2) {
-        pts[0] = D.clip(byId.get(e.src), R.nodes[e.src], pts[0], pts[1]);
-        pts[n - 1] = D.clip(byId.get(e.dst), R.nodes[e.dst], pts[n - 1], pts[n - 2]);
+      if (pts.length >= 2) {
+        if (groupIds.has(e.src)) pts = cutAt(pts, R.clusters[e.src], true);
+        else pts[0] = D.clip(byId.get(e.src), R.nodes[e.src], pts[0], pts[1]);
+        const n = pts.length;
+        if (groupIds.has(e.dst)) pts = cutAt(pts, R.clusters[e.dst], false);
+        else pts[n - 1] = D.clip(byId.get(e.dst), R.nodes[e.dst], pts[n - 1], pts[n - 2]);
       }
       r.points = pts.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
     }
-    R.ends = endLabels(model, R);
+    assocClasses(model, R);
+    R.ports = [];
+    const named = ports(model, R, byId);
+    sockets(model, R, byId);
+    R.ends = named.concat(endLabels(model, R, named));
     groupNames(model, R);
     R.bounds = bounds(R);
     return R;
   }
 
+  // a line laid out to a box inside the group b: the part inside the group goes away (atStart: the group is at the
+  // first point)
+  function cutAt(pts, b, atStart) {
+    const P = atStart ? pts : pts.slice().reverse();
+    const In = (p) => p[0] > b.x + 0.01 && p[0] < b.x + b.w - 0.01 && p[1] > b.y + 0.01 && p[1] < b.y + b.h - 0.01;
+    let k = 0;
+    while (k + 1 < P.length && In(P[k + 1])) k++;
+    if (k + 1 >= P.length) return pts; // all inside: nothing to cut
+    const [a, c] = [P[k], P[k + 1]];
+    let t = 1;
+    for (const [v0, v1, edge] of [[a[0], c[0], b.x], [a[0], c[0], b.x + b.w], [a[1], c[1], b.y], [a[1], c[1], b.y + b.h]]) {
+      if (v0 === v1) continue;
+      const s = (edge - v0) / (v1 - v0);
+      if (s >= 0 && s < t) {
+        const X = [a[0] + (c[0] - a[0]) * s, a[1] + (c[1] - a[1]) * s];
+        if (X[0] >= b.x - 0.01 && X[0] <= b.x + b.w + 0.01 && X[1] >= b.y - 0.01 && X[1] <= b.y + b.h + 0.01) t = s;
+      }
+    }
+    const out = [[a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]].concat(P.slice(k + 1));
+    return atStart ? out : out.reverse();
+  }
+
+  // the nearest point of a line to (x, y)
+  function nearest(pts, x, y) {
+    let best = null, bd = Infinity;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
+      const p = [ax + t * dx, ay + t * dy], d = (p[0] - x) ** 2 + (p[1] - y) ** 2;
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+
+  // UML's association class: in the room the layout kept for the line's label, on the side away from the line,
+  // joined to the line by a dashed line
+  function assocClasses(m, R) {
+    for (const n of m.nodes) {
+      if (!n.onEdge) continue;
+      const r = R.edges[n.onEdge], L = r && r.label;
+      if (!L) continue;
+      const { w, h } = n.box;
+      const vertical = m.dir === 'down' || m.dir === 'up';
+      const cands = vertical
+        ? [{ x: L.x + L.w - w, y: L.y + (L.h - h) / 2 }, { x: L.x, y: L.y + (L.h - h) / 2 }]
+        : [{ x: L.x + (L.w - w) / 2, y: L.y + L.h - h }, { x: L.x + (L.w - w) / 2, y: L.y }];
+      let best = cands[0], bd = -1;
+      for (const c of cands) { const p = nearest(r.points, c.x + w / 2, c.y + h / 2); const d = (p[0] - c.x - w / 2) ** 2 + (p[1] - c.y - h / 2) ** 2; if (d > bd) { bd = d; best = c; } }
+      const b = { x: Math.round(best.x), y: Math.round(best.y), w, h };
+      R.nodes[n.id] = b;
+      const cx = b.x + w / 2, cy = b.y + h / 2, from = nearest(r.points, cx, cy);
+      // to the side of the class that faces the line
+      const to = Math.abs(from[0] - cx) * h > Math.abs(from[1] - cy) * w ? [from[0] < cx ? b.x : b.x + w, from[1]] : [from[0], from[1] < cy ? b.y : b.y + h];
+      if (vertical) to[1] = from[1] = Math.round(Math.max(b.y + 6, Math.min(b.y + h - 6, from[1])));
+      else to[0] = from[0] = Math.round(Math.max(b.x + 6, Math.min(b.x + w - 6, from[0])));
+      r.assoc = { from, to };
+      r.label = null;
+    }
+  }
+
+  // UML's ports: a small square on the border where a line names one (Web.http), and the name beside it; the ports
+  // no line names go down the left side of their box
+  function ports(m, R, byId) {
+    const named = [];
+    const used = new Set();
+    const sq = (x, y, node, name, line) => R.ports.push({ x: x - 5, y: y - 5, w: 10, h: 10, node, name, line });
+    for (const e of m.edges) {
+      const r = R.edges[e.id]; if (!r) continue;
+      const pts = r.points;
+      for (const [port, i, j, id] of [[e.srcPort, 0, 1, e.src], [e.dstPort, pts.length - 1, pts.length - 2, e.dst]]) {
+        if (!port) continue;
+        used.add(`${id}.${port.name}`);
+        const P = pts[i], Q = pts[j];
+        const dx = Math.sign(Math.round(Q[0] - P[0])), dy = Math.sign(Math.round(Q[1] - P[1])); // out of the box
+        sq(P[0], P[1], id, port.name, port.line);
+        pts[i] = [P[0] + dx * 5, P[1] + dy * 5];
+        const txt = port.label, tw = Math.ceil(T.width(txt, { size: END_SIZE })) + 2;
+        const b = dx === 0 ? { x: P[0] + 8, y: P[1] + dy * 13 - 7, w: tw, h: 14 } : { x: dx > 0 ? P[0] + 8 : P[0] - 8 - tw, y: P[1] - 21, w: tw, h: 14 };
+        named.push(Object.assign({ edge: e.id, txt, port: true, line: port.line }, b));
+      }
+    }
+    for (const el of m.nodes.concat(m.groups)) {
+      const list = (el.uml && el.uml.ports || []).filter((p) => !used.has(`${el.id}.${p.name}`));
+      const b = R.nodes[el.id] || R.clusters[el.id];
+      if (!b || !list.length) continue;
+      // the side where the fewest lines end (left, right, bottom, top: the first of the least used)
+      const count = { left: 0, right: 0, bottom: 0, top: 0 };
+      for (const e of m.edges) {
+        const pts = R.edges[e.id] && R.edges[e.id].points; if (!pts || !pts.length) continue;
+        for (const [id, P] of [[e.src, pts[0]], [e.dst, pts[pts.length - 1]]]) {
+          if (id !== el.id) continue;
+          const d = [['left', Math.abs(P[0] - b.x)], ['right', Math.abs(P[0] - b.x - b.w)], ['top', Math.abs(P[1] - b.y)], ['bottom', Math.abs(P[1] - b.y - b.h)]].sort((a, c) => a[1] - c[1])[0][0];
+          count[d]++;
+        }
+      }
+      const side = ['left', 'right', 'bottom', 'top'].reduce((a, c) => (count[c] < count[a] ? c : a));
+      list.forEach((p, k) => {
+        const tw = Math.ceil(T.width(p.label, { size: END_SIZE })) + 2;
+        if (side === 'left' || side === 'right') {
+          const x = side === 'left' ? b.x : b.x + b.w, y = el.isGroup ? b.y + 30 + k * 20 : Math.round(b.y + b.h / 2 + (k - (list.length - 1) / 2) * 20);
+          sq(x, y, el.id, p.name, p.line);
+          named.push({ edge: null, txt: p.label, port: true, line: p.line, x: side === 'left' ? x - 8 - tw : x + 8, y: y - 7, w: tw, h: 14 });
+        } else {
+          const x = b.x + 16 + k * Math.max(24, tw + 12), y = side === 'top' ? b.y : b.y + b.h;
+          sq(x, y, el.id, p.name, p.line);
+          named.push({ edge: null, txt: p.label, port: true, line: p.line, x: x - 5, y: side === 'top' ? y - 22 : y + 8, w: tw, h: 14 });
+        }
+      });
+    }
+    return named;
+  }
+
+  // the cup of a required interface (UML) opens away from the box that requires it: which way it faces
+  function sockets(m, R, byId) {
+    for (const e of m.edges) {
+      const r = R.edges[e.id]; if (!r || r.points.length < 2) continue;
+      for (const [id, i, j] of [[e.src, 0, 1], [e.dst, r.points.length - 1, r.points.length - 2]]) {
+        const n = byId.get(id);
+        if (!n || (n.shape !== 'socket' && n.shape !== 'assembly')) continue;
+        const P = r.points[i], Q = r.points[j], b = R.nodes[id];
+        const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        if (n.requirer === e.id) b.face = [Math.sign(Math.round(Q[0] - P[0])), Math.sign(Math.round(Q[1] - P[1]))];
+        else if (n.shape === 'assembly') { // the ball's side: the line reaches the small ball, inside the cup
+          const d = Math.sqrt((cx - P[0]) ** 2 + (cy - P[1]) ** 2) || 1;
+          r.points[i] = [Math.round((P[0] + (cx - P[0]) / d * 4) * 10) / 10, Math.round((P[1] + (cy - P[1]) / d * 4) * 10) / 10];
+        }
+      }
+    }
+  }
+
   // the texts at the two ends of a line (multiplicity, role): beside the last piece, away from the box, where
-  // they hit the fewest lines, boxes and other texts
-  function endLabels(m, R) {
-    const out = [];
+  // they hit the fewest lines, boxes and other texts. With two texts at one end (UML: the multiplicity and the
+  // role), they go on the two sides of the line.
+  function endLabels(m, R, seed = []) {
+    const out = seed.slice();
     const segs = [];
     for (const e of m.edges) { const p = R.edges[e.id] && R.edges[e.id].points; if (p) for (let i = 0; i + 1 < p.length; i++) segs.push([p[i], p[i + 1]]); }
     const boxes = Object.values(R.nodes);
@@ -142,20 +293,26 @@
     };
     for (const e of m.edges) {
       const pts = R.edges[e.id] && R.edges[e.id].points; if (!pts || pts.length < 2) continue;
-      for (const [txt, P, Q, head] of [[e.srcLabel, pts[0], pts[1], e.left], [e.dstLabel, pts[pts.length - 1], pts[pts.length - 2], e.right]]) {
-        if (!txt) continue;
-        const w = Math.ceil(T.width(txt, { size: END_SIZE })) + 2, h = 14;
+      for (const [txt, txt2, P, Q, head] of [[e.srcLabel, e.srcLabel2, pts[0], pts[1], e.left], [e.dstLabel, e.dstLabel2, pts[pts.length - 1], pts[pts.length - 2], e.right]]) {
+        const texts = [txt, txt2].filter(Boolean);
+        if (!texts.length) continue;
         const dx = Math.sign(Math.round(P[0] - Q[0])), dy = Math.sign(Math.round(P[1] - Q[1])); // into the box
-        const side = head === 'diamond' || head === 'diamondFilled' || head === 'triangle' ? 10 : 5; // beside the head, not on it
-        const cands = dx === 0
-          ? [[P[0] + side + w / 2, P[1] - dy * (h / 2 + 3)], [P[0] - side - w / 2, P[1] - dy * (h / 2 + 3)]]
-          : [[P[0] - dx * (w / 2 + 5), P[1] - (h / 2 + 3)], [P[0] - dx * (w / 2 + 5), P[1] + (h / 2 + 3)]];
-        let best = null, bk = Infinity;
-        for (const [cx, cy] of cands) { const b = { x: cx - w / 2, y: cy - h / 2, w, h }; const k = hits(b); if (k < bk) { bk = k; best = b; } }
-        out.push(Object.assign({ edge: e.id, txt }, best));
+        const side = head === 'diamond' || head === 'diamondFilled' || head === 'triangle' || head === 'plus' ? 10 : 5; // beside the head, not on it
+        const boxesOf = (t) => {
+          const w = Math.ceil(T.width(t, { size: END_SIZE })) + 2, h = 14;
+          const c = dx === 0
+            ? [[P[0] + side + w / 2, P[1] - dy * (h / 2 + 3)], [P[0] - side - w / 2, P[1] - dy * (h / 2 + 3)]]
+            : [[P[0] - dx * (w / 2 + 5), P[1] - (h / 2 + 3)], [P[0] - dx * (w / 2 + 5), P[1] + (h / 2 + 3)]];
+          return c.map(([cx, cy]) => ({ x: cx - w / 2, y: cy - h / 2, w, h }));
+        };
+        const first = boxesOf(texts[0]);
+        let bi = 0, bk = Infinity;
+        first.forEach((b, i) => { const k = hits(b); if (k < bk) { bk = k; bi = i; } });
+        out.push(Object.assign({ edge: e.id, txt: texts[0] }, first[bi]));
+        if (texts[1]) out.push(Object.assign({ edge: e.id, txt: texts[1] }, boxesOf(texts[1])[1 - bi]));
       }
     }
-    return out;
+    return out.slice(seed.length);
   }
 
   // the name of a group goes at its top left or, when a line passes there, at the first free place along the top
@@ -182,6 +339,7 @@
     for (const b of Object.values(R.clusters)) add(b.x, b.y, b.w, b.h);
     for (const e of Object.values(R.edges)) { for (const p of e.points) add(p[0], p[1]); if (e.label) add(e.label.x, e.label.y, e.label.w, e.label.h); }
     for (const l of R.ends || []) add(l.x, l.y, l.w, l.h);
+    for (const p of R.ports || []) add(p.x, p.y, p.w, p.h);
     if (x1 === Infinity) return { x: 0, y: 0, w: 0, h: 0 };
     return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
   }

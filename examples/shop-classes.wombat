@@ -1,0 +1,30 @@
+diagram uml class "Shop classes"
+
+abstract class Party {
+  - id : UUID {readOnly}
+  + name : String
+}
+class Customer {
+  + email : String [0..1]
+  / age : Integer
+  + register(in email : String) : Customer
+  static + count : Integer = 0
+}
+interface Payable { + pay(amount : Money) : Receipt }
+datatype Money {
+  amount : Decimal
+  currency : String
+}
+enum OrderStatus { open, paid, shipped }
+class Order {
+  #status : OrderStatus
+  + total() : Money
+}
+class OrderLine
+class Receipt
+
+Customer --|> Party
+Order ..|> Payable
+Customer "1" -- "0..* +orders" Order : places >
+Order "1" *-- "1..* +lines {ordered}" OrderLine
+Order ..> Receipt <<create>>

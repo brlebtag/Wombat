@@ -2,7 +2,7 @@
    in a layer (network simplex), order each layer to cut crossings, give the x (network simplex again, as Graphviz
    dot does), and route the lines with horizontal and vertical pieces only. Ties follow the order of the code.
 
-   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
+   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
                 edges: [{ id, u, v, weight, label: {w,h}|null, bus, kind, endU, endV }],   (u is meant above v)
                 hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] } }
    Output { nodes: {id: {x,y,w,h}}, clusters: {id: {x,y,w,h}}, edges: {id: {points, label: {x,y,w,h}|null, loop}},
@@ -20,7 +20,7 @@ function layered(G, opt = {}) {
 
   // ---- the working graph (layout space: ranks go down) ----
   const nodes = new Map();
-  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [] }); });
+  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [], onePort: !!n.onePort }); });
   const clusters = new Map();
   for (const c of G.clusters) {
     const p = c.pad;
@@ -477,6 +477,8 @@ function layered(G, opt = {}) {
   for (const n of nodes.values()) {
     const it = n.item;
     const downs = it.down.concat(flatDown.get(it) || []);
+    // a small symbol (a UML diamond, a ball) takes all its lines at the middle of its side
+    if (n.onePort) { for (const d of downs) portOut.set(d.key || d.e.id, 0); for (const d of it.up) portIn.set(d.e.id, 0); continue; }
     // a small box with many lines grows, so its ports (and arrowheads) keep apart
     const sides = [downs.filter(d => !d.e.bus || d.key).length + (it.down.some(d => d.e.bus) ? 1 : 0), it.up.length];
     const need = (Math.max(...sides) - 1) * O.portGap + 20;

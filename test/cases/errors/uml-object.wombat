@@ -1,0 +1,7 @@
+diagram uml object
+# expect: uml-object.wombat:6:3 error: "1": a link between objects has no multiplicity.
+# expect: uml-object.wombat:7:9 error: a class has no " : ". An instance of a class is an object
+object a : A
+object b : B
+a "1" -- "*" b
+class c : C

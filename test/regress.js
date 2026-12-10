@@ -103,7 +103,8 @@ for (const ln of read(CMDS).split('\n')) {
   // the messages (stderr) come before the results (stdout), as on the screen
   const run = spawnSync(process.execPath, [path.join(ROOT, 'cli', 'wombat.js'), ...argv], { cwd: ROOT, encoding: 'utf8' });
   const outText = run.stderr + run.stdout, code = run.status;
-  const have = `$ wombat ${cmd}\n${outText.replace(/\r\n/g, '\n')}(exit ${code})\n`;
+  // the version changes at every stage: it is written as <version>
+  const have = `$ wombat ${cmd}\n${outText.replace(/\r\n/g, '\n').split(W.version).join('<version>')}(exit ${code})\n`;
   const bad = compare(name, path.join('commands', name + '.txt'), have, (old) => {
     const a = old.split('\n'), b = have.split('\n');
     let i = 0; while (i < a.length && a[i] === b[i]) i++;

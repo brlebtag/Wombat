@@ -5,7 +5,8 @@ Wombat draws diagrams from text. You write the parts and how they connect; Womba
 1. [Your first diagram](01-first-diagram.md): install nothing, write five lines, get a picture.
 2. [Free diagrams](02-free.md): every shape, every line, groups, notes, styles and the layout hints.
 3. [Checking a diagram](03-checking.md): the warnings, the numbers, the PNG, and `--info`, `--at`, `--diff` to find and point at a problem.
-4. [The reference](20-reference.md): every statement, option and command on one page.
+4. [UML: the structure of a system](04-uml-structure.md): class, object, package, component and deployment diagrams.
+5. [The reference](20-reference.md): every statement, option and command on one page.
 
 Wombat runs in two places that give the same picture, byte for byte:
 

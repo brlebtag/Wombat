@@ -71,12 +71,14 @@
     const labels = [];
     const eById = new Map(m.edges.map((e) => [e.id, e]));
     for (const e of m.edges) { const L = R.edges[e.id] && R.edges[e.id].label; if (L && e.text) labels.push({ b: L, edge: e.id, txt: e.text }); }
-    for (const l of R.ends) labels.push({ b: l, edge: l.edge, txt: l.txt });
+    for (const l of R.ends) labels.push({ b: l, edge: l.edge, txt: l.txt, line: l.line });
     for (const l of labels) {
-      for (const { n, b } of N) if (boxesHit(shrink(l.b, 1), b)) { labelHits++; problems.push({ kind: 'labelOnBox', e: eById.get(l.edge), txt: l.txt, n }); }
-      for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: eById.get(l.edge), txt: l.txt, other: e }); }
+      const own = eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
+      for (const { n, b } of N) if (boxesHit(shrink(l.b, 1), b)) { labelHits++; problems.push({ kind: 'labelOnBox', e: own, txt: l.txt, n }); }
+      for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: own, txt: l.txt, other: e }); }
     }
-    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (boxesHit(shrink(labels[i].b, 1), shrink(labels[j].b, 1))) { labelHits++; problems.push({ kind: 'labelOnLabel', e: eById.get(labels[i].edge), txt: labels[i].txt, other: eById.get(labels[j].edge), txt2: labels[j].txt }); }
+    const ownOf = (l) => eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
+    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (boxesHit(shrink(labels[i].b, 1), shrink(labels[j].b, 1))) { labelHits++; problems.push({ kind: 'labelOnLabel', e: ownOf(labels[i]), txt: labels[i].txt, other: ownOf(labels[j]), txt2: labels[j].txt }); }
     const B = R.bounds;
     const stats = { boxes: N.length, lines: E.length, groups: m.groups.length, crossings, bends, length: Math.round(length), overlaps, throughBox, lineOverlap, labelHits, width: Math.round(B.w), height: Math.round(B.h) };
     Object.defineProperty(stats, 'problems', { value: problems, enumerable: false });
@@ -86,7 +88,7 @@
   // the problems of the layout as warnings, at the line of the code that can fix them
   function layoutWarnings(m, stats) {
     const out = [];
-    const name = (e) => `${e.src} ${e.op || '--'} ${e.dst}`;
+    const name = (e) => (e.port ? `the port` : `${e.src} ${e.op || '--'} ${e.dst}`);
     const warn = (line, col, msg) => out.push(W.diag('warning', m.file, line, col, msg));
     const seen = new Set();
     const once = (key) => { if (seen.has(key)) return false; seen.add(key); return true; };
@@ -96,8 +98,8 @@
       else if (p.kind === 'groupOn') warn(p.b.line, p.b.col, `the groups "${p.a.id}" and "${p.b.id}" are on each other.`);
       else if (p.kind === 'through' && p.e.kind !== 'anchor' && once('t' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the line ${name(p.e)} passes over the box "${p.n.id}". Try place, rank same, or direction=right.`);
       else if (p.kind === 'lineOn') warn(p.b.line, p.b.col, `the lines ${name(p.a)} (line ${p.a.line}) and ${name(p.b)} run on top of each other for ${p.len} pixels: they read as one.`);
-      else if (p.kind === 'labelOnBox' && once('lb' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of the line ${name(p.e)} sits on the box "${p.n.id}".`);
-      else if (p.kind === 'labelOnLine' && once('ll' + p.e.id + p.other.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of the line ${name(p.e)} sits on the line ${name(p.other)} (line ${p.other.line}).`);
+      else if (p.kind === 'labelOnBox' && once('lb' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of ${p.e.port ? 'a port' : `the line ${name(p.e)}`} sits on the box "${p.n.id}".`);
+      else if (p.kind === 'labelOnLine' && once('ll' + p.e.id + p.other.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of ${p.e.port ? 'a port' : `the line ${name(p.e)}`} sits on the line ${name(p.other)} (line ${p.other.line}).`);
       else if (p.kind === 'labelOnLabel' && once('lt' + p.e.id + p.other.id)) warn(p.other.line, p.other.col, `the texts "${p.txt}" and "${p.txt2}" are on each other (lines ${p.e.line} and ${p.other.line}).`);
     }
     const many = Math.max(4, Math.ceil(stats.lines / 3));
@@ -118,8 +120,9 @@
     };
     if (m.title) look(m.title, 1, 1, 'the title');
     for (const n of m.nodes) look(n.label, n.line, n.col, `"${n.id}"`);
+    for (const el of m.nodes.concat(m.groups)) for (const c of (el.uml && el.uml.comps) || []) for (const it of c) look(it.text, it.line || el.line, 1, `a member of "${el.id}"`);
     for (const g of m.groups) look(g.label, g.line, g.col, `the group "${g.id}"`);
-    for (const e of m.edges) { look(e.label, e.line, e.col, 'the label of this line'); look(e.srcLabel + e.dstLabel, e.line, e.col, 'the text at the end of this line'); }
+    for (const e of m.edges) { look(e.label, e.line, e.col, 'the label of this line'); look([e.srcLabel, e.dstLabel, e.srcLabel2, e.dstLabel2].join(''), e.line, e.col, 'the text at the end of this line'); }
     return out;
   }
 

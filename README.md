@@ -29,7 +29,7 @@ Order "1" *-- "1..*" OrderLine
 - **The same picture everywhere:** a web page that opens with no installs, and a command line, give the same SVG and PNG, byte for byte.
 - **Checks for Claude:** `--check`, `--info`, `--at` and `--diff` let Claude check a diagram before a person looks at it.
 
-**Status:** version 0.2.0 has `diagram free`, the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`) and a simple page. UML comes next. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
+**Status:** version 0.3.0 has `diagram free`, the UML structure diagrams (`uml class`, `uml object`, `uml package`, `uml component`, `uml deployment`), the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`) and a simple page. The UML behavior diagrams come next. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
 
 ## Try it
 

@@ -170,13 +170,13 @@
     if (dx && dy) return P;
     const far = dx ? b.w : b.h;
     let t = 0;
-    while (t < far && !S.inside(b, P[0] + dx * t, P[1] + dy * t)) t += 0.5;
+    while (t < far && !S.inside(b, P[0] + dx * t, P[1] + dy * t, n)) t += 0.5;
     if (t >= far) return P;
     let lo = Math.max(0, t - 0.5), hi = t; // the edge, to a tenth of a pixel
-    while (hi - lo > 0.05) { const m = (lo + hi) / 2; if (S.inside(b, P[0] + dx * m, P[1] + dy * m)) hi = m; else lo = m; }
+    while (hi - lo > 0.05) { const m = (lo + hi) / 2; if (S.inside(b, P[0] + dx * m, P[1] + dy * m, n)) hi = m; else lo = m; }
     return [P[0] + dx * hi, P[1] + dy * hi];
   }
 
   W.shapes = shapes;
-  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, esc, f1 };
+  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, esc, f1, quarter, K };
 })(globalThis.Wombat = globalThis.Wombat || {});

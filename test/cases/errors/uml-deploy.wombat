@@ -1,0 +1,14 @@
+diagram uml deployment
+# expect: uml-deploy.wombat:7:3 error: a component is not deployed on a node directly
+# expect: uml-deploy.wombat:10:3 error: «deploy» goes from an artifact to a node
+# expect: uml-deploy.wombat:11:3 error: packages are joined by dependencies
+# expect: uml-deploy.wombat:12:1 warning: a class belongs to class diagrams
+node n {
+  component C
+}
+artifact a
+a ..> a2 <<deploy>>
+p -- n
+class K
+artifact a2
+package p

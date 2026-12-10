@@ -1,0 +1,10 @@
+diagram uml deployment "Up" direction=up
+
+node web "Web server" {
+  artifact site "site.zip"
+}
+node db : Postgres
+device pc "PC"
+pc -- web : HTTPS
+web "1" -- "1..*" db
+note "Backups every night." on db

@@ -1,0 +1,14 @@
+diagram uml deployment "Shop deployment"
+
+device phone "Phone" <<mobile>>
+node server "App server" {
+  environment jvm "JVM" {
+    artifact shop "shop.war" <<executable>>
+  }
+}
+node db "Database server"
+component Orders
+
+phone "*" -- "1" server : HTTPS
+server -- db : TCP/IP
+shop ..> Orders <<manifest>>

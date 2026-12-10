@@ -1,0 +1,15 @@
+diagram uml package "Shop packages" frame=on
+
+package shop {
+  package sales
+  package billing
+}
+package util
+model domain "Domain model"
+shop +-- domain
+package base
+
+sales ..> billing <<import>>
+sales ..> util <<access>>
+billing ..> base <<merge>>
+shop ..> base

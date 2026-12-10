@@ -1,0 +1,15 @@
+diagram uml component "Shop components"
+
+component Web {
+  port http : HTTP
+  requires IOrders
+}
+component Orders <<service>> {
+  provides IOrders
+  requires IPayments
+}
+component Bank { provides IPayments }
+component Mail { requires ISend }
+
+Web -- Orders : IOrders
+Orders -- Bank : IPayments

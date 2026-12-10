@@ -31,6 +31,8 @@ Options:
 
 The first line of a file says the kind of diagram:
   diagram free "Title"              any shape, any line (see docs/guide/)
+  diagram uml class "Title"         UML: also uml object, uml package, uml component, uml deployment
+                                    (frame=on draws the UML frame)
 
 Example:
   diagram free "Deploy"

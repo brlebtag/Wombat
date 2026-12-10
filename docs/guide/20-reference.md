@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.2.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md).
+Everything Wombat 0.3.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md).
 
 ## The file
 
@@ -14,12 +14,17 @@ Everything Wombat 0.2.0 reads and does, on one page. The chapters teach it: [fir
 ## The first line
 
 ```
-diagram <kind> ["Title"] [direction=down|right|up|left]
+diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML only)
 ```
 
 | Kind | What it draws |
 |---|---|
 | `free` | any shape, any line |
+| `uml class` | classes, interfaces, data types, enumerations and their relationships |
+| `uml object` | objects and links |
+| `uml package` | packages and their dependencies |
+| `uml component` | components, provided and required interfaces, ports, assemblies |
+| `uml deployment` | nodes, devices, execution environments, artifacts |
 
 ## diagram free
 
@@ -45,6 +50,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left]
 | filled diamond | `*` | `*` | up |
 | diamond | `o` | `o` | up |
 | cross | `x` | `x` | — |
+| circle with a cross (UML containment) | `+` | `+` | up |
 
 **Options of a box:** `shape`, `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`.
 **Options of a group or a note:** `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`.
@@ -81,6 +87,44 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `-v`, `--version` | the version |
 
 Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is well, 1 when a file has errors, 2 when the command is wrong.
+
+## diagram uml …
+
+The five structure diagrams share one language ([the chapter](04-uml-structure.md)). Every name is declared; a declaration may come after the line that uses it.
+
+| Element | Written | Block |
+|---|---|---|
+| class | `class Order`, `abstract class Party`, `class List<T>` | members |
+| interface, data type, primitive | `interface Payable`, `datatype Money`, `primitive Amount` | members |
+| enumeration | `enum Status { open, paid }` | literals |
+| object | `object alice : Customer`, `object : Order` (used as `:Order`) | slots: `email = "a@x.org"` |
+| package, model | `package sales`, `model domain "Domain model"` | other elements |
+| component | `component Web`, `component : Search` (a part) | `provides I`, `requires I`, `port p : Type`, other elements |
+| node, device, execution environment | `node server "App server"`, `device phone`, `environment jvm`, `node s1 : Server` | nodes and artifacts |
+| artifact | `artifact shop "shop.war"` | — |
+| n-ary association | `association Booking : Room, Guest, Period` | — |
+| note | `note "Text." on Order` | — |
+
+**A member:** `[static] [abstract] visibility [/]name(params) : Type [multiplicity] = default {properties}`; the visibility is `+` `-` `#` `~` (`#name` is protected; `# ` with a space starts a comment). One per line, or separated by `;` on one line.
+
+**Stereotypes:** `<<entity>>` or `«entity»` after a name, or on a line.
+
+| Line | UML | Where |
+|---|---|---|
+| `A -- B`, `A --> B`, `A x-- B` | association (navigable, not navigable) | classes, objects (a link), components (a connector), nodes (a communication path) |
+| `A o-- B`, `A *-- B` | aggregation, composition (A is the whole) | classes, objects |
+| `A --|> B` | generalization | classifiers |
+| `A ..|> B` | realization (B: an interface or a component) | classifiers |
+| `A ..> B <<keyword>>` | dependency: `use`, `create`, `call`, `send`, `instantiate`, `derive`, `refine`, `trace`, `import`, `access`, `merge`, `deploy`, `manifest`… | all |
+| `A +-- B` | containment (A owns B) | packages, classes |
+| `A -- B : I` | assembly, when one requires I and the other provides it | components |
+| `Web.http -- X` | a line from a port | components |
+| `A "1" -- "0..* +role {ordered}" B` | multiplicity and role at the ends | associations |
+| `A -- B class=C` | association class | classes |
+
+**Checks:** one diamond per line; the whole of a composition is `1` or `0..1`; no generalization in a circle; a realization points to an interface or a component; a class implements an interface with `..|>`; a multiplicity is well formed (`1`, `*`, `0..1`, `1..*`, `2..5`); an enumeration lists names; the directions of parameters are `in`, `out`, `inout`, `return`; a dependency keyword is on a dashed line; `<<import>>` and `<<access>>` go from a package, `<<merge>>` joins packages, `<<deploy>>` goes from an artifact to a node, `<<manifest>>` from an artifact; packages are not joined by associations; links between objects have no multiplicity; a node holds nodes and artifacts, not components; an assembly joins a component that requires the interface to one that provides it. An element that belongs to another kind of diagram is a warning; a class with an abstract operation that is not `abstract class` is a warning.
+
+**Not drawn yet:** qualifiers, the lines of an association class, delegation into a component, a line from an element to the group that holds it.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 

@@ -1,0 +1,13 @@
+diagram uml object "One order"
+
+object alice : Customer { email = "alice@example.org" }
+object order1 : Order {
+  total = 30.00
+  status = paid
+}
+object : OrderLine { quantity = 2 }
+object book : Product
+
+alice -- order1 : places >
+order1 "+lines" *-- :OrderLine
+:OrderLine --> book

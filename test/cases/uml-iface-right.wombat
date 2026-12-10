@@ -1,0 +1,15 @@
+diagram uml component "Interfaces, across" direction=right
+
+component Web {
+  requires IOrders
+  requires ISearch
+}
+component Orders {
+  provides IOrders
+  port api
+}
+component Search { provides ISearch }
+component Mail { provides ISend }
+
+Web -- Orders : IOrders
+Web -- Search : ISearch

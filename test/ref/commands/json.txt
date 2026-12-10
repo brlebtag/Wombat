@@ -6,7 +6,7 @@ $ wombat examples/lines.wombat --json
  "direction": "down",
  "width": 598,
  "height": 187,
- "version": "0.2.0",
+ "version": "<version>",
  "numbers": {
   "boxes": 12,
   "lines": 6,

@@ -8,9 +8,10 @@
   W.languages = W.languages || {};
 
   // ---- line operators: an optional head, a solid (-) or dashed (..) line, an optional head ----
-  const LEFT = { '<|': 'triangle', '<': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross' };
-  const RIGHT = { '|>': 'triangle', '>': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross' };
-  const OP = /^(<\||<|\*|o|x)?(-+|\.{2,})(\|>|>|\*|o|x)?$/;
+  // (+ is the circle with a cross of UML's containment, at the owner's end)
+  const LEFT = { '<|': 'triangle', '<': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross', '+': 'plus' };
+  const RIGHT = { '|>': 'triangle', '>': 'arrow', '*': 'diamondFilled', o: 'diamond', x: 'cross', '+': 'plus' };
+  const OP = /^(<\||<|\*|o|x|\+)?(-+|\.{2,})(\|>|>|\*|o|x|\+)?$/;
   function parseOp(w) {
     const m = OP.exec(w);
     if (!m) return null;
@@ -144,7 +145,7 @@
   // ---- the first line: diagram <sub-language> ["Title"] [direction=…] ----
   const DIRS = ['down', 'right', 'up', 'left'];
   function parse(text, file = 'diagram.wombat') {
-    const { statements, errors } = W.read(text, file);
+    let { statements, errors } = W.read(text, file);
     const model = { file, lang: null, title: '', dir: 'down', nodes: [], groups: [], edges: [], hints: [], errors: errors.slice(), warnings: [] };
     const first = statements[0];
     const langs = Object.keys(W.languages);
@@ -166,18 +167,28 @@
       return model;
     }
     model.lang = lang;
+    const L = W.languages[lang];
+    // UML reads "#name" as a protected member, not as a comment: the text is read again that way
+    if (L.hashWords) { ({ statements, errors } = W.read(text, file, { hash: true })); model.errors = errors.slice(); }
     const ctx = context(file, model);
     const rest = first.toks.slice(used);
+    const more = L.diagramOptions || {}; // the options of this kind of diagram: { frame: ['on', 'off'] }
+    const accepted = [`direction=${DIRS.join('|')}`].concat(Object.keys(more).map((k) => `${k}=${more[k].join('|')}`)).join(', ');
+    model.options = {};
     for (const t of rest) {
       if (t.t === 'string' && !model.title) model.title = t.v;
       else if (t.t === 'option' && t.k === 'direction') {
         if (DIRS.includes(t.v)) model.dir = t.v;
         else { const near = closest(t.v, DIRS); ctx.error(first.line, t.col, `direction=${t.v} is not known.${near ? ` Did you mean direction=${near}?` : ''} Use: ${DIRS.join(', ')}.`); }
-      } else if (t.t === 'option') ctx.error(first.line, t.col, `the diagram line has no option "${t.k}". It accepts: direction=${DIRS.join('|')}.`);
+      } else if (t.t === 'option' && more[t.k]) {
+        if (more[t.k].includes(t.v)) model.options[t.k] = t.v;
+        else { const near = closest(t.v, more[t.k]); ctx.error(first.line, t.col, `${t.k}=${t.v} is not known.${near ? ` Did you mean ${t.k}=${near}?` : ''} Use: ${more[t.k].join(', ')}.`); }
+      } else if (t.t === 'option') { const near = closest(t.k, ['direction'].concat(Object.keys(more))); ctx.error(first.line, t.col, `the diagram line has no option "${t.k}".${near && near !== 'direction' ? ` Did you mean ${near}=?` : ''} It accepts: ${accepted}.`); }
       else ctx.error(first.line, t.col, `"${t.v || t.t}" is not expected here. The first line is: diagram ${lang} "Title" direction=down`);
     }
     if (first.block || first.inline) ctx.error(first.line, first.col, 'the diagram line has no block: write the elements on the lines below it.');
-    W.languages[lang].build(statements.slice(1), ctx);
+    if (model.options.frame === 'on') model.frame = L.frameName || lang;
+    L.build(statements.slice(1), ctx);
     return model;
   }
 

@@ -1,0 +1,18 @@
+diagram uml class "Association class, n-ary, template" direction=right
+
+class Student
+class Course
+class Enrollment {
+  + grade : String
+}
+class Room
+class Guest
+class Period
+class List<T> {
+  + get(i : Integer) : T
+}
+class Node<K, V>
+
+Student "*" -- "*" Course class=Enrollment
+association Booking : Room, Guest, Period
+List --> Node
