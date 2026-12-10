@@ -1,0 +1,43 @@
+# Wombat logo: a wombat face on a dark seal, with a small orange diagram (two boxes and an edge)
+# in the page's accent color. Sibling of the Weasel and Ferret logos: the same seal, line and eyes.
+# Drawn in Weasel (https://github.com/brlebtag/Weasel). To render again, from the Wombat folder:
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/logo.svg
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/logo.png -t
+#   node ../Weasel/cli/weasel.js docs/logo.weasel -o docs/icon.png -t -s 0.125   (the 64 px tab icon)
+canvas 512 512 bg=none light=-0.6,-0.8
+palette ink=#1c1f2b line=12 pelo=#8f7a64 dentro=#b98d80 nariz=#3b3236 narina=#141016
+gradient selo linear 0,0 0,1 box : #2a3d52 #121a24
+gradient rosto linear 0,0 0,1 box : #7a6653 #957f68@0.45 #a8927a
+gradient acento linear 0,0 1,0 box : #ffb45c #ff8a1f@0.6 #ff6a1f
+
+layer fundo
+rect placa 16,16 480,480 r=112 c=selo
+# the diagram: two nodes (a header line, like a UML class) and an orthogonal edge with an arrow
+rect noE 44,384 84,56 r=10 c=acento
+rect noD 384,384 84,56 r=10 c=acento
+line cabE c=selo w=5 : 52,402 120,402
+line cabD c=selo w=5 : 392,402 460,402
+stroke aresta w=10 c=acento : 86,440! 86,462! 426,462! 426,452!
+shape seta c=acento : 426,432! 442,456! 410,456!
+
+layer orelhas
+shape orelhaE c=pelo ink=line : 128,196! 134,118 206,160!
+shape orelhaD c=pelo ink=line : 384,196! 378,118 306,160!
+shape dentroE c=dentro : 144,170 146,140 178,160
+shape dentroD c=dentro : 368,170 366,140 334,160
+
+layer cabeca
+# broad and flat: wider than tall
+shape cara c=rosto ink=line weight=0.4 : 256,146 334,150 386,174 408,228 402,292 374,342 322,374 256,384 190,374 138,342 110,292 104,228 126,174 178,150
+layer cara
+ellipse olhoE 182,218 13,16 rot=-10 c=ink
+ellipse olhoD 330,218 13,16 rot=10 c=ink
+ellipse brilhoE 186,211 5 c=#ffffff
+ellipse brilhoD 334,211 5 c=#ffffff
+# the wide, flat wombat nose, with the two nostrils
+shape nariz c=nariz : 256,256 318,258 338,276 330,302 300,322 274,330 256,322 238,330 212,322 182,302 174,276 194,258
+stroke narinaE w=9 c=narina taper=0.2,0.5 : 206,288 216,306 236,314
+stroke narinaD w=9 c=narina taper=0.2,0.5 : 306,288 296,306 276,314
+ellipse brilhoNariz 240,270 26,6 rot=-3 c=#ffffff40
+line meio c=ink w=6 : 256,322 256,344
+stroke boca w=6 c=ink : 232,350 246,356 256,344 266,356 280,350
