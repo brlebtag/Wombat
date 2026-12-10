@@ -1,0 +1,34 @@
+diagram uml class "Shop"
+
+package sales "sales" {
+  abstract class Party {
+    - id : UUID {readOnly}
+    + name : String
+  }
+  class Customer {
+    + email : String [0..1]
+    + register(email : String) : Customer
+    static + count : Integer = 0
+  }
+  class Order {
+    - placedAt : DateTime
+    + total() : Money {query}
+  }
+  class OrderLine {
+    + quantity : Integer = 1
+  }
+  enum OrderStatus { open, paid, shipped, cancelled }
+  interface Payable { + pay(amount : Money) : Receipt }
+}
+class Product {
+  + sku : String
+  + price : Money
+}
+
+Customer --|> Party
+Order ..|> Payable
+Customer "1" -- "0..* +orders" Order : places >
+Order "1" *-- "1..* +lines {ordered}" OrderLine
+Order --> OrderStatus : status
+OrderLine "*" --> "1" Product
+note "Totals are cached after payment." on Order

@@ -1,0 +1,29 @@
+diagram uml class "Observer and composite"
+interface Subject {
+  + attach(o : Observer)
+  + detach(o : Observer)
+  + notify()
+}
+interface Observer { + update(s : Subject) }
+class WeatherStation {
+  - temperature : Real
+  + measure()
+}
+class PhoneDisplay
+class WebDisplay
+class Logger
+abstract class Widget { + render() }
+class Panel { + add(w : Widget) }
+class Label
+class Button
+WeatherStation ..|> Subject
+PhoneDisplay ..|> Observer
+WebDisplay ..|> Observer
+Logger ..|> Observer
+Subject "1" o-- "*" Observer : observers >
+WebDisplay --|> Widget
+Panel --|> Widget
+Label --|> Widget
+Button --|> Widget
+Panel "1" *-- "*" Widget : children >
+PhoneDisplay ..> WeatherStation <<use>>

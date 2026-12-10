@@ -1,0 +1,31 @@
+diagram uml class "Layered architecture"
+package web {
+  class OrderController { + post(req : Request) : Response }
+  class CustomerController { + get(id : UUID) : Response }
+  class AuthFilter
+}
+package service {
+  interface OrderService { + place(cart : Cart) : Order }
+  class OrderServiceImpl
+  class CustomerService
+  class PricingService
+}
+package data {
+  interface OrderRepository
+  interface CustomerRepository
+  class JpaOrderRepository
+  class JpaCustomerRepository
+  class Database
+}
+OrderController ..> OrderService <<use>>
+CustomerController ..> CustomerService <<use>>
+AuthFilter ..> CustomerService <<use>>
+OrderServiceImpl ..|> OrderService
+OrderServiceImpl ..> PricingService <<use>>
+OrderServiceImpl ..> OrderRepository <<use>>
+OrderServiceImpl ..> CustomerRepository <<use>>
+CustomerService ..> CustomerRepository <<use>>
+JpaOrderRepository ..|> OrderRepository
+JpaCustomerRepository ..|> CustomerRepository
+JpaOrderRepository ..> Database <<use>>
+JpaCustomerRepository ..> Database <<use>>

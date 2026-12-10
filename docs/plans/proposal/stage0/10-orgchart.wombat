@@ -1,0 +1,30 @@
+diagram free "Organization"
+node ceo "CEO"
+node cto "CTO"
+node cfo "CFO"
+node coo "COO"
+node eng1 "Platform team"
+node eng2 "Product team"
+node eng3 "Data team"
+node sec "Security"
+node acc "Accounting"
+node legal "Legal"
+node ops "Operations"
+node sup "Support"
+node log "Logistics"
+node qa "QA"
+node ml "ML group"
+ceo -> cto
+ceo -> cfo
+ceo -> coo
+cto -> eng1
+cto -> eng2
+cto -> eng3
+cto -> sec
+cfo -> acc
+cfo -> legal
+coo -> ops
+coo -> sup
+coo -> log
+eng2 -> qa
+eng3 -> ml

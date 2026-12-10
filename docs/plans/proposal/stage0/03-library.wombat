@@ -1,0 +1,48 @@
+diagram uml class "Library"
+abstract class Person {
+  + name : String
+  + email : String [0..1]
+}
+class Member { + memberSince : Date }
+class Librarian { + staffId : String }
+class Library {
+  + name : String
+  + address : String
+}
+class Book {
+  + isbn : String
+  + title : String
+}
+class Copy {
+  + barcode : String
+  + condition : Condition
+}
+class Author
+class Publisher
+class Category
+class Loan {
+  + due : Date
+  + returned : Date [0..1]
+  + isLate() : Boolean
+}
+class Reservation { + placed : DateTime }
+class Fine { + amount : Money }
+enum Condition { new, good, worn, damaged }
+Member --|> Person
+Librarian --|> Person
+Author --|> Person
+Library "1" *-- "*" Copy : holds >
+Library "1" o-- "*" Member
+Library "1" -- "1..*" Librarian : employs >
+Book "1" -- "*" Copy
+Book "*" -- "1..*" Author : written by >
+Book "*" -- "1" Publisher
+Book "*" -- "1..*" Category
+Category "0..1 +parent" -- "* +children" Category
+Member "1" -- "*" Loan
+Loan "*" -- "1" Copy
+Member "1" -- "*" Reservation
+Reservation "*" -- "1" Book
+Loan "1" *-- "0..1" Fine
+Librarian "1" -- "*" Loan : approves >
+Copy --> Condition

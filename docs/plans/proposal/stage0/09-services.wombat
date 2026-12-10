@@ -1,0 +1,34 @@
+diagram free "Microservices"
+node web "Web app" shape=rounded
+node mobile "Mobile app" shape=rounded
+node gw "API gateway"
+group core "Core services" {
+  node auth "Auth"
+  node orders "Orders"
+  node catalog "Catalog"
+  node pay "Payments"
+  node notify "Notifications"
+}
+group data "Data" {
+  node odb "Orders DB" shape=cylinder
+  node cdb "Catalog DB" shape=cylinder
+  node cache "Cache" shape=cylinder
+  node bus "Event bus" shape=queue
+}
+node bank "Bank API" shape=cloud
+node mail "Mail provider" shape=cloud
+web -> gw
+mobile -> gw
+gw -> auth
+gw -> orders
+gw -> catalog
+orders -> odb
+orders -> pay
+orders -> bus : OrderPlaced
+catalog -> cdb
+catalog -> cache
+pay -> bank
+pay -> bus : PaymentDone
+bus -> notify
+notify -> mail
+auth -> cache

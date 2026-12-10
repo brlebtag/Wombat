@@ -1,0 +1,13 @@
+diagram free "Long labels"
+node client "Client"
+node api "Public API"
+node worker "Background worker"
+node store "Storage" shape=cylinder
+node audit "Audit log" shape=document
+client -> api : sends the signed request with the user token
+api -> worker : queues the heavy part of the job for later
+api -> store : reads the cached answer when it is fresh
+worker -> store : writes the result and the metadata
+worker -> audit : records who asked for what and when
+api -> audit : records every rejected request
+store ..> client : the download link expires after one hour

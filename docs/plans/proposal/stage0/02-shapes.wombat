@@ -1,0 +1,29 @@
+diagram uml class "Shapes"
+abstract class Shape {
+  + area() : Real
+  + perimeter() : Real
+}
+interface Drawable { + draw(c : Canvas) }
+abstract class Polygon { + sides : Integer }
+class Ellipse {
+  + rx : Real
+  + ry : Real
+}
+class Circle { + radius : Real }
+class Triangle
+class Rectangle {
+  + width : Real
+  + height : Real
+}
+class Square
+class Hexagon
+class Canvas
+Shape ..|> Drawable
+Polygon --|> Shape
+Ellipse --|> Shape
+Circle --|> Ellipse
+Triangle --|> Polygon
+Rectangle --|> Polygon
+Hexagon --|> Polygon
+Square --|> Rectangle
+Drawable ..> Canvas <<use>>

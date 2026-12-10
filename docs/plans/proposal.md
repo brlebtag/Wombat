@@ -304,10 +304,106 @@ Each stage is one version, waits for its own "go ahead", and ends with a "How it
 
 - **Blocks: `{ }`, indentation, or `end`?** I recommend `{ }`: Claude knows it from PlantUML, Mermaid and D2, and a missing brace is a clear error, while a wrong indentation silently changes what is inside what.
 - **Edges: arrows that look like the drawing (`--|>`, `*--`, `..>`) or UML words (`generalization Customer Party`)?** I recommend the arrows, short and visual, with the UML name in every message and in `--info`.
-- **Our own layout engine, or ELK?** I recommend our own, decided by the prototype.
+- **Our own layout engine, or ELK?** The prototype is done (see "How it turned out" below), and it points to our own. The decision waits for your eyes.
 - **Our own PNG and a font inside, or `@napi-rs/canvas` like the Weasel?** I recommend our own: no dependencies, and the same bytes everywhere.
 - **Which font?** I recommend Inter (OFL): clear at small sizes, with italic and bold.
 - **Must every element be declared in UML?** I recommend yes (a typo becomes an error with "did you mean"); `free` creates boxes on the fly.
 - **The file extension:** `.wombat`.
 - **The words of the conversation in the file**, since `note` is a UML element: `remark`, `ask`, `choose`, `lock`?
 - **Bridges, later:** a `.wombat` inside a Weasel film (a diagram that appears in a video), and reading PlantUML files to move old diagrams over.
+
+## How it turned out: stage 0, the prototype
+
+Written on 10/12/2026. The prototype lives in `.claude/prototypes/stage0/`, outside git. It has:
+
+- a small reader for `diagram free` and the UML class diagram;
+- our layered engine (635 lines, plus 171 for the network simplex);
+- ELK Layered (elkjs 0.9.3), which gets the same boxes and the same lines;
+- one renderer for both, so only the layout changes;
+- the numbers, a sheet with both versions side by side, and a PNG of each pair.
+
+**One change from the plan:** the text is measured with Segoe UI through the Weasel's canvas, not with a font inside Wombat. That font comes in stage 2. Both engines get the same box sizes, so the comparison is fair.
+
+### The 14 diagrams
+
+Each cell is **ours / ELK**. Lower is better, except for time, where both are fast. Size is the width × height of the picture, in pixels.
+
+| Diagram | What it tests | Crossings | Bends | Line length | Size | Time (ms) |
+|---|---|---|---|---|---|---|
+| 01-shop | class, 1 package, note | 0 / 0 | 8 / 6 | 1039 / 1103 | 726×714 / 471×896 | 1.8 / 29.1 |
+| 02-shapes | class, inheritance tree | 0 / 0 | 12 / 8 | 1154 / 1524 | 476×546 / 590×526 | 0.7 / 14.2 |
+| 03-library | class, many associations | 2 / 2 | 26 / 22 | 3524 / 4445 | 544×806 / 738×856 | 5.8 / 35.1 |
+| 04-layers | class, 3 packages in layers | 0 / 0 | 14 / 14 | 1717 / 2036 | 555×718 / 613×814 | 1.6 / 25.2 |
+| 05-observer | class, two patterns | 3 / 0 | 20 / 18 | 2144 / 2527 | 817×520 / 740×610 | 2.1 / 10.2 |
+| 06-commerce | class, 23 classes, 4 packages | 3 / 3 | 42 / 46 | 6419 / 9396 | 1273×756 / 743×1300 | 7.6 / 39.9 |
+| 07-pipeline | free, 1 group | 0 / 0 | 4 / 4 | 502 / 575 | 214×474 / 201×544 | 0.3 / 21.5 |
+| 08-support | free, left to right | 0 / 0 | 14 / 14 | 1999 / 2458 | 1041×170 / 1110×187 | 0.7 / 30.6 |
+| 09-services | free, 2 groups | 3 / 0 | 30 / 38 | 2654 / 5429 | 729×466 / 591×590 | 3.1 / 21.3 |
+| 10-orgchart | free, tree | 0 / 0 | 16 / 16 | 1818 / 2748 | 982×272 / 981×268 | 1.6 / 10.1 |
+| 11-states | free, many cycles | 0 / 0 | 28 / 22 | 2619 / 5116 | 365×600 / 420×840 | 4.7 / 27.5 |
+| 12-cloud | free, groups 4 deep | 0 / 0 | 16 / 16 | 1616 / 2011 | 545×668 / 546×653 | 1.7 / 21.6 |
+| 13-dense | free, 18 boxes, 35 lines | 17 / 18 | 66 / 56 | 4626 / 5773 | 370×532 / 472×540 | 14.8 / 22.8 |
+| 14-labels | free, long labels | 1 / 0 | 12 / 14 | 2593 / 2844 | 973×336 / 969×452 | 1.1 / 27.5 |
+| **All 14** | | **29 / 23** | **308 / 294** | **34424 / 47985** | | |
+
+Neither engine put a box on a box, a line through a box or two lines on top of each other, in any diagram. Labels on something else: 1 in ours, 4 in ELK.
+
+The pictures are in [`proposal/stage0/`](proposal/stage0/): each PNG has ours on the left and ELK on the right, and the `.wombat` file next to it is the code. Three of them say the most:
+
+![04-layers: three packages](proposal/stage0/04-layers.png)
+
+![06-commerce: 23 classes in 4 packages](proposal/stage0/06-commerce.png)
+
+![08-support: a flow from left to right](proposal/stage0/08-support.png)
+
+### What the numbers and the pictures say
+
+- **Shorter lines in all 14**, from 6% to 51% shorter (28% in total).
+- **Crossings:** the same in 10 diagrams, fewer in 1, more in 3 (05-observer, 09-services, 14-labels).
+- **Bends:** the same in 5, fewer in 3, more in 6. In total, 5% more than ELK.
+- **Groups are where ours is clearly better.** Packages stack as layers (04-layers, 06-commerce), and the lines between them stay short. ELK spreads the groups and sends lines around them: 06-commerce is 1300 pixels tall, with lines going around the whole diagram, and 09-services has a line going around the right side.
+- **Left to right (08-support):** ELK turned the flow around. The start is in the middle, and "Closed" comes before "Triage". Ours reads from the start to the end.
+- **UML conventions:** only ours joins the generalizations to one parent into a single trunk with one triangle. ELK draws a triangle for each line.
+- **Time:** ours takes 0.3 to 15 ms, ELK 10 to 40 ms (measured after a first warm-up run). Both are fast enough.
+- **Where ELK is better:**
+  - 05-observer: 0 crossings against 3. ELK found an order with Logger before WebDisplay. In ours, the composition from Panel to Widget also crosses the shared trunk.
+  - 09-services: 0 crossings against 3, but ELK's lines are twice as long.
+  - Trees: fewer bends, because ELK puts a child right under its parent more often (02-shapes: Circle under Ellipse).
+
+### What made the difference (for stage 1)
+
+The first version of our engine lost to ELK on bends and on groups. These steps, each measured and checked by eye, closed the gap. They go into the real engine:
+
+1. **Groups stacked as layers.** When all the lines between two groups go one way, the second group starts below the first one. To make that possible, cycles are broken first between groups, and only then between boxes. On 04-layers the lines got 37% shorter. A note does not count, so it stays beside what it describes.
+2. **Groups kept tight.** The top and the bottom of each group pull its boxes into as few layers as possible.
+3. **Long lines straightened.** A line that crosses several layers has middle points. The coordinate step leaves them anywhere between the two ends, and each one adds a step to the line. Lining them up with one end removes those steps (13-dense went from 78 to 66 bends). A generalization lines them up with the child, so the step happens in the shared trunk.
+4. **Whole pixels.** The offset of a label was half a pixel off, and it made tiny 1-pixel steps. Fixing it took 04-layers from 36 to 14 bends.
+5. **A better order.** Four starting orders, sweeps with the average and the middle of the neighbors, swaps of two neighbors, and "sifting": each box tries every place in its layer. When two orders are equally good, the boxes go back to the order of the code.
+6. **Tracks in a channel.** The horizontal pieces between two layers are ordered pair by pair, by how many lines they cross. A line that arrives at some x never runs above a line that leaves from the same x. Otherwise the two vertical pieces lie on each other and read as one line (03-library had this).
+7. **A small box with many lines grows,** so its arrowheads stay apart (Closed in 11-states).
+
+Two bugs found on the way:
+
+- elkjs 0.9.3 ignores the option for absolute coordinates. It gives each box relative to its group and each line relative to its container, so the adapter converts them.
+- Our first renderer drew the generalization triangle at the child.
+
+### Still to do in our engine (stage 1)
+
+- Lines end on the outline of the shape (diamond, ellipse, cloud), not on the box around it (08-support).
+- Ordering moves that take a box and the middle points of its lines together (05-observer).
+- Coordinates that put a child under its parent more often (02-shapes).
+
+### ELK as a dependency
+
+- **Size:** 1.6 MB (`elk.bundled.js`), EPL-2.0 license. Ours is about 800 lines.
+- **UML:** ELK knows nothing of it: the shared trunk, the general class above, the notes. Wombat would still write all of that around it.
+- **Surprises:** in 0.9.3, the option for absolute coordinates did nothing.
+- **Rules:** the page would need an exception to "no dependencies".
+
+### Recommendation
+
+**Our own engine.** It is as good as ELK or better in most of the 14 diagrams, and clearly better with groups. The UML conventions are ours to write, it is small, and it keeps the rules: no dependencies, the same bytes every time. ELK stays useful as a yardstick: the prototype can keep comparing in the next stages.
+
+**Improvised on the side:** `zoom.js` enlarges a piece of an SVG so I can look at the details (where an arrowhead is, whether two lines lie on each other). It belongs to the eyes of stage 2, as an option of the command line.
+
+**Waiting for you:** look at the pictures and decide: our own engine (recommended) or ELK.

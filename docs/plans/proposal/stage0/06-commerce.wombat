@@ -1,0 +1,60 @@
+diagram uml class "E-commerce"
+package catalog {
+  class Product {
+    + sku : String
+    + name : String
+  }
+  class Variant { + size : String }
+  class Price { + amount : Money }
+  class Category
+  class Brand
+  class Image
+  class Review { + stars : Integer }
+}
+package sales {
+  class Customer
+  class Address
+  class Cart
+  class CartItem { + qty : Integer }
+  class Order
+  class OrderLine
+  class Coupon
+  enum OrderStatus { new, paid, shipped }
+}
+package billing {
+  interface PaymentMethod { + charge(m : Money) : Receipt }
+  class CardPayment
+  class PixPayment
+  class Invoice
+  class Receipt
+}
+package shipping {
+  class Shipment
+  class Carrier
+  class TrackingEvent
+}
+Product "1" *-- "1..*" Variant
+Variant "1" *-- "1..*" Price
+Product "*" -- "1..*" Category
+Product "*" -- "1" Brand
+Product "1" *-- "*" Image
+Product "1" -- "*" Review
+Customer "1" -- "*" Review : writes >
+Customer "1" *-- "*" Address
+Customer "1" -- "0..1" Cart
+Cart "1" *-- "*" CartItem
+CartItem "*" --> "1" Variant
+Customer "1" -- "*" Order : places >
+Order "1" *-- "1..*" OrderLine
+OrderLine "*" --> "1" Variant
+Order --> OrderStatus
+Order "*" -- "0..1" Coupon
+Order "1" -- "1" Invoice
+Invoice "1" -- "*" Receipt
+CardPayment ..|> PaymentMethod
+PixPayment ..|> PaymentMethod
+Invoice ..> PaymentMethod <<use>>
+Order "1" -- "*" Shipment
+Shipment "*" -- "1" Carrier
+Shipment "1" *-- "*" TrackingEvent
+Shipment --> Address
