@@ -1,0 +1,4 @@
+# Line endings: LF in every text file, on any machine. The tests compare text as it is,
+# and Git for Windows (core.autocrlf=true) would check files out as CRLF. Images stay as they are.
+* text=auto eol=lf
+*.png binary
