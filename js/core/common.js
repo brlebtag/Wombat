@@ -144,7 +144,8 @@
 
   // ---- the first line: diagram <sub-language> ["Title"] [direction=…] ----
   const DIRS = ['down', 'right', 'up', 'left'];
-  function parse(text, file = 'diagram.wombat') {
+  // opt.use: { name: version } picks other versions than the choose lines of the file (see js/core/talk.js)
+  function parse(text, file = 'diagram.wombat', opt = {}) {
     let { statements, errors } = W.read(text, file);
     const model = { file, lang: null, title: '', dir: 'down', nodes: [], groups: [], edges: [], hints: [], errors: errors.slice(), warnings: [] };
     const first = statements[0];
@@ -188,7 +189,9 @@
     }
     if (first.block || first.inline) ctx.error(first.line, first.col, 'the diagram line has no block: write the elements on the lines below it.');
     if (model.options.frame === 'on') model.frame = L.frameName || lang;
-    L.build(statements.slice(1), ctx);
+    // the conversation (remark, ask, choose, version, lock) is taken out first: it draws nothing
+    L.build(W.talk.take(statements.slice(1), ctx, opt.use || {}), ctx);
+    model.warnings.push(...W.talk.check(model));
     return model;
   }
 

@@ -3,7 +3,8 @@
    help (F1) and the shortcuts (Shift+F1). Many diagrams are kept in this browser; in folder mode (npm run web --
    --dir folder) the list is the .wombat files of that folder: what you change is saved there, and what another
    program (Claude) saves there appears here at once. A click on a part goes to its line; the cursor on a line
-   lights up its part; dragging a box beside another writes a hint (place a below b) in the code. */
+   lights up its part; dragging a box beside another writes a hint (place a below b) in the code. The conversation
+   with Claude (remark, ask, choose, lock) has its list above the picture. */
 (function (W) {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -20,7 +21,7 @@
   const welcome = () => (W.examples.find((e) => e.name === 'deploy') || W.examples[0]).text;
 
   let projects = [], curId = null, folder = null; // folder: { name, local, saved, timers } in folder mode
-  let last = null, timer = null, marks = new Map(), problems = [], zoom = 'fit', drag = null, noteTimer = null;
+  let last = null, timer = null, marks = new Map(), problems = [], zoom = 'fit', drag = null, noteTimer = null, locked = new Set();
 
   // ---- the diagrams of the list: in this browser, or the files of the folder ----
   const PKEY = 'wombat.projects';
@@ -60,7 +61,7 @@
     code.value = p.text;
     code.setSelectionRange(0, 0);
     code.scrollTop = 0;
-    if (folder) store.set('wombat.dirFile', id); else saveLocal();
+    if (folder) { store.set('wombat.dirFile', id); if (fromHash() !== id) history.replaceState(null, '', '#' + encodeURI(id)); } else saveLocal();
     last = null;
     pic.innerHTML = '';
     zoom = 'fit';
@@ -142,7 +143,10 @@
     hl.innerHTML = W.codeColors.paint(code.value, marks);
     const n = code.value.split('\n').length;
     let s = '';
-    for (let i = 1; i <= n; i++) s += marks.has(i) ? `<span class="${marks.get(i)}">${i}</span>\n` : `${i}\n`;
+    for (let i = 1; i <= n; i++) {
+      const c = [marks.get(i), locked.has(i) && 'lk'].filter(Boolean).join(' ');
+      s += c ? `<span class="${c}">${i}</span>\n` : `${i}\n`;
+    }
     gutter.innerHTML = s;
     syncScroll();
   }
@@ -277,7 +281,6 @@
     const ne = r.errors.length, nw = r.warnings.length;
     errBtn.textContent = !ne && !nw ? 'no problems' : [ne && `${ne} error${ne > 1 ? 's' : ''}`, nw && `${nw} warning${nw > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
     errBtn.className = 'errs ' + (ne ? 'bad' : nw ? 'warn' : 'ok');
-    paintCode();
     if (r.svg) {
       last = r;
       pic.innerHTML = r.svg;
@@ -288,12 +291,126 @@
       pic.classList.toggle('old', !!last);
       stats.textContent = last ? 'the picture is the last one without errors' : '';
     }
+    showTalk(r);
+    paintCode();
     pic.classList.toggle('can-drag', hintsOk());
     applyZoom();
     onCaret();
   }
   msgs.addEventListener('click', (ev) => { const li = ev.target.closest('li'); if (li) { const d = problems[+li.dataset.i]; goTo(d.line, d.col); } });
   errBtn.addEventListener('click', () => nextProblem(1));
+
+  // ---- the conversation in the file: remarks, questions, versions and locks (see js/core/talk.js) ----
+  // Every button writes in the code, as one step that Ctrl+Z takes back. A button that would write on a locked line
+  // is off: the lock is the user's, and only the user takes it out (in the code).
+  const talkEl = $('talk'), talkList = $('talkList'), talkSum = $('talkSum');
+  let talk = null, talkItems = [];
+  const lineStart = (n) => { const L = code.value.split('\n'); let at = 0; for (let i = 0; i < n - 1 && i < L.length; i++) at += L[i].length + 1; return at; };
+  const lineText = (n) => code.value.split('\n')[n - 1] || '';
+  const quote = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')}"`;
+  // the words of a line of the code, with their places (to put or take an option)
+  const wordsOf = (n) => W.read.lex(lineText(n), n, '', [], { hash: !!(last && W.languages[last.model.lang] && W.languages[last.model.lang].hashWords) }).toks;
+  // key=value on line n: put in place of the one there, or after the last word (not after a # comment)
+  function setOption(n, key, value) {
+    const toks = wordsOf(n), t = toks.find((x) => x.t === 'option' && x.k === key), at = lineStart(n);
+    const opt = `${key}=${/^[\w.-]+$/.test(value) ? value : quote(value)}`;
+    if (t) edit(at + t.at, at + t.end, opt);
+    else { const end = toks.length ? toks[toks.length - 1].end : lineText(n).length; edit(at + end, at + end, ' ' + opt); }
+    draw();
+  }
+  // a word or an option out of line n, with the spaces before it
+  function dropWord(n, t) {
+    const at = lineStart(n), sp = lineText(n).slice(0, t.at).match(/[ \t]*$/)[0].length;
+    edit(at + t.at - sp, at + t.end, '');
+    draw();
+  }
+  function deleteLine(n) {
+    const a = lineStart(n), L = code.value.split('\n');
+    edit(a, Math.min(code.value.length, a + L[n - 1].length + 1), '');
+    draw();
+  }
+  // a remark for Claude, at the end of the file; on: the name of a part (or none: the whole diagram)
+  function addRemark(on) {
+    if (on === undefined) {
+      // the part that the line of the cursor draws, if it is a box or a group
+      const ln = caretLine(), el = pic.querySelector(`g[data-id][data-line="${ln}"]`);
+      on = el && partIds().has(el.dataset.id) ? el.dataset.id : null;
+    }
+    const text = prompt(`A remark for Claude${on ? ` on ${on}` : ' on the whole diagram (right-click a box for a remark on it)'}:\nWhat should change, or what to look at.`, '');
+    if (!text || !text.trim()) return;
+    const v = code.value, ins = `${v && !v.endsWith('\n') ? '\n' : ''}remark ${quote(text.trim())}${on ? ` on ${on}` : ''}\n`;
+    edit(v.length, v.length, ins);
+    draw();
+    note('Wrote the remark at the end of the code. Claude reads it with --notes.');
+  }
+  const partIds = () => new Set(last ? last.model.nodes.map((n) => n.id).concat(last.model.groups.map((g) => g.id)) : []);
+  function showTalk(r) {
+    if (r.model && r.model.talk) { talk = r.model.talk; locked = W.talk.lockedLines(r.model); }
+    else if (r.errors.length) { /* with errors, the last conversation stays */ } else { talk = null; locked = new Set(); }
+    const T = talk;
+    talkItems = [];
+    const has = T && (T.remarks.length || T.asks.length || T.chooses.length || T.locks.length);
+    talkEl.hidden = !has;
+    for (const g of pic.querySelectorAll('.remarked')) g.classList.remove('remarked');
+    if (!has) return;
+    const on = (item) => (item.on.length ? ` <span class="on">on ${esc(item.on.map((x) => x.id).join(', '))}</span>` : '');
+    const off = (n) => (locked.has(n) ? ' disabled title="This line is locked"' : '');
+    const rows = [];
+    const add = (item, html) => { talkItems.push(item); rows.push(`<li data-i="${talkItems.length - 1}" class="${item.cls}">${html}</li>`); };
+    for (const m of T.remarks) {
+      if (m.done === null) add({ ...m, cls: 'todo' }, `<span class="who">for Claude</span>${esc(m.text)}${on(m)}`);
+      else add({ ...m, cls: 'done' }, `<span class="who">done</span>${esc(m.text)}${m.done ? ` <span class="said">${esc(m.done)}</span>` : ''}${on(m)}<span class="btns"><button type="button" data-do="ok"${off(m.line)} title="It looks good: delete the remark">Looks good</button><button type="button" data-do="again"${off(m.line)} title="Take done out: the remark goes back to Claude">Not yet</button></span>`);
+    }
+    for (const a of T.asks) {
+      if (a.answer === null) add({ ...a, cls: 'ask' }, `<span class="who">question</span>${esc(a.text)}${on(a)}<span class="btns"><button type="button" data-do="yes"${off(a.line)}>Yes</button><button type="button" data-do="no"${off(a.line)}>No</button><button type="button" data-do="answer"${off(a.line)}>Answer…</button></span>`);
+      else add({ ...a, cls: 'answered' }, `<span class="who">answered</span>${esc(a.text)} <span class="said">${esc(a.answer)}</span>${on(a)}`);
+    }
+    for (const c of T.chooses) {
+      add({ ...c, on: [], cls: 'choose' }, `<span class="who">versions</span>${esc(c.name)}<span class="btns">${c.options.map((o) => `<button type="button" data-do="use" data-v="${esc(o)}" class="${o === c.use ? 'on' : ''}"${off(c.line)} title="Draw the version ${esc(c.name)}:${esc(o)}">${esc(o)}</button>`).join('')}</span>`);
+    }
+    talkList.innerHTML = rows.join('');
+    const todo = T.remarks.filter((m) => m.done === null).length + T.asks.filter((a) => a.answer !== null).length, wait = T.asks.filter((a) => a.answer === null).length + T.remarks.filter((m) => m.done !== null).length;
+    talkSum.textContent = [todo && `${todo} for Claude`, wait && `${wait} for you`, T.locks.length && `${T.locks.length} locked`].filter(Boolean).join(' · ');
+    // the parts named by the remarks that Claude still has to do
+    const ids = new Set(T.remarks.filter((m) => m.done === null).flatMap((m) => m.on.map((x) => x.id)));
+    for (const g of pic.querySelectorAll('g[data-id]')) if (ids.has(g.dataset.id)) g.classList.add('remarked');
+  }
+  talkList.addEventListener('click', (ev) => {
+    const li = ev.target.closest('li');
+    if (!li) return;
+    const it = talkItems[+li.dataset.i], b = ev.target.closest('button');
+    if (!b) { goTo(it.line, it.col); return; }
+    if (b.disabled) return;
+    const what = b.dataset.do;
+    if (what === 'ok') { deleteLine(it.line); note('Deleted the remark (Ctrl+Z takes it back).'); }
+    else if (what === 'again') { const t = wordsOf(it.line).find((x) => (x.t === 'option' && x.k === 'done') || (x.t === 'word' && x.v === 'done')); if (t) dropWord(it.line, t); note('The remark goes back to Claude.'); }
+    else if (what === 'yes' || what === 'no') setOption(it.line, 'answer', what);
+    else if (what === 'answer') { const s = prompt(`Your answer to: ${it.text}`, ''); if (s && s.trim()) setOption(it.line, 'answer', s.trim()); }
+    else if (what === 'use') setOption(it.line, 'use', b.dataset.v);
+  });
+  // the mouse over a line of the list lights up its parts in the picture
+  talkList.addEventListener('mouseover', (ev) => {
+    const li = ev.target.closest('li');
+    for (const el of pic.querySelectorAll('.lit')) el.classList.remove('lit');
+    if (!li) return;
+    const ids = new Set(talkItems[+li.dataset.i].on.map((x) => x.id));
+    for (const g of pic.querySelectorAll('g[data-id]')) if (ids.has(g.dataset.id)) g.classList.add('lit');
+  });
+  talkList.addEventListener('mouseleave', () => light(0));
+  $('talkAdd').addEventListener('click', () => addRemark(null));
+  $('talkFold').addEventListener('click', () => { talkEl.classList.toggle('folded'); store.set('wombat.talkFolded', talkEl.classList.contains('folded') ? '1' : ''); });
+  if (store.get('wombat.talkFolded')) talkEl.classList.add('folded');
+  // a right click on a box or a group: a remark on it
+  pic.addEventListener('contextmenu', (e) => {
+    const el = e.target.closest('g[data-id]');
+    if (!el || !partIds().has(el.dataset.id)) return;
+    e.preventDefault();
+    const id = el.dataset.id, ln = +el.dataset.line;
+    bar.popup([
+      { label: `A remark on ${id}…`, icon: 'comment', run: () => addRemark(id) },
+      { label: 'Go to its line', icon: 'goto', run: () => goTo(ln) },
+    ], e.clientX, e.clientY);
+  });
 
   // ---- zoom ----
   const STEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2, 3, 4];
@@ -388,12 +505,14 @@
     const where = Math.abs(rx) >= Math.abs(ry) ? (rx > 0 ? 'right of' : 'left of') : ry > 0 ? 'below' : 'above';
     return { text: `place ${d.id} ${where} ${best}` };
   }
-  // the hint goes in place of the box's own "place" line, or at the end of the code
+  // the hint goes in place of the box's own "place" line (its comment stays), or at the end of the code. A locked
+  // place line stays as it is.
   function writeHint(id, h) {
     const v = code.value, idRe = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const m = new RegExp(`^([ \\t]*)place[ \\t]+${idRe}[ \\t]+(?:below|above|left[ \\t]+of|right[ \\t]+of)[ \\t]+\\S+[ \\t]*$`, 'm').exec(v);
+    const m = new RegExp(`^([ \\t]*)place[ \\t]+${idRe}[ \\t]+(?:below|above|left[ \\t]+of|right[ \\t]+of)[ \\t]+\\S+([ \\t]+lock)?([ \\t]+#.*)?[ \\t]*$`, 'm').exec(v);
     const a = m ? m.index : v.length, b = m ? m.index + m[0].length : v.length;
-    const ins = m ? m[1] + h.text : `${v && !v.endsWith('\n') ? '\n' : ''}${h.text}\n`;
+    if (m && (m[2] || locked.has(v.slice(0, a).split('\n').length))) { note(`"${m[0].trim()}" is locked: change it in the code, or take its lock out.`, true); return; }
+    const ins = m ? m[1] + h.text + (m[3] || '') : `${v && !v.endsWith('\n') ? '\n' : ''}${h.text}\n`;
     edit(a, b, ins);
     const at = a + ins.replace(/\n$/, '').length;
     code.setSelectionRange(at, at);
@@ -532,6 +651,7 @@
       { label: 'Move the line down', icon: 'down', key: 'Alt+Down', run: () => moveLines(1) },
       '-',
       { label: 'Go to line…', icon: 'goto', key: 'Ctrl+G', run: askLine },
+      { label: 'A remark for Claude…', icon: 'comment', key: 'Alt+M', run: () => addRemark() },
       { label: 'Next problem', icon: 'problem', key: 'F8', run: () => nextProblem(1), enabled: () => problems.length > 0 },
     ] },
     { label: 'View', items: [
@@ -600,6 +720,7 @@
       const v = { Digit1: 'code', Digit2: 'split', Digit3: 'diagram' }[e.code];
       if (v) { stop(); setLayout(v); return; }
       if (e.code === 'KeyN') { stop(); newDiagram(); return; }
+      if (e.code === 'KeyM') { stop(); addRemark(); return; }
       if (k === 'PageUp' || k === 'PageDown') { stop(); stepProject(k === 'PageUp' ? -1 : 1); return; }
       if (inCode && (k === 'ArrowUp' || k === 'ArrowDown')) { stop(); moveLines(k === 'ArrowUp' ? -1 : 1); return; }
     }
@@ -633,14 +754,17 @@
     for (const p of projects) folder.saved.set(p.id, p.text);
     // an empty folder: a first file, written at the first change
     if (!projects.length) projects.push({ id: 'diagram.wombat', name: 'diagram.wombat', text: welcome() });
-    const want = store.get('wombat.dirFile');
+    // the file in the address (http://localhost:5321/#shop/checkout.wombat), or the last one seen
+    const want = fromHash() || store.get('wombat.dirFile');
     curId = projects.some((p) => p.id === want) ? want : projects[0].id;
+    window.addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== curId && projects.some((p) => p.id === h)) openProject(h); });
     folderTag.hidden = false;
     folderTag.lastChild.textContent = info.name;
     folderTag.title = `Folder mode: the .wombat files of the folder ${info.name}. What you change is saved there; what another program (Claude) saves there appears here at once.`;
     listen();
     return true;
   }
+  function fromHash() { try { return decodeURIComponent(location.hash.slice(1)).replace(/\\/g, '/'); } catch (e) { return ''; } }
   function folderAdd(path, text) {
     projects.push({ id: path, name: path, text });
     projects.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

@@ -1,0 +1,17 @@
+diagram free "Checkout" direction=right
+# Talking with Claude in the file: two versions, two locks, a remark and a question
+node web "Web shop" lock
+node api "API"
+version side:a {
+  node pay "Payments"
+  node bank "Bank" shape=cylinder
+}
+version side:b {
+  node pay "Payments" shape=hexagon
+  node bank "Bank"
+}
+choose side a b use=b
+web -> api lock : orders
+api -> pay -> bank
+remark "The payment side is crowded." on pay, bank
+ask "Should the bank go below the payments?" on bank

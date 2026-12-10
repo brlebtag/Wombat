@@ -1,0 +1,15 @@
+$ wombat test/talk-changed.wombat --diff test/cases/talk.wombat
+test/cases/talk.wombat -> test/talk-changed.wombat:
+attention: 2 locked lines were changed or removed (ask the user first):
+  line 6: node queue "Queue"
+  line 17: web -> api lock : orders
+lines added: web -> api : order
+lines removed: web -> api : orders
+moved: 4 of 5 boxes
+  bank: -15, +0
+  pay: -15, +0
+  queue: -10.5, +0
+  api: -6, +0
+numbers: length 225 -> 219, width 590 -> 575
+size: 622×138 -> 607×138
+(exit 0)

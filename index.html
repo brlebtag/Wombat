@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icon.png">
 <!-- the theme (View › Theme) before the page is painted, so it does not flash; js/studio/theme.js changes it -->
 <script>try{var p=localStorage.getItem('wombat.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.6.0">
+<link rel="stylesheet" href="css/style.css?v=0.7.0">
 </head>
 <body>
 <header class="top">
@@ -47,6 +47,14 @@
   </section>
   <div id="divider" class="divider" role="separator" aria-orientation="vertical" title="Drag to change the width (a double click puts it back)"></div>
   <section class="view">
+    <div id="talk" class="talk" hidden>
+      <div class="talk-head">
+        <button type="button" id="talkFold" class="fold" title="Fold or open the list" aria-label="Fold the list"></button>
+        <b>Talk with Claude</b><span id="talkSum" class="sum"></span>
+        <button type="button" id="talkAdd" data-icon="comment" title="A remark for Claude, on the whole diagram (right-click a box for a remark on it; Alt+M: on the part of the cursor line)">Remark…</button>
+      </div>
+      <ul id="talkList" class="talk-list"></ul>
+    </div>
     <div id="pic" class="pic" title="Click a part to go to its line in the code; drag a box beside another to write a hint"></div>
   </section>
 </main>
@@ -91,6 +99,13 @@
       <tr><td><code>place a below b</code></td><td>also <code>above</code>, <code>left of</code>, <code>right of</code>. Or drag the box in the diagram: Wombat writes the line</td></tr>
       <tr><td><code>align a b c</code></td><td>in one line across the layers</td></tr>
     </table>
+    <h3>Talking with Claude, in the file</h3>
+    <table>
+      <tr><td><code>remark "Too crowded" on a, b</code></td><td>a remark for Claude (right-click a box, or <kbd>Alt+M</kbd>). Claude adds <code>done="…"</code> when it is done</td></tr>
+      <tr><td><code>ask "Is a better on the left?"</code></td><td>a question of Claude's: answer with the buttons above the diagram (<code>answer=yes</code>)</td></tr>
+      <tr><td><code>version x:a { … }</code><br><code>choose x a b use=b</code></td><td>versions of some lines; the one in <code>use=</code> is drawn</td></tr>
+      <tr><td><code>node api "API" lock</code></td><td>you approved this line: Claude asks before changing it (on a line with a label: <code>a -&gt; b lock : text</code>)</td></tr>
+    </table>
     <h3>The studio</h3>
     <ul>
       <li>The diagram is drawn again a moment after each change. With errors, the last good picture stays, faded, and the messages under the code say what to do: click one to go to its line.</li>
@@ -107,35 +122,36 @@
   <div id="keysBody" class="help-body"></div>
 </aside>
 
-<script src="js/text/inter.js?v=0.6.0"></script>
-<script src="js/text/text.js?v=0.6.0"></script>
-<script src="js/core/read.js?v=0.6.0"></script>
-<script src="js/core/colors.js?v=0.6.0"></script>
-<script src="js/core/common.js?v=0.6.0"></script>
-<script src="js/free/free.js?v=0.6.0"></script>
-<script src="js/uml/structure.js?v=0.6.0"></script>
-<script src="js/uml/behavior.js?v=0.6.0"></script>
-<script src="js/layout/nsimplex.js?v=0.6.0"></script>
-<script src="js/layout/layered.js?v=0.6.0"></script>
-<script src="js/render/shapes.js?v=0.6.0"></script>
-<script src="js/uml/draw.js?v=0.6.0"></script>
-<script src="js/uml/draw-behavior.js?v=0.6.0"></script>
-<script src="js/uml/sequence.js?v=0.6.0"></script>
-<script src="js/uml/communication.js?v=0.6.0"></script>
-<script src="js/layout/place.js?v=0.6.0"></script>
-<script src="js/render/svg.js?v=0.6.0"></script>
-<script src="js/text/inter-outlines.js?v=0.6.0"></script>
-<script src="js/render/raster.js?v=0.6.0"></script>
-<script src="js/render/png.js?v=0.6.0"></script>
-<script src="js/check.js?v=0.6.0"></script>
-<script src="js/report.js?v=0.6.0"></script>
-<script src="js/wombat.js?v=0.6.0"></script>
-<script src="js/examples.js?v=0.6.0"></script>
-<script src="js/studio/theme.js?v=0.6.0"></script>
-<script src="js/studio/zip.js?v=0.6.0"></script>
-<script src="js/studio/colors.js?v=0.6.0"></script>
-<script src="js/studio/keys.js?v=0.6.0"></script>
-<script src="js/studio/menu.js?v=0.6.0"></script>
-<script src="js/app.js?v=0.6.0"></script>
+<script src="js/text/inter.js?v=0.7.0"></script>
+<script src="js/text/text.js?v=0.7.0"></script>
+<script src="js/core/read.js?v=0.7.0"></script>
+<script src="js/core/colors.js?v=0.7.0"></script>
+<script src="js/core/common.js?v=0.7.0"></script>
+<script src="js/core/talk.js?v=0.7.0"></script>
+<script src="js/free/free.js?v=0.7.0"></script>
+<script src="js/uml/structure.js?v=0.7.0"></script>
+<script src="js/uml/behavior.js?v=0.7.0"></script>
+<script src="js/layout/nsimplex.js?v=0.7.0"></script>
+<script src="js/layout/layered.js?v=0.7.0"></script>
+<script src="js/render/shapes.js?v=0.7.0"></script>
+<script src="js/uml/draw.js?v=0.7.0"></script>
+<script src="js/uml/draw-behavior.js?v=0.7.0"></script>
+<script src="js/uml/sequence.js?v=0.7.0"></script>
+<script src="js/uml/communication.js?v=0.7.0"></script>
+<script src="js/layout/place.js?v=0.7.0"></script>
+<script src="js/render/svg.js?v=0.7.0"></script>
+<script src="js/text/inter-outlines.js?v=0.7.0"></script>
+<script src="js/render/raster.js?v=0.7.0"></script>
+<script src="js/render/png.js?v=0.7.0"></script>
+<script src="js/check.js?v=0.7.0"></script>
+<script src="js/report.js?v=0.7.0"></script>
+<script src="js/wombat.js?v=0.7.0"></script>
+<script src="js/examples.js?v=0.7.0"></script>
+<script src="js/studio/theme.js?v=0.7.0"></script>
+<script src="js/studio/zip.js?v=0.7.0"></script>
+<script src="js/studio/colors.js?v=0.7.0"></script>
+<script src="js/studio/keys.js?v=0.7.0"></script>
+<script src="js/studio/menu.js?v=0.7.0"></script>
+<script src="js/app.js?v=0.7.0"></script>
 </body>
 </html>

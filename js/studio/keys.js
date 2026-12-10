@@ -38,11 +38,13 @@
       { k: 'Ctrl+A', d: 'selects all the code', w: CODE },
       { k: 'Ctrl+G', d: 'goes to a line, by its number', w: ANY },
       { k: ['F8', 'Shift+F8'], d: 'goes to the next or the previous error or warning', w: ANY },
+      { k: 'Alt+M', d: 'a remark for Claude, at the end of the code, on the part that the line of the cursor draws', w: ANY },
     ] },
     { title: 'The diagram (mouse)', items: [
       { k: 'Click', d: 'goes to the line of that part in the code; the cursor on a line lights up its part', w: PIC },
       { k: 'Drag a box', d: 'drop it beside another box: Wombat writes a hint, as place api below db (Ctrl+Z takes it back)', w: PIC },
       { k: 'Esc', d: 'while dragging, puts the box back', w: PIC },
+      { k: 'Right-click a box', d: 'a remark for Claude on that box (or group), written at the end of the code', w: PIC },
     ] },
   ];
   const intro = 'Most keys work anywhere; the ones of the group Code work with the cursor in the code.';

@@ -10,3 +10,9 @@ check: examples/web-app.wombat test/cases/s0-13-dense.wombat --check
 error: test/cases/errors/shape.wombat
 bad-option: examples/deploy.wombat --chek
 crop-needs-png: examples/deploy.wombat --crop 0,0,10,10
+notes: test/cases/talk.wombat --notes
+check-talk: test/cases/talk.wombat --check
+use: test/cases/talk.wombat --use side=a --info
+use-wrong: test/cases/talk.wombat --use side=c,tidy=a --check
+diff-lock: test/talk-changed.wombat --diff test/cases/talk.wombat
+json-talk: test/cases/talk.wombat --json

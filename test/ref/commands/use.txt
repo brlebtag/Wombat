@@ -1,0 +1,20 @@
+$ wombat test/cases/talk.wombat --use side=a --info
+test/cases/talk.wombat: diagram free "Checkout", direction=right, 606×138 pixels
+numbers: crossings 0, bends 0, length 225, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0
+
+boxes (5):
+  web    box       at 16,74 size 87×36  (line 3)  "Web shop"
+  api    box       at 196,74 size 56×36  in back  (line 5)  "API"
+  queue  box       at 292,74 size 65×36  in back  (line 6)  "Queue"
+  pay    box       at 409,74 size 85×36  (line 9)  "Payments"
+  bank   cylinder  at 534,66 size 56×52  (line 10)  "Bank"
+
+groups (1):
+  back  at 184,44 size 185×78  (line 4)  "Back end"
+
+lines (4):
+  web -> api : orders  (line 17)  0 bends, length 93: 103,92 196,92
+  api -> queue  (line 18)  0 bends, length 40: 252,92 292,92
+  queue -> pay  (line 18)  0 bends, length 52: 357,92 409,92
+  pay -> bank  (line 18)  0 bends, length 40: 494,92 534,92
+(exit 0)

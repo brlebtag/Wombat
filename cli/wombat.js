@@ -24,7 +24,11 @@ Options:
   --json                the same as --info, as JSON (for scripts)
   --at <x,y>            what is at that point of the picture, with the line of the code that drew it
   --at <name>           where a box or a group is, its lines, and what is close to it or passes over it
-  --diff <old.wombat>   what changed from the old version: boxes and lines added or removed, what moved, the numbers
+  --diff <old.wombat>   what changed from the old version: boxes and lines added or removed, what moved, the numbers;
+                        first, the locked lines that changed (--diff HEAD: the last commit of the file, with git)
+  --notes               the conversation in the file: the remarks and answers for Claude, the questions waiting
+                        for the user, the versions and the locks
+  --use <name=version>  draw another version than the choose line says (--use tidy=b; more: --use tidy=b,side=a)
   -q, --quiet           print only errors and warnings
   -h, --help            this help
   -v, --version         the version
@@ -41,11 +45,17 @@ Example:
   dev -> repo : push
   repo -> build -> test
 
+The conversation in the file (it draws nothing, but choose):
+  remark "The payment side is crowded." on pay, bank      you, to Claude; Claude adds done="what it did"
+  ask "Should the database go on the right?" on db         Claude, to you; you add answer="yes"
+  version tidy:a { … }  version tidy:b { … }  choose tidy a b use=b     versions of some lines
+  node api "API" lock                                       lock: you approved this line
+
 Errors and warnings say the file, the line and the column: file.wombat:3:5 error: …
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'notes', 'use', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -55,7 +65,7 @@ function readFile(f) {
 
 function main(argv) {
   const files = [];
-  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, quiet: false };
+  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, notes: false, use: {}, quiet: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = (what) => { const v = argv[++i]; if (v === undefined) fail(`${a} needs ${what}.`); return v; };
@@ -70,6 +80,14 @@ function main(argv) {
     else if (a === '--json') o.json = true;
     else if (a === '--at') o.at = val('a point or a name: --at 120,80 or --at Order');
     else if (a === '--diff') o.diff = val('the old file: --diff old.wombat');
+    else if (a === '--notes') o.notes = true;
+    else if (a === '--use') {
+      for (const p of val('a name and a version: --use tidy=b').split(',')) {
+        const m = /^([\w-]+)=([\w-]+)$/.exec(p);
+        if (!m) fail(`--use ${argv[i]}: write the name of a choose and a version, for example --use tidy=b`);
+        o.use[m[1]] = m[2];
+      }
+    }
     else if (a === '-q' || a === '--quiet') o.quiet = true;
     else if (a.startsWith('-')) { const near = W.closest(a.replace(/^-+/, ''), OPTS); fail(`there is no option "${a}".${near ? ` Did you mean --${near}?` : ''} See wombat --help.`); }
     else files.push(a);
@@ -79,32 +97,34 @@ function main(argv) {
   const ext = o.out ? path.extname(o.out).toLowerCase() : '.svg';
   if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
   if (o.crop && ext !== '.png') fail('--crop cuts a piece of the PNG: add -o piece.png');
-  const report = o.info || o.json || o.at !== null || o.diff !== null;
+  const report = o.info || o.json || o.notes || o.at !== null || o.diff !== null;
   let bad = 0;
   for (const f of files) {
     const text = readFile(f);
     if (text === null) { bad++; continue; }
-    const r = W.run(text, f);
+    const r = W.run(text, f, { use: o.use });
     for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
     if (r.errors.length) { bad++; continue; }
     const m = r.model;
     const what = `${many(m.nodes.length, 'box')}, ${many(m.edges.length, 'line')}${m.groups.length ? `, ${many(m.groups.length, 'group')}` : ''}`;
     if (o.json) console.log(JSON.stringify(W.report.json(r), null, 1));
     if (o.info) console.log(W.report.info(r));
+    if (o.notes) console.log(W.report.notes(r));
     if (o.at !== null) {
       const a = W.report.at(r, o.at);
       if (a && a.error) { console.error(`wombat: ${a.error}`); bad++; } else console.log(a);
     }
     if (o.diff !== null) {
-      const old = readFile(o.diff);
+      const old = o.diff === 'HEAD' ? fromGit(f) : readFile(o.diff);
       if (old === null) { bad++; continue; }
-      const r0 = W.run(old, o.diff);
+      const r0 = W.run(old, o.diff === 'HEAD' ? `${f} (HEAD)` : o.diff);
       if (r0.errors.length) { console.error(`wombat: the old version has errors, so there is nothing to compare:`); for (const d of r0.errors) console.error(W.formatDiag(d)); bad++; }
       else console.log(`${o.diff} -> ${f}:\n${W.report.diff(r0, r)}`);
     }
     if (o.check) {
       const s = r.stats;
-      if (!o.quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}${r.warnings.length ? `, ${many(r.warnings.length, 'warning')}` : ''}`);
+      const talk = W.report.talkLine(r);
+      if (!o.quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}${r.warnings.length ? `, ${many(r.warnings.length, 'warning')}` : ''}${talk ? `\n${talk}` : ''}`);
     }
     if (o.check || (report && !o.out)) continue;
     const dest = o.out || f.replace(/\.wombat$/i, '') + '.svg';
@@ -122,6 +142,20 @@ function main(argv) {
     if (!o.quiet) console.log(`${f} -> ${dest} (${size}, ${what})`);
   }
   return bad ? 1 : 0;
+}
+
+// the file as it is in the last commit (--diff HEAD), with git
+function fromGit(f) {
+  const { execFileSync } = require('child_process');
+  try {
+    const dir = path.dirname(path.resolve(f));
+    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const rel = path.relative(top, path.resolve(f)).split(path.sep).join('/');
+    return execFileSync('git', ['show', `HEAD:${rel}`], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }).replace(/^﻿/, '');
+  } catch (e) {
+    console.error(`wombat: --diff HEAD: "${f}" is not in the last commit of a git repository (or git is not installed). Commit it first, or give the old file: --diff old.wombat`);
+    return null;
+  }
 }
 
 // a piece of the picture (the part outside it stays white)

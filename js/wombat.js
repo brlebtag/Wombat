@@ -1,13 +1,14 @@
 /* Wombat — the way in: text -> model -> layout -> SVG. The page and the command line both call W.run. */
 (function (W) {
   'use strict';
-  W.version = '0.6.0';
+  W.version = '0.7.0';
 
-  // run(text, file) -> { model, layout, svg, width, height, offset, errors, warnings, stats }
-  // With errors there is no picture: the messages say what to change.
+  // run(text, file, { use }) -> { model, layout, svg, width, height, offset, errors, warnings, stats, lines }
+  // With errors there is no picture: the messages say what to change. use: { name: version } (see js/core/talk.js)
   function run(text, file = 'diagram.wombat', opt = {}) {
-    const model = W.parse(String(text).replace(/\r\n?/g, '\n'), file);
-    const out = { model, layout: null, svg: null, width: 0, height: 0, errors: model.errors, warnings: model.warnings, stats: null };
+    text = String(text).replace(/\r\n?/g, '\n');
+    const model = W.parse(text, file, { use: opt.use });
+    const out = { model, layout: null, svg: null, width: 0, height: 0, errors: model.errors, warnings: model.warnings, stats: null, lines: text.split('\n') };
     if (model.errors.length) return out;
     model.warnings.push(...W.textWarnings(model));
     const R = W.place(model);

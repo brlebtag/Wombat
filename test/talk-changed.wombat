@@ -1,0 +1,22 @@
+diagram free "Checkout" direction=right
+# The conversation in the file: two versions of the payment side, locks, remarks and questions
+node web "Web shop" lock
+group back "Back end" lock {
+  node api "API"
+  node queue "Jobs"
+}
+version side:a {
+  node pay "Payments"
+  node bank "Bank" shape=cylinder
+}
+version side:b {
+  node pay "Payments" shape=hexagon
+  node bank "Bank"
+}
+choose side a b use=b
+web -> api : order
+api -> queue -> pay -> bank
+remark "The payment side is crowded." on pay, bank
+remark "Make the web box wider" on web done="gave it a longer name"
+ask "Should the bank go below the payments?" on bank
+ask "Is the API box too small?" answer="no"

@@ -1,0 +1,41 @@
+diagram free
+# expect: talk.wombat:21:9 error: "tidy:" is not a version. Write a name, ":" and the version: version
+# expect: talk.wombat:22:1 error: a version is a block of lines: version tidy:a { … }, with the lines
+# expect: talk.wombat:26:1 error: the version tidy:b is already written (line 23). Give this one another
+# expect: talk.wombat:29:1 error: choose needs two versions or more: choose tidy a b use=a
+# expect: talk.wombat:30:17 error: use=c is not one of the versions of this choose (a, b).
+# expect: talk.wombat:31:1 error: there is no version side:a. Write it: version side:a { … }, or take
+# expect: talk.wombat:31:1 error: there is no version side:b. Write it: version side:b { … }, or take
+# expect: talk.wombat:32:1 error: there is no version more:a. Write it: version more:a { … }, or take
+# expect: talk.wombat:32:1 error: there is no version more:b. Write it: version more:b { … }, or take
+# expect: talk.wombat:36:25 error: a remark has no option size=. It has done="what you did" (written
+# expect: talk.wombat:37:17 error: a question has no option done=. It has answer="…".
+# expect: talk.wombat:39:1 error: "on" needs the names of the parts: remark "…" on api, db
+# expect: talk.wombat:40:1 error: a remark has no block.
+# expect: talk.wombat:23:1 warning: the version tidy:b is in no choose, so it is not drawn. Add one:
+# expect: talk.wombat:33:1 warning: the version loose:a is in no choose, so it is not drawn. Add one:
+# expect: talk.wombat:38:18 warning: "zz" is not a part of this diagram. Write the name of a box or a
+node a "A"
+node b "B"
+a -> b
+version tidy:
+version tidy:a
+version tidy:b {
+  node c "C"
+}
+version tidy:b {
+  node c "C"
+}
+choose tidy b
+choose side a b use=c
+choose side a b
+choose more a b
+version loose:a {
+  node d "D"
+}
+remark "Look here" on a size=2
+ask "Is it ok?" done="yes"
+remark "Here" on zz
+remark "Where?" on
+remark "Fine" on a {
+}

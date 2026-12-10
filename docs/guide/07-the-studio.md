@@ -6,7 +6,7 @@ The studio is the page of Wombat: the code on one side, the diagram on the other
 
 - **At the top:** the menus (File, Edit, View, Help), the three views (Code, Split, Diagram) and **Download**.
 - **On the left:** the list of your diagrams, the code with colors, and under it the messages (errors and warnings). A click on a message goes to its line.
-- **On the right:** the diagram. With errors, the last good picture stays, faded, until you fix them.
+- **On the right:** the diagram. With errors, the last good picture stays, faded, until you fix them. Above it, when the file has a conversation with Claude, the list **Talk with Claude** (see below).
 - **At the bottom:** the problems (a click goes to the next one), the numbers of the layout (crossings, bends…), the line and column of the cursor, and the zoom.
 
 ## Your diagrams, in this browser
@@ -32,7 +32,7 @@ The zoom is at the bottom right, and in the View menu. **Fit** (`Ctrl+0`) makes 
 - **The cursor on a line** lights up, in orange, the part that the line draws.
 - **Dragging a box** beside another one writes a hint in the code. While you drag, a small label says the hint, for example `place api below db`: the nearest box, and the side you are on. When you let go, the line goes at the end of the code (or in place of the box's own `place` line, if it has one), and the diagram is drawn again. `Ctrl+Z` takes it back, also in the Diagram view.
 
-Dragging works with the boxes whose names are in the code (not with the notes that have no name), and not in sequence diagrams, where the order of the code is the order of time.
+Dragging works with the boxes whose names are in the code (not with the notes that have no name), and not in sequence diagrams, where the order of the code is the order of time. A `place` line with `lock` at the end stays as it is: the page says so, and writes nothing.
 
 ## The themes
 
@@ -47,6 +47,19 @@ npm run web -- --dir diagrams/
 The list then shows the `.wombat` files of the folder `diagrams/` (and of the folders inside it), and the name of the folder appears at the top. What you change on the page is saved in the file a moment later. What another program saves there, as Claude writing a diagram, appears on the page at once: the diagram is drawn again, and `Ctrl+Z` takes the change back if you do not want it. A new file in the folder joins the list.
 
 So Claude writes and checks through the code (`--check`), and you look and correct through the page. The server answers only this computer.
+
+## Talk with Claude
+
+When the file has `remark`, `ask`, `choose` or `lock` lines (the chapter [talking with Claude](08-talking.md) explains them), a list appears above the diagram. The ▾ at its left folds it.
+
+- **For Claude:** your remarks that Claude has not done yet, and the answers Claude has not read. The boxes they name glow in the diagram.
+- **Done:** a remark that Claude did, with what it did. **Looks good** deletes the line; **Not yet** takes `done` out, and the remark goes back to Claude.
+- **Question:** a question of Claude's. **Yes**, **No** or **Answer…** write `answer=` on its line.
+- **Versions:** a button for each version; a click writes `use=` on the `choose` line, and the diagram shows that version.
+
+A click on a line of the list goes to its line in the code; the mouse over it lights up its boxes. Every button writes in the code, and `Ctrl+Z` takes it back. A button that would write on a locked line is off, and the numbers of the locked lines have a mark at their left.
+
+**A remark for Claude:** a right click on a box (or a group) opens **A remark on …**; `Alt+M` (Edit › A remark for Claude…) makes one on the part of the cursor's line; the **Remark…** button makes one on the whole diagram. The remark goes at the end of the code.
 
 ## Help
 
@@ -80,7 +93,9 @@ So Claude writes and checks through the code (`--check`), and you look and corre
 | `Ctrl+A` | selects all the code |
 | `Ctrl+G` | goes to a line, by its number |
 | `F8`, `Shift+F8` | the next or the previous error or warning |
+| `Alt+M` | a remark for Claude, on the part of the cursor's line |
 | `Click` | on a part of the diagram: goes to its line |
 | `Drag a box` | beside another box: writes a hint |
+| `Right-click a box` | a remark for Claude on that box |
 
 On a Mac, `⌘` takes the place of `Ctrl`, and `⌥` of `Alt`.

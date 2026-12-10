@@ -46,6 +46,10 @@
       if (first.s === 'diagram') for (const t of before) { if (t.c === 'word') t.c = 'kw'; else if (t.c && t.c !== 'kw') break; }
     }
     for (const t of out) if (t.c === 'word' && SMALL.has(t.s)) t.c = 'small';
+    // "lock" at the end, before the label or a "{": the user approved the line (as js/core/read.js reads it)
+    const tail = before.filter((t) => t.c && t.c !== 'com' && t.s !== '{');
+    const lk = tail[tail.length - 1];
+    if (lk && tail.length > 2 && lk.c === 'word' && lk.s === 'lock' && tail[tail.length - 2].c !== 'arrow') lk.c = 'key';
     return out;
   }
 

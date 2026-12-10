@@ -1,0 +1,4 @@
+$ wombat test/cases/talk.wombat --use side=c,tidy=a --check
+test/cases/talk.wombat:16:1 error: --use side=c: the versions of side are a, b.
+test/cases/talk.wombat:1:1 error: --use tidy=a: this file has no "choose tidy", so tidy has no versions to pick from.
+(exit 1)

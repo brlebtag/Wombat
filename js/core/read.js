@@ -79,7 +79,20 @@
     return { toks, label };
   }
 
-  // the whole text -> { statements, errors }. A statement: { line, col, raw, toks, label, block, inline, elseOf }
+  // "lock", the last word of a line before its label (a -> b lock : text) or before a "{" that opens a block: what the
+  // user approved. Never inside the label ("acquire lock" is a text). Not when it is a name: after a line (a -> lock),
+  // after a comma (a -> b, lock), in a line of two words (node lock) or in a UML member (+ static lock : Mutex).
+  const ARROW = /^(?=[-.<>|*ox+=]*[-.<>])[-.<>|*ox+=]{2,}$/;
+  const MEMBER = /^([-+~#]|static|abstract)$/;
+  function lockOf(toks) {
+    const end = toks.length && toks[toks.length - 1].t === '{' ? toks.length - 2 : toks.length - 1;
+    const t = toks[end], before = toks[end - 1];
+    if (!t || t.t !== 'word' || t.v !== 'lock' || end < 2) return null;
+    if (before.t === 'word' && (ARROW.test(before.v) || before.v.endsWith(',') || MEMBER.test(before.v))) return null;
+    return { col: t.col, tok: t };
+  }
+
+  // the whole text -> { statements, errors }. A statement: { line, col, raw, toks, label, block, inline, elseOf, lock }
   function read(text, file = 'diagram.wombat', opt = {}) {
     const errors = [];
     const root = { block: [] };
@@ -95,7 +108,10 @@
         toks = toks.slice(1);
       }
       if (!toks.length && !label) return;
+      const lock = lockOf(toks);
+      if (lock) toks = toks.filter((t) => t !== lock.tok);
       const st = { line, col: toks.length ? toks[0].col : label.col, raw, toks, label, block: null, inline: null, elseOf: closed, file };
+      if (lock) st.lock = { col: lock.col };
       const open = toks.findIndex((t) => t.t === '{');
       if (open >= 0) {
         const lastClose = raw.lastIndexOf('}');

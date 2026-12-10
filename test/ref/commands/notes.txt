@@ -1,0 +1,10 @@
+$ wombat test/cases/talk.wombat --notes
+for Claude (2):
+  line 19: remark "The payment side is crowded." on pay (at 409,74, 101×36), bank (at 550,74, 56×36)
+  line 22: ask "Is the API box too small?", answered: "no" (the whole diagram): act on it, then delete the question
+waiting for the user (2):
+  line 20: remark "Make the web box wider", done: "gave it a longer name": the user looks, then deletes the line (or takes done out)
+  line 21: ask "Should the bank go below the payments?": no answer yet
+versions of side (line 16): a lines 8-11, b (drawn) lines 12-15
+locked (change only after asking): lines 3, 4-7, 17
+(exit 0)

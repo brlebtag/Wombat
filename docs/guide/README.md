@@ -9,7 +9,8 @@ Wombat draws diagrams from text. You write the parts and how they connect; Womba
 5. [UML: what a system does](05-uml-behavior.md): use case, activity and state machine diagrams.
 6. [UML: who talks to whom](06-uml-interactions.md): sequence and communication diagrams.
 7. [The studio](07-the-studio.md): the page, your diagrams in the browser, the views, the themes, folder mode and the shortcuts.
-8. [The reference](20-reference.md): every statement, option and command on one page.
+8. [Talking with Claude in the file](08-talking.md): remarks, questions, versions and locks, on the page and on the command line.
+9. [The reference](20-reference.md): every statement, option and command on one page.
 
 Wombat runs in two places that give the same picture, byte for byte:
 

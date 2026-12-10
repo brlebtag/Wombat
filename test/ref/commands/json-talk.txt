@@ -1,0 +1,281 @@
+$ wombat test/cases/talk.wombat --json
+{
+ "file": "test/cases/talk.wombat",
+ "kind": "free",
+ "title": "Checkout",
+ "direction": "right",
+ "width": 622,
+ "height": 138,
+ "version": "<version>",
+ "numbers": {
+  "boxes": 5,
+  "lines": 4,
+  "groups": 1,
+  "crossings": 0,
+  "bends": 0,
+  "length": 225,
+  "overlaps": 0,
+  "throughBox": 0,
+  "lineOverlap": 0,
+  "labelHits": 0,
+  "width": 590,
+  "height": 78
+ },
+ "boxes": [
+  {
+   "id": "web",
+   "label": "Web shop",
+   "shape": "box",
+   "group": null,
+   "line": 3,
+   "x": 16,
+   "y": 74,
+   "w": 87,
+   "h": 36
+  },
+  {
+   "id": "api",
+   "label": "API",
+   "shape": "box",
+   "group": "back",
+   "line": 5,
+   "x": 196,
+   "y": 74,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "queue",
+   "label": "Queue",
+   "shape": "box",
+   "group": "back",
+   "line": 6,
+   "x": 292,
+   "y": 74,
+   "w": 65,
+   "h": 36
+  },
+  {
+   "id": "pay",
+   "label": "Payments",
+   "shape": "hexagon",
+   "group": null,
+   "line": 13,
+   "x": 409,
+   "y": 74,
+   "w": 101,
+   "h": 36
+  },
+  {
+   "id": "bank",
+   "label": "Bank",
+   "shape": "box",
+   "group": null,
+   "line": 14,
+   "x": 550,
+   "y": 74,
+   "w": 56,
+   "h": 36
+  }
+ ],
+ "lines": [
+  {
+   "id": "e1",
+   "from": "web",
+   "to": "api",
+   "op": "->",
+   "kind": "line",
+   "label": "orders",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 17,
+   "points": [
+    [
+     103,
+     92
+    ],
+    [
+     196,
+     92
+    ]
+   ],
+   "bends": 0,
+   "length": 93,
+   "labelBox": {
+    "x": 123,
+    "y": 98,
+    "w": 41,
+    "h": 15
+   }
+  },
+  {
+   "id": "e2",
+   "from": "api",
+   "to": "queue",
+   "op": "->",
+   "kind": "line",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 18,
+   "points": [
+    [
+     252,
+     92
+    ],
+    [
+     292,
+     92
+    ]
+   ],
+   "bends": 0,
+   "length": 40,
+   "labelBox": null
+  },
+  {
+   "id": "e3",
+   "from": "queue",
+   "to": "pay",
+   "op": "->",
+   "kind": "line",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 18,
+   "points": [
+    [
+     357,
+     92
+    ],
+    [
+     409,
+     92
+    ]
+   ],
+   "bends": 0,
+   "length": 52,
+   "labelBox": null
+  },
+  {
+   "id": "e4",
+   "from": "pay",
+   "to": "bank",
+   "op": "->",
+   "kind": "line",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 18,
+   "points": [
+    [
+     510,
+     92
+    ],
+    [
+     550,
+     92
+    ]
+   ],
+   "bends": 0,
+   "length": 40,
+   "labelBox": null
+  }
+ ],
+ "groups": [
+  {
+   "id": "back",
+   "label": "Back end",
+   "parent": null,
+   "line": 4,
+   "x": 184,
+   "y": 44,
+   "w": 185,
+   "h": 78
+  }
+ ],
+ "endTexts": [],
+ "warnings": [],
+ "talk": {
+  "remarks": [
+   {
+    "line": 19,
+    "text": "The payment side is crowded.",
+    "on": [
+     "pay",
+     "bank"
+    ],
+    "done": null
+   },
+   {
+    "line": 20,
+    "text": "Make the web box wider",
+    "on": [
+     "web"
+    ],
+    "done": "gave it a longer name"
+   }
+  ],
+  "questions": [
+   {
+    "line": 21,
+    "text": "Should the bank go below the payments?",
+    "on": [
+     "bank"
+    ],
+    "answer": null
+   },
+   {
+    "line": 22,
+    "text": "Is the API box too small?",
+    "on": [],
+    "answer": "no"
+   }
+  ],
+  "versions": [
+   {
+    "line": 16,
+    "name": "side",
+    "options": [
+     "a",
+     "b"
+    ],
+    "drawn": "b",
+    "lines": [
+     {
+      "version": "a",
+      "from": 8,
+      "to": 11
+     },
+     {
+      "version": "b",
+      "from": 12,
+      "to": 15
+     }
+    ]
+   }
+  ],
+  "locked": [
+   {
+    "from": 3,
+    "to": 3
+   },
+   {
+    "from": 4,
+    "to": 7
+   },
+   {
+    "from": 17,
+    "to": 17
+   }
+  ]
+ }
+}
+(exit 0)

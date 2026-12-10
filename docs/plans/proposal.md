@@ -258,7 +258,7 @@ The same page as the siblings, in English. **The studio follows the Weasel close
 
 ## Working together in the file
 
-The Ferret's conversation in the file (`note`, `ask`, `choose`, `lock`) carries over, with one change: in UML, `note` is already an element of the diagram (the box with the folded corner). So the conversation needs other words; for example `remark` for your comments to Claude. It comes in a later stage, with a `wombat` skill for Claude, like the `ferret` and `weasel` skills.
+The Ferret's conversation in the file (`note`, `ask`, `choose`, `lock`) carries over, with one change: in UML, `note` is already an element of the diagram (the box with the folded corner). So the conversation needs other words; for example `remark` for your comments to Claude. Stage 7 brought it, with a `wombat` skill for Claude, like the `ferret` and `weasel` skills (see "How it turned out: stage 7").
 
 ## Proposed structure
 
@@ -309,7 +309,7 @@ Each stage is one version, waits for its own "go ahead", and ends with a "How it
 - **Letter widths in stage 1.** The layout of stage 1 already needs the width of every word, the same in Node and in the browser, but the plan brings the font only in stage 2. I recommend moving the widths into stage 1: a table of the widths of Inter (regular, italic, bold), made once from the font files by a tool in `tools/`. The letter outlines and the PNG stay in stage 2. Until then, the SVG names Inter, with a common font as the fallback.
 - **Must every element be declared in UML?** I recommend yes (a typo becomes an error with "did you mean"); `free` creates boxes on the fly.
 - **The file extension:** `.wombat`.
-- **The words of the conversation in the file**, since `note` is a UML element: `remark`, `ask`, `choose`, `lock`?
+- **The words of the conversation in the file**, since `note` is a UML element. Decided in stage 7: `remark`, `ask`, `version` with `choose`, and `lock`.
 - **Bridges, later:** a `.wombat` inside a Weasel film (a diagram that appears in a video), and reading PlantUML files to move old diagrams over.
 
 ## How it turned out: stage 0, the prototype
@@ -513,3 +513,19 @@ Built on 10/12/2026, following the Weasel's studio, as asked.
 **What was checked, and how:** the page in the browser pane (menus, submenus, Dark, F1, Shift+F1 and its search, a drag in Split and in Diagram with its Ctrl+Z, comments, moving lines, a new diagram and a delete, an error with the faded picture), and the `.zip` with `unzip -t`. The browser pane was hidden, and its screenshots showed only a corner of the page; a small viewport (680×510) made the whole page fit, so the narrow layout now starts below 640 pixels instead of 760.
 
 **Not done yet:** find and replace in the code, and a hint for `rank same` (dragging gives `place` only).
+
+## How it turned out: stage 7, the conversation and the `wombat` skill (0.7.0)
+
+Built on 10/12/2026, following the Ferret's conversation (`note`, `ask`, `choose`, `lock`), with the words changed where Wombat needs it.
+
+- **The words:** `remark "text" on a, b` (yours, for Claude; `done="…"` when Claude did it), `ask "question" on a` (Claude's; `answer="…"`), `version name:a { … }` with `choose name a b use=b` (the Ferret's `pattern tema:b`; a diagram has no patterns, so a version is a block of any lines), and `lock`. They are read in `js/core/talk.js`, before any kind of diagram is built, so they work the same in `free` and in every UML kind. They draw nothing, but `choose`: the 62 tests of 0.6.0 gave the same pictures, byte for byte.
+- **Where `lock` goes:** the first try read `lock` at the end of the label too (`a -> b : retry lock`). That would have changed the diagrams of today: `w -> db : acquire lock` is a real label in a sequence diagram. So `lock` is the last word before the label or before the `{` of a block (`web -> api lock : orders`), never inside the label, and it is a name, not a lock, after an arrow (`a -> lock`), after a comma, in a line of two words (`node lock`) and in a UML member (`+ static lock : Mutex`). On the first line of a block it locks the lines inside.
+- **The command line:** `--notes` splits what is for Claude (open remarks, answered questions) from what waits for the user, with the places of the parts each remark names; `--check` adds one line about the talk; `--use side=a` draws another version without changing the file; `--diff` starts with the locked lines that changed or went away, and `--diff HEAD` compares with the last commit (with git); `--json` has `talk` when the file has one (and only then, so the JSON of the diagrams of today is the same).
+- **The page:** a list "Talk with Claude" above the diagram, in Split and in Diagram: the remarks (Looks good deletes the line, Not yet takes `done` out), the questions (Yes, No, Answer…), a button for each version (it writes `use=`). The boxes of the open remarks glow, the numbers of the locked lines have a mark, and a button that would write on a locked line is off. A right click on a box, or Alt+M, writes a remark at the end of the code. Every button goes through the undo of the text area. In folder mode, the address names the file (`#shop/checkout.wombat`), so Claude can send a link to one diagram.
+- **The rules of the talk:** Claude marks a remark `done` and never deletes it (the user does, after looking); the question is Claude's line, so Claude deletes it when it has acted on the answer; Claude does not change a locked line without asking.
+- **The skills:** `.claude/skills/wombat/SKILL.md` in the repository (the cycle, the language on one page, the talk, the pitfalls), and `~/.claude/skills/wombat/SKILL.md` for other projects, which points to it with the paths changed and asks for suggestions as new plans, as the `ferret` skill does.
+- **The guide:** a new chapter, [talking with Claude in the file](../guide/08-talking.md), with `examples/checkout-talk.wombat` (also in the studio's Examples); the reference, the studio chapter, the help of the page and of the command line, and the README.
+
+**What was checked, and how:** the error case `test/cases/errors/talk.wombat` (16 messages) and 7 command cases (`--notes`, `--check`, `--use`, a wrong `--use`, `--diff` with locked lines changed, `--json`). In the browser pane: each button of the list and its Ctrl+Z, a right click on a box, Alt+M on the line of a box, a locked `choose` with its buttons off, and a drag that would change a locked `place` line. That drag found a bug: the page did not see a `place` line that ends in `lock`, and wrote a second one; now it keeps the line and says why. In folder mode, with a scratch folder: Yes on the page reached the disk, and a `done=` written on the disk showed on the page at once.
+
+**Not done yet:** a version of a version (a `version` inside another), and showing two versions side by side on the page (today, one click switches).

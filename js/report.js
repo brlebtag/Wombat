@@ -27,11 +27,23 @@
 
   function json(r) {
     const m = r.model, G = geometry(r);
-    return {
+    const out = {
       file: m.file, kind: m.lang, title: m.title, direction: m.dir, width: r.width, height: r.height, version: W.version,
       numbers: r.stats, boxes: G.boxes, lines: G.lines, groups: G.groups, endTexts: G.ends,
       warnings: r.warnings.map((d) => ({ line: d.line, col: d.col, message: d.msg })),
     };
+    // the conversation, only in a file that has one (see --notes)
+    const T = m.talk;
+    if (T && (T.remarks.length || T.asks.length || T.chooses.length || T.locks.length)) {
+      const on = (x) => x.on.map((o) => o.id);
+      out.talk = {
+        remarks: T.remarks.map((x) => ({ line: x.line, text: x.text, on: on(x), done: x.done })),
+        questions: T.asks.map((x) => ({ line: x.line, text: x.text, on: on(x), answer: x.answer })),
+        versions: T.chooses.map((c) => ({ line: c.line, name: c.name, options: c.options, drawn: c.use, lines: T.versions.filter((v) => v.name === c.name).map((v) => ({ version: v.v, from: v.line, to: v.endLine })) })),
+        locked: T.locks.map((l) => ({ from: l.line, to: l.endLine })),
+      };
+    }
+    return out;
   }
 
   function info(r) {
@@ -112,6 +124,13 @@
   // what changed from an older version of the diagram: in the model, and in the picture (what moved)
   function diff(before, after) {
     const out = [];
+    // first, what the user locked and is now changed or gone (the same text anywhere in the new file is kept)
+    const now = new Set((after.lines || []).map((l) => l.trim()));
+    const lost = ((before.model.talk && before.model.talk.lockedText) || []).filter((l) => !now.has(l.text));
+    if (lost.length) {
+      out.push(`attention: ${lost.length === 1 ? 'a locked line was' : `${lost.length} locked lines were`} changed or removed (ask the user first):`);
+      for (const l of lost) out.push(`  line ${l.line}: ${l.text}`);
+    }
     const A = geometry(before), B = geometry(after);
     const ids = (G) => new Map(G.boxes.map((b) => [b.id, b]));
     const a = ids(A), b = ids(B);
@@ -144,5 +163,51 @@
     return out.join('\n');
   }
 
-  W.report = { geometry, json, info, at, diff };
+  // the conversation in the file (--notes): first what is for Claude, then what waits for the user, then the versions
+  // and the locks. Each part named after "on" comes with its place in the picture.
+  function notes(r) {
+    const T = r.model.talk || { remarks: [], asks: [], chooses: [], versions: [], locks: [] };
+    const G = geometry(r);
+    const where = (id) => {
+      const b = G.boxes.find((q) => q.id === id) || G.groups.find((q) => q.id === id);
+      return b ? `${id} (at ${b.x},${b.y}, ${b.w}×${b.h})` : `${id} (not in the picture)`;
+    };
+    const on = (item) => (item.on.length ? ` on ${item.on.map((x) => where(x.id)).join(', ')}` : ' (the whole diagram)');
+    const q = (s) => JSON.stringify(s);
+    const forClaude = [], forUser = [];
+    for (const m of T.remarks) {
+      if (m.done === null) forClaude.push(`  line ${m.line}: remark ${q(m.text)}${on(m)}`);
+      else forUser.push(`  line ${m.line}: remark ${q(m.text)}, done${m.done ? `: ${q(m.done)}` : ''}: the user looks, then deletes the line (or takes done out)`);
+    }
+    for (const a of T.asks) {
+      if (a.answer !== null) forClaude.push(`  line ${a.line}: ask ${q(a.text)}, answered: ${q(a.answer)}${on(a)}: act on it, then delete the question`);
+      else forUser.push(`  line ${a.line}: ask ${q(a.text)}: no answer yet`);
+    }
+    const out = [];
+    out.push(forClaude.length ? `for Claude (${forClaude.length}):` : 'for Claude: nothing');
+    out.push(...forClaude);
+    out.push(forUser.length ? `waiting for the user (${forUser.length}):` : 'waiting for the user: nothing');
+    out.push(...forUser);
+    for (const c of T.chooses) {
+      const vs = c.options.map((o) => { const v = T.versions.find((x) => x.name === c.name && x.v === o); return `${o}${o === c.use ? ' (drawn)' : ''}${v ? ` lines ${v.line}-${v.endLine}` : ''}`; });
+      out.push(`versions of ${c.name} (line ${c.line}): ${vs.join(', ')}`);
+    }
+    const ls = T.locks.map((l) => (l.endLine > l.line ? `${l.line}-${l.endLine}` : `${l.line}`));
+    if (T.locks.length) out.push(`locked (change only after asking): ${ls.length === 1 && !ls[0].includes('-') ? 'line' : 'lines'} ${ls.join(', ')}`);
+    return out.join('\n');
+  }
+
+  // one line for --check: what the conversation asks for, or nothing
+  function talkLine(r) {
+    const T = r.model.talk;
+    if (!T) return '';
+    const todo = T.remarks.filter((m) => m.done === null).length, answered = T.asks.filter((a) => a.answer !== null).length;
+    const done = T.remarks.length - todo, open = T.asks.length - answered;
+    const parts = [todo && `${todo} remark${todo > 1 ? 's' : ''} to do`, answered && `${answered} answer${answered > 1 ? 's' : ''} to read`,
+      done && `${done} remark${done > 1 ? 's' : ''} done (the user looks)`, open && `${open} question${open > 1 ? 's' : ''} waiting`,
+      T.chooses.length && `${T.chooses.length} choice${T.chooses.length > 1 ? 's' : ''} of versions`, T.locks.length && `${T.locks.length} lock${T.locks.length > 1 ? 's' : ''}`].filter(Boolean);
+    return parts.length ? `  the conversation: ${parts.join(', ')} (--notes)` : '';
+  }
+
+  W.report = { geometry, json, info, at, diff, notes, talkLine };
 })(globalThis.Wombat = globalThis.Wombat || {});

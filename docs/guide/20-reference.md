@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.6.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md).
+Everything Wombat 0.7.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md).
 
 ## The file
 
@@ -83,10 +83,13 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--text-curves` | the SVG draws the letters as curves (the same everywhere, without Inter installed) |
 | `--check` | prints the errors, the warnings and the layout numbers; writes nothing |
 | `--info` | the boxes, groups and lines with their places (pixels of the SVG, 0,0 at the top left) and their lines in the code; the numbers; the warnings |
-| `--json` | the same as `--info`, as JSON |
+| `--json` | the same as `--info`, as JSON (with `talk`, the conversation, when the file has one) |
 | `--at <x,y>` | what is at that point: boxes, lines, labels, groups, each with its line in the code |
 | `--at <name>` | where a box or group is, its lines, what is close to it and what passes over it |
-| `--diff <old.wombat>` | boxes and lines added or removed, the boxes that moved (by their centers), and the numbers before and after |
+| `--diff <old.wombat>` | boxes and lines added or removed, the boxes that moved (by their centers), and the numbers before and after; first, the locked lines that changed or went away |
+| `--diff HEAD` | the same, against the file in the last commit (it needs git, and the file in a commit) |
+| `--notes` | the conversation: what is for Claude (open remarks, answers), what waits for the user (questions, remarks done), the versions and the locked lines |
+| `--use <name=version>` | draws another version than the `choose` line says, without changing the file (`--use side=a`; more than one: `--use side=a,tidy=b`) |
 | `-q`, `--quiet` | prints only errors and warnings |
 | `-h`, `--help` | the help |
 | `-v`, `--version` | the version |
@@ -184,6 +187,45 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 
 **The warnings of the layout** (on the page and on the command line, also without `--check`): boxes or groups on each other, a box inside a group not its own, a line over a box, two lines on top of each other, a label on a box, a line or another label, many crossings (at least 4, and more than a third of the lines), text smaller than 9, and letters the font inside Wombat does not have.
 
+## The conversation in the file
+
+Lines that you and Claude use to talk about the diagram, in the file itself. They work in every kind of diagram, and they draw nothing, but `choose`, which picks the version that is drawn.
+
+```wombat
+# Two versions of the payment side, two locks, a remark and a question
+diagram free "Checkout" direction=right
+node web "Web shop" lock
+node api "API"
+version side:a {
+  node pay "Payments"
+  node bank "Bank" shape=cylinder
+}
+version side:b {
+  node pay "Payments" shape=hexagon
+  node bank "Bank"
+}
+choose side a b use=b
+web -> api lock : orders
+api -> pay -> bank
+remark "The payment side is crowded." on pay, bank
+ask "Should the bank go below the payments?" on bank answer="yes"
+```
+
+| Line | What it is |
+|---|---|
+| `remark "text" on a, b` | a remark of yours, for Claude, on those parts (boxes or groups; without `on`, the whole diagram) |
+| `… done="what I did"` | Claude did it (or only `done`). You look: delete the line if it is good, or take `done` out, and it goes back to Claude |
+| `ask "question" on a` | a question of Claude's, about what no number answers |
+| `… answer="yes"` | your answer (the page writes it with Yes, No or Answer…). Claude deletes the question when it has acted on the answer |
+| `version name:a { … }` | a version of some lines: `name`, a colon and a letter (or a word), and the lines inside the block |
+| `choose name a b use=b` | the versions of `name`, and the one that is drawn (without `use=`, the first). The others are not drawn |
+| `lock` | the last word of a line (before its `:` label, or before the `{` of its block): you approved it. Claude does not change it without asking; on a block, the lines inside are locked too |
+
+- `lock` is never read inside a label: `w -> db : acquire lock` is a text. It is a name, not a lock, after a line (`a -> lock`), after a comma, in a line of two words (`node lock`) and in a UML member (`+ static lock : Mutex`).
+- A version in no `choose`, and a name after `on` that is no part of the diagram, give a warning. Two versions with the same letter, a `choose` of a version that does not exist, and a `use=` that is not in the list are errors.
+- The lines of a version that is not drawn are not read: check each version with `--use`.
+- On the page, the list "Talk with Claude" is above the picture: the remarks, the questions with Yes and No, and a button for each version. The boxes of the open remarks glow, and the numbers of the locked lines have a mark. A button that would write on a locked line is off.
+
 ## The page (the studio)
 
 The chapter [the studio](07-the-studio.md) has all of it, with every shortcut.
@@ -194,6 +236,7 @@ The chapter [the studio](07-the-studio.md) has all of it, with every shortcut.
 - The picture is drawn again as you type; with errors, the last good picture stays, faded, and the messages are listed under the code (a click goes to the line).
 - A click on a part of the picture goes to its line; the cursor on a line lights up its part; dragging a box beside another writes `place a below b` (or above, left of, right of) in the code.
 - **Download**: the picture as SVG (Ctrl+S) or PNG (Ctrl+Shift+S, at twice the size: the same bytes as `-o file.png -s 2`), the code, or all as a `.zip`.
+- The talk with Claude: the list above the picture (remarks, questions, versions); a right click on a box, or Alt+M, writes a `remark` at the end of the code. See [talking with Claude](08-talking.md).
 - F1: the language in one minute; Shift+F1: the shortcuts.
 - `npm run web -- --dir diagrams/`: folder mode. The list is the `.wombat` files of the folder; what you change is saved there, and what another program saves there appears on the page at once.
 
