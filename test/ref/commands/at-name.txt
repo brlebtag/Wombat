@@ -1,0 +1,6 @@
+$ wombat examples/deploy.wombat --at test
+test (line 9): the box, diamond, at 111,361 size 84×58, center 153,390, inside ci
+  line build -> test (line 14): 56,321 56,341 139,341 139,370.7
+  line test -> prod : green (line 15): 153,419 153,545.8
+  line test -> dev : red (line 16): 167,370.7 167,118 143,118 143,108
+(exit 0)

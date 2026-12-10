@@ -1,0 +1,3 @@
+$ wombat examples/deploy.wombat --crop 0,0,10,10
+wombat: --crop cuts a piece of the PNG: add -o piece.png
+(exit 2)

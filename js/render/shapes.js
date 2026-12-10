@@ -5,6 +5,11 @@
   'use strict';
   const T = W.text;
   const f1 = (v) => Math.round(v * 10) / 10;
+  // a quarter of an ellipse as a cubic curve: the curves are drawn without arcs (A), whose conversion needs sine and
+  // cosine, which may round differently from one browser to another
+  const K = 0.5522847498307936;
+  // the cubic "C" from (x0, y0) to (x1, y1) around the corner (cx, cy): a quarter of an ellipse
+  const quarter = (x0, y0, x1, y1, cx, cy) => `C${f1(x0 + (cx - x0) * K)},${f1(y0 + (cy - y0) * K)} ${f1(x1 + (cx - x1) * K)},${f1(y1 + (cy - y1) * K)} ${f1(x1)},${f1(y1)}`;
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const COLORS = { ink: '#2b3440', text: '#1c2330', fill: '#ffffff', soft: '#f3f5f8', group: '#9aa6b4', groupText: '#4a5563', note: '#fffbe6', title: '#5a6573', back: '#ffffff' };
@@ -83,8 +88,9 @@
       size: (tw, th) => [tw + 24, th + 34], dy: 4,
       draw: (b, p) => {
         const { x, y, w, h } = b, r = 7;
-        return `<path d="M${f1(x)},${f1(y + r)} A${f1(w / 2)},${r} 0 0 1 ${f1(x + w)},${f1(y + r)} V${f1(y + h - r)} A${f1(w / 2)},${r} 0 0 1 ${f1(x)},${f1(y + h - r)} Z" ${st(p)}/>` +
-          `<path d="M${f1(x)},${f1(y + r)} A${f1(w / 2)},${r} 0 0 0 ${f1(x + w)},${f1(y + r)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>`;
+        const cx = x + w / 2, B = y + h;
+        return `<path d="M${f1(x)},${f1(y + r)} ${quarter(x, y + r, cx, y, x, y)} ${quarter(cx, y, x + w, y + r, x + w, y)} V${f1(B - r)} ${quarter(x + w, B - r, cx, B, x + w, B)} ${quarter(cx, B, x, B - r, x, B)} Z" ${st(p)}/>` +
+          `<path d="M${f1(x)},${f1(y + r)} ${quarter(x, y + r, cx, y + 2 * r, x, y + 2 * r)} ${quarter(cx, y + 2 * r, x + w, y + r, x + w, y + 2 * r)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>`;
       },
       inside: (b, x, y) => { const u = (x - b.x - b.w / 2) / (b.w / 2), k = 7 * Math.sqrt(Math.max(0, 1 - u * u)); return Math.abs(u) <= 1 && y >= b.y + 7 - k && y <= b.y + b.h - 7 + k; },
     },
@@ -104,7 +110,11 @@
     },
     queue: {
       size: (tw, th) => [tw + 40, th + 18],
-      draw: (b, p) => { const { x, y, w, h } = b; return `<path d="M${f1(x + 8)},${f1(y)} H${f1(x + w - 8)} A8,${f1(h / 2)} 0 0 1 ${f1(x + w - 8)},${f1(y + h)} H${f1(x + 8)} A8,${f1(h / 2)} 0 0 1 ${f1(x + 8)},${f1(y)} Z" ${st(p)}/><path d="M${f1(x + w - 8)},${f1(y)} A8,${f1(h / 2)} 0 0 0 ${f1(x + w - 8)},${f1(y + h)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>`; },
+      draw: (b, p) => {
+        const { x, y, w, h } = b, cy = y + h / 2, R = x + w, B = y + h;
+        return `<path d="M${f1(x + 8)},${f1(y)} H${f1(R - 8)} ${quarter(R - 8, y, R, cy, R, y)} ${quarter(R, cy, R - 8, B, R, B)} H${f1(x + 8)} ${quarter(x + 8, B, x, cy, x, B)} ${quarter(x, cy, x + 8, y, x, y)} Z" ${st(p)}/>` +
+          `<path d="M${f1(R - 8)},${f1(y)} ${quarter(R - 8, y, R - 16, cy, R - 16, y)} ${quarter(R - 16, cy, R - 8, B, R - 16, B)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>`;
+      },
       inside: (b, x, y) => { const v = (y - b.y - b.h / 2) / (b.h / 2), k = 8 * Math.sqrt(Math.max(0, 1 - v * v)); return Math.abs(v) <= 1 && x >= b.x + 8 - k && x <= b.x + b.w - 8 + k; },
     },
     folder: {

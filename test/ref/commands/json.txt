@@ -1,0 +1,367 @@
+$ wombat examples/lines.wombat --json
+{
+ "file": "examples/lines.wombat",
+ "kind": "free",
+ "title": "The lines",
+ "direction": "down",
+ "width": 598,
+ "height": 187,
+ "version": "0.2.0",
+ "numbers": {
+  "boxes": 12,
+  "lines": 6,
+  "groups": 0,
+  "crossings": 0,
+  "bends": 0,
+  "length": 330,
+  "overlaps": 0,
+  "throughBox": 0,
+  "lineOverlap": 0,
+  "labelHits": 0,
+  "width": 566,
+  "height": 127
+ },
+ "boxes": [
+  {
+   "id": "whole",
+   "label": "whole",
+   "shape": "box",
+   "group": null,
+   "line": 3,
+   "x": 16,
+   "y": 44,
+   "w": 61,
+   "h": 36
+  },
+  {
+   "id": "part",
+   "label": "part",
+   "shape": "box",
+   "group": null,
+   "line": 3,
+   "x": 18.5,
+   "y": 135,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "team",
+   "label": "team",
+   "shape": "box",
+   "group": null,
+   "line": 4,
+   "x": 124.5,
+   "y": 44,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "member",
+   "label": "member",
+   "shape": "box",
+   "group": null,
+   "line": 4,
+   "x": 115,
+   "y": 135,
+   "w": 75,
+   "h": 36
+  },
+  {
+   "id": "child",
+   "label": "child",
+   "shape": "box",
+   "group": null,
+   "line": 5,
+   "x": 220.5,
+   "y": 135,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "parent",
+   "label": "parent",
+   "shape": "box",
+   "group": null,
+   "line": 5,
+   "x": 216.5,
+   "y": 44,
+   "w": 64,
+   "h": 36
+  },
+  {
+   "id": "client",
+   "label": "client",
+   "shape": "box",
+   "group": null,
+   "line": 6,
+   "x": 312.5,
+   "y": 44,
+   "w": 58,
+   "h": 36
+  },
+  {
+   "id": "service",
+   "label": "service",
+   "shape": "box",
+   "group": null,
+   "line": 6,
+   "x": 307,
+   "y": 135,
+   "w": 69,
+   "h": 36
+  },
+  {
+   "id": "a",
+   "label": "a",
+   "shape": "box",
+   "group": null,
+   "line": 7,
+   "x": 416.5,
+   "y": 44,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "shape": "box",
+   "group": null,
+   "line": 7,
+   "x": 416.5,
+   "y": 135,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "cause",
+   "label": "cause",
+   "shape": "box",
+   "group": null,
+   "line": 8,
+   "x": 509,
+   "y": 44,
+   "w": 61,
+   "h": 36
+  },
+  {
+   "id": "blocked",
+   "label": "blocked",
+   "shape": "box",
+   "group": null,
+   "line": 8,
+   "x": 502.5,
+   "y": 135,
+   "w": 74,
+   "h": 36
+  }
+ ],
+ "lines": [
+  {
+   "id": "e1",
+   "from": "whole",
+   "to": "part",
+   "op": "*--",
+   "kind": "line",
+   "label": "filled diamond",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 3,
+   "points": [
+    [
+     46.5,
+     80
+    ],
+    [
+     46.5,
+     135
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 52.5,
+    "y": 100,
+    "w": 85,
+    "h": 15
+   }
+  },
+  {
+   "id": "e2",
+   "from": "team",
+   "to": "member",
+   "op": "o--",
+   "kind": "line",
+   "label": "diamond",
+   "ends": [
+    "1",
+    "0..*"
+   ],
+   "line": 4,
+   "points": [
+    [
+     152.5,
+     80
+    ],
+    [
+     152.5,
+     135
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 158.5,
+    "y": 100,
+    "w": 54,
+    "h": 15
+   }
+  },
+  {
+   "id": "e3",
+   "from": "child",
+   "to": "parent",
+   "op": "--|>",
+   "kind": "line",
+   "label": "triangle",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 5,
+   "points": [
+    [
+     248.5,
+     135
+    ],
+    [
+     248.5,
+     80
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 254.5,
+    "y": 100,
+    "w": 47,
+    "h": 15
+   }
+  },
+  {
+   "id": "e4",
+   "from": "client",
+   "to": "service",
+   "op": "..>",
+   "kind": "line",
+   "label": "dashed arrow",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 6,
+   "points": [
+    [
+     341.5,
+     80
+    ],
+    [
+     341.5,
+     135
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 347.5,
+    "y": 100,
+    "w": 83,
+    "h": 15
+   }
+  },
+  {
+   "id": "e5",
+   "from": "a",
+   "to": "b",
+   "op": "<->",
+   "kind": "line",
+   "label": "both ways",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 7,
+   "points": [
+    [
+     444.5,
+     80
+    ],
+    [
+     444.5,
+     135
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 450.5,
+    "y": 100,
+    "w": 63,
+    "h": 15
+   }
+  },
+  {
+   "id": "e6",
+   "from": "cause",
+   "to": "blocked",
+   "op": "--x",
+   "kind": "line",
+   "label": "cross",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 8,
+   "points": [
+    [
+     539.5,
+     80
+    ],
+    [
+     539.5,
+     135
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 545.5,
+    "y": 100,
+    "w": 36,
+    "h": 15
+   }
+  }
+ ],
+ "groups": [],
+ "endTexts": [
+  {
+   "line": "e2",
+   "text": "1",
+   "x": 162.5,
+   "y": 83,
+   "w": 7,
+   "h": 14
+  },
+  {
+   "line": "e2",
+   "text": "0..*",
+   "x": 157.5,
+   "y": 118,
+   "w": 21,
+   "h": 14
+  }
+ ],
+ "warnings": []
+}
+(exit 0)

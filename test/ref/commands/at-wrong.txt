@@ -1,0 +1,3 @@
+$ wombat examples/deploy.wombat --at tset
+wombat: "tset" is not a box or a group of this diagram. Did you mean test? Give a name, or a point: --at 120,80
+(exit 1)

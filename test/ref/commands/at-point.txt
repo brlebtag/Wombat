@@ -1,0 +1,5 @@
+$ wombat examples/deploy.wombat --at 150,362
+at 150,362:
+  the box test (line 9): diamond at 111,361 size 84×58
+  inside the group ci (line 7)
+(exit 0)

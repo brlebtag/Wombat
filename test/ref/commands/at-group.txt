@@ -1,0 +1,4 @@
+$ wombat examples/web-app.wombat --at back
+back (line 9): the group at 71,420 size 144×230, center 143,535, inside cloud
+  inside: api, queue, worker
+(exit 0)

@@ -83,17 +83,20 @@
   });
   pic.addEventListener('click', (e) => { const g = e.target.closest('[data-line]'); if (g) goTo(+g.dataset.line); });
 
-  function download() {
+  // the picture as a file: the SVG, or the PNG drawn by Wombat (the same bytes as the command line with -s 2)
+  function download(png) {
     if (!last) return;
     const name = (sel.value === '' ? (last.model.title || 'diagram') : W.examples[+sel.value].name).replace(/[^\w.-]+/g, '-').toLowerCase();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([last.svg], { type: 'image/svg+xml' }));
-    a.download = `${name}.svg`;
+    const blob = png ? new Blob([W.toPNG(last.svg, { scale: 2 })], { type: 'image/png' }) : new Blob([last.svg], { type: 'image/svg+xml' });
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}.${png ? 'png' : 'svg'}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  $('saveSvg').addEventListener('click', download);
-  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); download(); } });
+  $('saveSvg').addEventListener('click', () => download(false));
+  $('savePng').addEventListener('click', () => download(true));
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); download(e.shiftKey); } });
 
   draw();
 })(globalThis.Wombat);

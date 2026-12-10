@@ -155,8 +155,9 @@
     }
     const words = first.toks.filter((t) => t.t === 'word').map((t) => t.v);
     let lang = null, used = 1;
-    if (W.languages[words.slice(1, 3).join(' ')]) { lang = words.slice(1, 3).join(' '); used = 3; }
-    else if (W.languages[words[1]]) { lang = words[1]; used = 2; }
+    const isWord = (i) => first.toks[i] && first.toks[i].t === 'word';
+    if (isWord(1) && isWord(2) && W.languages[first.toks[1].v + ' ' + first.toks[2].v]) { lang = first.toks[1].v + ' ' + first.toks[2].v; used = 3; }
+    else if (isWord(1) && W.languages[first.toks[1].v]) { lang = first.toks[1].v; used = 2; }
     if (!lang) {
       const asked = words.slice(1, 3).join(' ') || '(nothing)';
       const near = closest(asked, langs) || closest(words[1] || '', langs);

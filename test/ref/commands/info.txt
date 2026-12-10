@@ -1,0 +1,24 @@
+$ wombat examples/deploy.wombat --info
+examples/deploy.wombat: diagram free "Deploy", direction=down, 357×615 pixels
+numbers: crossings 0, bends 8, length 922, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0
+
+boxes (6):
+  dev    person    at 97,44 size 64×64  (line 5)  "Developer"
+  repo   cylinder  at 87,163 size 56×52  (line 6)  "Git"
+  build  rounded   at 28,285 size 56×36  in ci  (line 8)  "Build"
+  test   diamond   at 111,361 size 84×58  in ci  (line 9)  "Test"
+  prod   cloud     at 107,545 size 120×54  (line 11)  "Production"
+  note1  note      at 211,471 size 130×34  (line 18)  "Under one hour."
+
+groups (1):
+  ci  at 16,255 size 191×176  (line 7)  "CI"
+
+lines (7):
+  dev -> repo : push  (line 13)  0 bends, length 55: 115,108 115,163
+  repo -> build  (line 14)  2 bends, length 129: 115,215 115,235 56,235 56,285
+  build -> test  (line 14)  2 bends, length 133: 56,321 56,341 139,341 139,370.7
+  test -> prod : green  (line 15)  0 bends, length 127: 153,419 153,545.8
+  test -> dev : red  (line 16)  2 bends, length 287: 167,370.7 167,118 143,118 143,108
+  build -> build : retry  (line 17)  0 bends, length 56: 84,293 102,293 102,313 84,313
+  note1 .. prod  (line 18)  2 bends, length 136: 276,505 276,525 181,525 181,545.8
+(exit 0)

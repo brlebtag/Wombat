@@ -1,0 +1,10 @@
+$ wombat test/cases/flat-up.wombat --diff test/cases/flat.wombat
+test/cases/flat.wombat -> test/cases/flat-up.wombat:
+moved: 5 of 5 boxes
+  d: +0, -171
+  top: +0, +171
+  a: +0, +19
+  b: +0, +19
+  c: +0, +19
+numbers: the same
+(exit 0)

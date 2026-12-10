@@ -1,0 +1,12 @@
+# The command line, for real: "name: the arguments". The output is compared with test/ref/commands/<name>.txt.
+info: examples/deploy.wombat --info
+json: examples/lines.wombat --json
+at-point: examples/deploy.wombat --at 150,362
+at-name: examples/deploy.wombat --at test
+at-group: examples/web-app.wombat --at back
+at-wrong: examples/deploy.wombat --at tset
+diff: test/cases/flat-up.wombat --diff test/cases/flat.wombat
+check: examples/web-app.wombat test/cases/s0-13-dense.wombat --check
+error: test/cases/errors/shape.wombat
+bad-option: examples/deploy.wombat --chek
+crop-needs-png: examples/deploy.wombat --crop 0,0,10,10

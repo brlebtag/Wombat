@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /* Wombat — regression tests. For each example (examples/) and each case (test/cases/), compares with test/ref/:
    - the picture (<name>.svg): byte for byte; when it changes, the new one goes to test/out/ to be looked at;
-   - the numbers (<name>.json): crossings, bends, length, overlaps… (to say what changed in the layout).
-   The examples and the cases may not give warnings.
+   - the numbers (<name>.json): crossings, bends, length, overlaps… (to say what changed in the layout), and the
+     md5 of the PNG at scale 1.
+   The examples may not give warnings; a case may, when it says so in a line "# expect: …".
    The cases of test/cases/errors/ say what they expect on lines "# expect: …" (the start of an error or warning
    message, with file:line:col). Every message must be expected, and every expected message must come.
+   test/commands.txt runs the real command line (--info, --at, --diff…) and compares what it prints with
+   test/ref/commands/<name>.txt.
 
      npm test                       compares everything
      npm run test:update            writes the references again (only after looking at the pictures that changed)
@@ -12,6 +15,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
 const { W } = require('../cli/runtime');
 
 const ROOT = path.join(__dirname, '..');
@@ -42,7 +47,7 @@ function compare(name, file, have, show) {
     return null;
   }
   if (read(ref) === have) return null;
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
   fs.writeFileSync(path.join(OUT, file), have);
   return show(read(ref));
 }
@@ -54,8 +59,12 @@ for (const f of normal.filter(pick)) {
   let r;
   try { r = W.run(read(f), rel, { measure: true }); } catch (e) { fail(name, `stopped: ${e.stack}`); continue; }
   const msgs = r.errors.concat(r.warnings).map(W.formatDiag);
-  if (msgs.length) { fail(name, msgs.join('\n')); continue; }
-  const json = JSON.stringify(r.stats, null, 1) + '\n';
+  const want = [...read(f).matchAll(/^# expect: (.+)$/gm)].map((m) => m[1].trim());
+  const odd = msgs.filter((g) => !want.some((w) => g.startsWith(w))).concat(want.filter((w) => !msgs.some((g) => g.startsWith(w))).map((w) => `expected: ${w}`));
+  if (odd.length || r.errors.length) { fail(name, odd.join('\n')); continue; }
+  // the PNG at scale 1, by its md5: the same file, the same pixels
+  const png = crypto.createHash('md5').update(W.toPNG(r.svg)).digest('hex');
+  const json = JSON.stringify(Object.assign({}, r.stats, { png }), null, 1) + '\n';
   const bad = [];
   const a = compare(name, `${name}.svg`, r.svg, () => `the picture changed: look at test/out/${name}.svg`);
   if (a) bad.push(a);
@@ -81,6 +90,26 @@ for (const f of errors.filter(pick)) {
   if (!want.length) fail(name, 'the case says nothing it expects: add a line "# expect: file:line:col error: …"');
   else if (missing.length || extra.length) fail(name, [...missing.map((m) => `expected: ${m}`), ...extra.map((m) => `not expected: ${m}`)].join('\n'));
   else pass(name);
+}
+
+// the command line, for real
+const CMDS = path.join(__dirname, 'commands.txt');
+fs.mkdirSync(path.join(REF, 'commands'), { recursive: true });
+for (const ln of read(CMDS).split('\n')) {
+  const m = /^([\w-]+):\s+(.+)$/.exec(ln.trim());
+  if (!m || !pick(m[1])) continue;
+  const [, name, cmd] = m;
+  const argv = cmd.split(/\s+/);
+  // the messages (stderr) come before the results (stdout), as on the screen
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'cli', 'wombat.js'), ...argv], { cwd: ROOT, encoding: 'utf8' });
+  const outText = run.stderr + run.stdout, code = run.status;
+  const have = `$ wombat ${cmd}\n${outText.replace(/\r\n/g, '\n')}(exit ${code})\n`;
+  const bad = compare(name, path.join('commands', name + '.txt'), have, (old) => {
+    const a = old.split('\n'), b = have.split('\n');
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return `the output changed at line ${i + 1}:\n  before: ${a[i] ?? '(nothing)'}\n  now:    ${b[i] ?? '(nothing)'}`;
+  });
+  if (bad) fail('command ' + name, bad); else pass('command ' + name);
 }
 
 const parts = [`${res.ok} ok`];

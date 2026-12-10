@@ -437,3 +437,20 @@ Built on 10/12/2026, with the go ahead for all the stages.
 - With `direction=right`, the label of a line along a layer can sit on a line coming into the box (flat-right has one).
 
 **Improvised on the side:** to look at the SVGs I turned them into PNG with the Weasel's canvas (`@napi-rs/canvas`), in the scratchpad. Stage 2 replaces that with Wombat's own PNG and `--png`.
+
+## How it turned out: stage 2, the eyes (0.2.0)
+
+Built on 10/12/2026.
+
+- **The PNG, drawn by Wombat** (`js/render/raster.js`, `png.js`): it reads the SVG that Wombat wrote and paints it, with the letters drawn from the outlines of Inter. The coverage of each pixel is computed exactly (the method of font-rs), so the edges are smooth. The PNG is compressed by Wombat's own deflate, because the browser's and Node's compressors give different bytes. **The page and the command line give the same PNG**, byte for byte (checked on the 4 examples: the same SHA-256).
+- **No sine or cosine anywhere in the drawing:** they may round differently from one browser to another. The circles are written-out points, and the cylinder and the queue are now drawn with cubic curves instead of SVG arcs (their SVG changed; the picture looks the same).
+- **The warnings of the layout**, at the line of the code: boxes or groups on each other, a box inside a group not its own, a line over a box, lines on lines, labels on boxes, lines or labels, many crossings, text too small.
+- **The commands:** `-o file.png` with `-s` and `--crop` (the `zoom.js` of stage 0 became `--crop` with `-s`), `--info`, `--json`, `--at x,y`, `--at name`, `--diff old.wombat`, and `--text-curves` (the letters of the SVG as curves, in place of embedding the font: lighter, and nothing to install).
+- **The page** downloads the PNG (at twice the size).
+- **The tests** compare the md5 of each PNG, and the outputs of 11 real commands (`test/commands.txt`).
+
+**A bug found by `--info`:** the title after `diagram free` was skipped (the first line read "free" as a sub-language of two words). The pictures of stage 1 had no title.
+
+**Speed:** the dense case of stage 0 (18 boxes, 35 lines) gives its PNG at twice the size in 0.2 seconds, the command included.
+
+**Still to do:** the crossing warning says how many crossings there are, not between which groups (the proposal's example). That needs groups of boxes that belong together; UML packages (stage 3) will give them.

@@ -25,6 +25,18 @@
     return u * (o.size || SIZE) / F.upm;
   }
 
+  // each letter of a line with the room it takes, in pixels: [[code point, advance]…] (a missing letter is "?")
+  function letters(s, o = {}) {
+    const t = tables[styleOf(o)], k = (o.size || SIZE) / F.upm;
+    const out = [];
+    for (const ch of String(s)) {
+      let c = ch.codePointAt(0);
+      if (!t.has(c)) c = FALLBACK;
+      out.push([c, t.get(c) * k]);
+    }
+    return out;
+  }
+
   // the letters the font inside Wombat does not have (they are drawn as "?")
   function missing(s) {
     const out = [];
@@ -35,5 +47,5 @@
   // the distance between two lines of text, in pixels
   const lineHeight = (size = SIZE) => Math.round(size * 1.38);
 
-  W.text = { width, missing, lineHeight, SIZE, FONT: 'Inter', FAMILY: "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" };
+  W.text = { width, letters, missing, lineHeight, styleOf, SIZE, FONT: 'Inter', FAMILY: "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" };
 })(globalThis.Wombat = globalThis.Wombat || {});

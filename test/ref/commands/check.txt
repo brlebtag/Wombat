@@ -1,0 +1,5 @@
+$ wombat examples/web-app.wombat test/cases/s0-13-dense.wombat --check
+test/cases/s0-13-dense.wombat:1:1 warning: 14 crossings. Try another direction (direction=right), or rank same and place for the boxes that belong together.
+examples/web-app.wombat: ok (8 boxes, 8 lines, 3 groups) — 243×770, crossings 0, bends 6, length 732, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0
+test/cases/s0-13-dense.wombat: ok (18 boxes, 35 lines) — 402×560, crossings 14, bends 62, length 4032, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0, 1 warning
+(exit 0)

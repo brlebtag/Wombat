@@ -110,6 +110,6 @@ a -> b weight=0             this line does not pull its boxes together
 node cli/wombat.js shop.wombat --check
 ```
 
-prints the errors, the warnings and the numbers of the layout: crossings, bends, length, overlaps, lines through boxes, lines on lines, texts on things. Wombat tries to keep all of them low. They point where to look; the picture decides.
+prints the errors, the warnings and the numbers of the layout: crossings, bends, length, overlaps, lines through boxes, lines on lines, texts on things. Wombat tries to keep all of them low. They point where to look; the picture decides. The next chapter, [checking a diagram](03-checking.md), shows how to look closer.
 
 The examples in `examples/` show all of this; open them on the page from the menu at the top.

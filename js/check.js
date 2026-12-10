@@ -33,48 +33,80 @@
   function measure(m, R) {
     const E = m.edges.map((e) => ({ e, r: R.edges[e.id] })).filter((x) => x.r).map(({ e, r }) => ({ e, pts: r.points, loop: r.loop }));
     let crossings = 0, lineOverlap = 0, bends = 0, length = 0, throughBox = 0, overlaps = 0, labelHits = 0;
+    const problems = []; // what the warnings say: { kind, … }
     for (const { pts, loop } of E) {
       if (!loop) bends += Math.max(0, pts.length - 2);
-      for (const [a, b] of segsOf(pts)) length += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (const [a, b] of segsOf(pts)) length += Math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2);
     }
     for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) {
       const A = E[i], B = E[j];
       const share = [A.e.src, A.e.dst].some((x) => x === B.e.src || x === B.e.dst);
+      let on = 0;
       for (const s of segsOf(A.pts)) for (const t of segsOf(B.pts)) {
         if (cross(s, t)) crossings++;
-        else if (!share && overlapLen(s, t) > 2) lineOverlap++;
+        else if (!share && overlapLen(s, t) > 2) { lineOverlap++; on += overlapLen(s, t); }
       }
+      if (on) problems.push({ kind: 'lineOn', a: A.e, b: B.e, len: Math.round(on) });
     }
     const N = m.nodes.map((n) => ({ n, b: R.nodes[n.id] })).filter((x) => x.b);
-    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (boxesHit(shrink(N[i].b, 1), shrink(N[j].b, 1))) overlaps++;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (boxesHit(shrink(N[i].b, 1), shrink(N[j].b, 1))) { overlaps++; problems.push({ kind: 'boxOn', a: N[i].n, b: N[j].n }); }
     for (const { pts, e } of E) for (const { n, b } of N) {
       if (n.id === e.src || n.id === e.dst) continue;
-      if (segsOf(pts).some((s) => segHitsBox(s, shrink(b, 2)))) throughBox++;
+      if (segsOf(pts).some((s) => segHitsBox(s, shrink(b, 2)))) { throughBox++; problems.push({ kind: 'through', e, n }); }
     }
     // a box inside a group it does not belong to, or two groups that cross
     const gById = new Map(m.groups.map((g) => [g.id, g]));
     const ancestors = (gid) => { const a = []; while (gid) { a.push(gid); gid = (gById.get(gid) || {}).parent; } return a; };
     for (const { n, b } of N) for (const g of m.groups) {
       const gb = R.clusters[g.id]; if (!gb) continue;
-      if (!ancestors(n.parent).includes(g.id) && boxesHit(shrink(b, 1), gb)) overlaps++;
+      if (!ancestors(n.parent).includes(g.id) && boxesHit(shrink(b, 1), gb)) { overlaps++; problems.push({ kind: 'inGroup', n, g }); }
     }
     for (let i = 0; i < m.groups.length; i++) for (let j = i + 1; j < m.groups.length; j++) {
       const a = m.groups[i], c = m.groups[j];
       const ba = R.clusters[a.id], bc = R.clusters[c.id]; if (!ba || !bc) continue;
       if (ancestors(a.id).includes(c.id) || ancestors(c.id).includes(a.id)) continue;
-      if (boxesHit(shrink(ba, 1), shrink(bc, 1))) overlaps++;
+      if (boxesHit(shrink(ba, 1), shrink(bc, 1))) { overlaps++; problems.push({ kind: 'groupOn', a, b: c }); }
     }
     // texts on boxes, on other texts, on other lines
     const labels = [];
-    for (const e of m.edges) { const L = R.edges[e.id] && R.edges[e.id].label; if (L && e.text) labels.push({ b: L, edge: e.id }); }
-    for (const l of R.ends) labels.push({ b: l, edge: l.edge });
+    const eById = new Map(m.edges.map((e) => [e.id, e]));
+    for (const e of m.edges) { const L = R.edges[e.id] && R.edges[e.id].label; if (L && e.text) labels.push({ b: L, edge: e.id, txt: e.text }); }
+    for (const l of R.ends) labels.push({ b: l, edge: l.edge, txt: l.txt });
     for (const l of labels) {
-      for (const { b } of N) if (boxesHit(shrink(l.b, 1), b)) labelHits++;
-      for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) labelHits++;
+      for (const { n, b } of N) if (boxesHit(shrink(l.b, 1), b)) { labelHits++; problems.push({ kind: 'labelOnBox', e: eById.get(l.edge), txt: l.txt, n }); }
+      for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: eById.get(l.edge), txt: l.txt, other: e }); }
     }
-    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (boxesHit(shrink(labels[i].b, 1), shrink(labels[j].b, 1))) labelHits++;
+    for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (boxesHit(shrink(labels[i].b, 1), shrink(labels[j].b, 1))) { labelHits++; problems.push({ kind: 'labelOnLabel', e: eById.get(labels[i].edge), txt: labels[i].txt, other: eById.get(labels[j].edge), txt2: labels[j].txt }); }
     const B = R.bounds;
-    return { boxes: N.length, lines: E.length, groups: m.groups.length, crossings, bends, length: Math.round(length), overlaps, throughBox, lineOverlap, labelHits, width: Math.round(B.w), height: Math.round(B.h) };
+    const stats = { boxes: N.length, lines: E.length, groups: m.groups.length, crossings, bends, length: Math.round(length), overlaps, throughBox, lineOverlap, labelHits, width: Math.round(B.w), height: Math.round(B.h) };
+    Object.defineProperty(stats, 'problems', { value: problems, enumerable: false });
+    return stats;
+  }
+
+  // the problems of the layout as warnings, at the line of the code that can fix them
+  function layoutWarnings(m, stats) {
+    const out = [];
+    const name = (e) => `${e.src} ${e.op || '--'} ${e.dst}`;
+    const warn = (line, col, msg) => out.push(W.diag('warning', m.file, line, col, msg));
+    const seen = new Set();
+    const once = (key) => { if (seen.has(key)) return false; seen.add(key); return true; };
+    for (const p of stats.problems) {
+      if (p.kind === 'boxOn') warn(p.b.line, p.b.col, `the boxes "${p.a.id}" and "${p.b.id}" are on each other. Try place ${p.b.id} below ${p.a.id}.`);
+      else if (p.kind === 'inGroup') warn(p.n.line, p.n.col, `the box "${p.n.id}" is drawn inside the group "${p.g.id}", but it does not belong to it.`);
+      else if (p.kind === 'groupOn') warn(p.b.line, p.b.col, `the groups "${p.a.id}" and "${p.b.id}" are on each other.`);
+      else if (p.kind === 'through' && p.e.kind !== 'anchor' && once('t' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the line ${name(p.e)} passes over the box "${p.n.id}". Try place, rank same, or direction=right.`);
+      else if (p.kind === 'lineOn') warn(p.b.line, p.b.col, `the lines ${name(p.a)} (line ${p.a.line}) and ${name(p.b)} run on top of each other for ${p.len} pixels: they read as one.`);
+      else if (p.kind === 'labelOnBox' && once('lb' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of the line ${name(p.e)} sits on the box "${p.n.id}".`);
+      else if (p.kind === 'labelOnLine' && once('ll' + p.e.id + p.other.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of the line ${name(p.e)} sits on the line ${name(p.other)} (line ${p.other.line}).`);
+      else if (p.kind === 'labelOnLabel' && once('lt' + p.e.id + p.other.id)) warn(p.other.line, p.other.col, `the texts "${p.txt}" and "${p.txt2}" are on each other (lines ${p.e.line} and ${p.other.line}).`);
+    }
+    const many = Math.max(4, Math.ceil(stats.lines / 3));
+    if (stats.crossings >= many) warn(1, 1, `${stats.crossings} crossings. Try another direction (direction=right), or rank same and place for the boxes that belong together.`);
+    // text too small to read
+    const small = (look) => look && look.size && look.size < 9;
+    for (const n of m.nodes) if (small(n.look)) warn(n.line, n.col, `the text of "${n.id}" has size ${n.look.size}: too small to read. Use 9 or more.`);
+    for (const e of m.edges) if (small(e.look)) warn(e.line, e.col, `the label of this line has size ${e.look.size}: too small to read. Use 9 or more.`);
+    return out;
   }
 
   // letters the font inside Wombat does not have: they would be drawn as "?"
@@ -92,5 +124,6 @@
   }
 
   W.measure = measure;
+  W.layoutWarnings = layoutWarnings;
   W.textWarnings = textWarnings;
 })(globalThis.Wombat = globalThis.Wombat || {});

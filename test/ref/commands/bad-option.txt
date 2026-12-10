@@ -1,0 +1,3 @@
+$ wombat examples/deploy.wombat --chek
+wombat: there is no option "--chek". Did you mean --check? See wombat --help.
+(exit 2)

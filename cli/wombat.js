@@ -9,16 +9,25 @@ const HELP = `Wombat ${W.version} — diagrams from text, with automatic layout.
 
 Usage:
   wombat <file.wombat>                 writes file.svg next to it
-  wombat <file.wombat> -o out.svg      writes the picture there
+  wombat <file.wombat> -o out.png      the picture as PNG (or .svg), drawn by Wombat itself
   wombat a.wombat b.wombat             one picture for each file
   wombat <file.wombat> --check         errors, warnings and the layout numbers; writes nothing
 
 Options:
-  -o, --out <file>   where to write the picture (.svg); only with one file
-  --check            check the file and print the layout numbers (crossings, bends, overlaps…)
-  -q, --quiet        print only errors and warnings
-  -h, --help         this help
-  -v, --version      the version
+  -o, --out <file>      where to write the picture: .svg or .png (only with one file)
+  -s, --scale <n>       the PNG at n times the size (0.25 to 8; default 1)
+  --crop <x,y,w,h>      only that piece of the PNG (in pixels of the picture at scale 1);
+                        with -s 3, a closer look at a corner
+  --text-curves         the SVG draws the letters as curves: the same on every computer, even without Inter
+  --check               check the file and print the layout numbers (crossings, bends, overlaps…)
+  --info                the boxes, lines and groups with their places, the numbers and the warnings
+  --json                the same as --info, as JSON (for scripts)
+  --at <x,y>            what is at that point of the picture, with the line of the code that drew it
+  --at <name>           where a box or a group is, its lines, and what is close to it or passes over it
+  --diff <old.wombat>   what changed from the old version: boxes and lines added or removed, what moved, the numbers
+  -q, --quiet           print only errors and warnings
+  -h, --help            this help
+  -v, --version         the version
 
 The first line of a file says the kind of diagram:
   diagram free "Title"              any shape, any line (see docs/guide/)
@@ -30,47 +39,98 @@ Example:
   repo -> build -> test
 
 Errors and warnings say the file, the line and the column: file.wombat:3:5 error: …
+The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
+
+function readFile(f) {
+  try { return fs.readFileSync(f, 'utf8').replace(/^﻿/, ''); } catch (e) { console.error(`wombat: cannot read "${f}" (${e.code || e.message})`); return null; }
+}
 
 function main(argv) {
   const files = [];
-  let out = null, check = false, quiet = false;
+  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, quiet: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    const val = (what) => { const v = argv[++i]; if (v === undefined) fail(`${a} needs ${what}.`); return v; };
     if (a === '-h' || a === '--help') { console.log(HELP); return 0; }
     if (a === '-v' || a === '--version') { console.log(W.version); return 0; }
-    if (a === '-o' || a === '--out') { out = argv[++i]; if (!out) fail(`${a} needs a file name: -o picture.svg`); continue; }
-    if (a === '--check') { check = true; continue; }
-    if (a === '-q' || a === '--quiet') { quiet = true; continue; }
-    if (a.startsWith('-')) { const near = W.closest(a.replace(/^-+/, ''), ['out', 'check', 'quiet', 'help', 'version']); fail(`there is no option "${a}".${near ? ` Did you mean --${near}?` : ''} See wombat --help.`); }
-    files.push(a);
+    if (a === '-o' || a === '--out') o.out = val('a file name: -o picture.png');
+    else if (a === '-s' || a === '--scale') { o.scale = Number(val('a number: -s 2')); if (!(o.scale >= 0.25 && o.scale <= 8)) fail(`${a} ${argv[i]}: use a number from 0.25 to 8.`); }
+    else if (a === '--crop') { const v = val('x,y,w,h: --crop 0,0,300,200').split(',').map(Number); if (v.length !== 4 || v.some((x) => !Number.isFinite(x)) || v[2] <= 0 || v[3] <= 0) fail(`--crop ${argv[i]}: write x,y,width,height, for example --crop 0,0,300,200`); o.crop = v; }
+    else if (a === '--text-curves') o.curves = true;
+    else if (a === '--check') o.check = true;
+    else if (a === '--info') o.info = true;
+    else if (a === '--json') o.json = true;
+    else if (a === '--at') o.at = val('a point or a name: --at 120,80 or --at Order');
+    else if (a === '--diff') o.diff = val('the old file: --diff old.wombat');
+    else if (a === '-q' || a === '--quiet') o.quiet = true;
+    else if (a.startsWith('-')) { const near = W.closest(a.replace(/^-+/, ''), OPTS); fail(`there is no option "${a}".${near ? ` Did you mean --${near}?` : ''} See wombat --help.`); }
+    else files.push(a);
   }
   if (!files.length) { console.log(HELP); return 2; }
-  if (out && files.length > 1) fail('-o works with one file only. Without -o, each file gets its picture next to it.');
-  if (out && path.extname(out).toLowerCase() !== '.svg') fail(`"${out}": for now Wombat writes .svg pictures. Use -o ${out.replace(/\.[^.\\/]*$/, '')}.svg`);
+  if (o.out && files.length > 1) fail('-o works with one file only. Without -o, each file gets its picture next to it.');
+  const ext = o.out ? path.extname(o.out).toLowerCase() : '.svg';
+  if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
+  if (o.crop && ext !== '.png') fail('--crop cuts a piece of the PNG: add -o piece.png');
+  const report = o.info || o.json || o.at !== null || o.diff !== null;
   let bad = 0;
   for (const f of files) {
-    let text;
-    try { text = fs.readFileSync(f, 'utf8').replace(/^﻿/, ''); } catch (e) { console.error(`wombat: cannot read "${f}" (${e.code || e.message})`); bad++; continue; }
-    const r = W.run(text, f, { measure: check });
-    for (const d of r.errors) console.error(W.formatDiag(d));
-    for (const d of r.warnings) console.error(W.formatDiag(d));
+    const text = readFile(f);
+    if (text === null) { bad++; continue; }
+    const r = W.run(text, f);
+    for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
     if (r.errors.length) { bad++; continue; }
-    const st = r.model;
-    const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-    const what = `${many(st.nodes.length, 'box').replace('boxs', 'boxes')}, ${many(st.edges.length, 'line')}${st.groups.length ? `, ${many(st.groups.length, 'group')}` : ''}`;
-    if (check) {
-      const s = r.stats;
-      if (!quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}`);
-      continue;
+    const m = r.model;
+    const what = `${many(m.nodes.length, 'box')}, ${many(m.edges.length, 'line')}${m.groups.length ? `, ${many(m.groups.length, 'group')}` : ''}`;
+    if (o.json) console.log(JSON.stringify(W.report.json(r), null, 1));
+    if (o.info) console.log(W.report.info(r));
+    if (o.at !== null) {
+      const a = W.report.at(r, o.at);
+      if (a && a.error) { console.error(`wombat: ${a.error}`); bad++; } else console.log(a);
     }
-    const dest = out || f.replace(/\.wombat$/i, '') + '.svg';
-    try { fs.writeFileSync(dest, r.svg); } catch (e) { console.error(`wombat: cannot write "${dest}" (${e.code || e.message})`); bad++; continue; }
-    if (!quiet) console.log(`${f} -> ${dest} (${r.width}×${r.height}, ${what})`);
+    if (o.diff !== null) {
+      const old = readFile(o.diff);
+      if (old === null) { bad++; continue; }
+      const r0 = W.run(old, o.diff);
+      if (r0.errors.length) { console.error(`wombat: the old version has errors, so there is nothing to compare:`); for (const d of r0.errors) console.error(W.formatDiag(d)); bad++; }
+      else console.log(`${o.diff} -> ${f}:\n${W.report.diff(r0, r)}`);
+    }
+    if (o.check) {
+      const s = r.stats;
+      if (!o.quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}${r.warnings.length ? `, ${many(r.warnings.length, 'warning')}` : ''}`);
+    }
+    if (o.check || (report && !o.out)) continue;
+    const dest = o.out || f.replace(/\.wombat$/i, '') + '.svg';
+    let data, size;
+    if (ext === '.png') {
+      let img = W.raster(r.svg, { scale: o.scale });
+      if (o.crop) img = crop(img, o.crop.map((v) => Math.round(v * o.scale)));
+      data = W.png.encode(img.w, img.h, img.rgb);
+      size = `${img.w}×${img.h}`;
+    } else {
+      data = o.curves ? W.textToCurves(r.svg) : r.svg;
+      size = `${r.width}×${r.height}`;
+    }
+    try { fs.writeFileSync(dest, data); } catch (e) { console.error(`wombat: cannot write "${dest}" (${e.code || e.message})`); bad++; continue; }
+    if (!o.quiet) console.log(`${f} -> ${dest} (${size}, ${what})`);
   }
   return bad ? 1 : 0;
+}
+
+// a piece of the picture (the part outside it stays white)
+function crop(img, [x, y, w, h]) {
+  const out = { w, h, rgb: new Uint8Array(w * h * 3).fill(255) };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const X = x + i, Y = y + j;
+    if (X < 0 || Y < 0 || X >= img.w || Y >= img.h) continue;
+    const s = (Y * img.w + X) * 3, d = (j * w + i) * 3;
+    out.rgb[d] = img.rgb[s]; out.rgb[d + 1] = img.rgb[s + 1]; out.rgb[d + 2] = img.rgb[s + 2];
+  }
+  return out;
 }
 
 process.exitCode = main(process.argv.slice(2));
