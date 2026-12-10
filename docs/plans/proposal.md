@@ -467,3 +467,17 @@ Built on 10/12/2026.
 - **The warnings caught a real problem at once:** a port with no line sat where an assembly line came in ("the text "api" of a port sits on the line…"). That is why such ports now go to the free side.
 
 **Not drawn yet** (an error says so, with what to write for now): qualifiers; the lines of an association class; delegation from a component's port to a part inside it (the line from an element to the group that holds it). They need the engine to end a line on a group's border from the inside.
+
+## How it turned out: stage 4, UML behavior (0.4.0)
+
+Built on 10/12/2026.
+
+- **One reader for the three graph-like behavior diagrams** (`js/uml/behavior.js`): use case, activity and state machine. They share the way lines, notes, styles and hints are written; each kind has its own elements and checks. The shapes are in `js/uml/draw-behavior.js`.
+- **Use cases** go across by default (`direction=right`): the actors that start them on the left, the systems they use on the right. The condition of an `<<extend>>` is a note on the line, placed with the mechanism of the association class (the line keeps its «extend» text, near the line; the note goes farther).
+- **Lanes, a new idea in the layout engine:** a partition of an activity, and a region of a composite state, runs the whole height of its parent; lanes keep the order of the code, touch each other, and are not kept compact (the engine had broken the cycles between groups to keep each group short, which put the final node of an activity at the top). A line between two lanes runs in the first one to its middle, then in the other.
+- **A line to a composite state** is laid out to its initial state, and one from it leaves from its final state (or its last state): the label of the line then stays outside the state. A history with no line sits beside the initial state of its block, and the initial states of the regions of a state start on one layer.
+- **Small things learned by looking:** a decision with all its lines at one corner (as the n-ary diamond of UML) made a line out look like the arrow coming in, so its lines now spread along its sides; the partitions across share one width of header, or their borders do not line up; a line that comes to an actor from below stops under its name.
+- **The plan's activity example** named an action `wait`, which is now the word of the time event; the example uses `notify`.
+- **The checks**, each an error that says what to write: the lines of use case diagrams (actor to use case, «include» and «extend» between use cases, `at=` names an extension point, generalization of two of a kind), the nodes of an activity (initial, final, decision, merge, fork, join, nodes in partitions), and the transitions of a state machine (initial, final, terminate, fork and join, guards closed, one initial and one history per block, states in regions).
+
+**Not drawn yet:** entry and exit points on the border of their state; a transition from a state to a state inside it; partitions inside partitions; an action with several pins on one side.

@@ -1,0 +1,22 @@
+diagram uml state
+# expect: uml-state.wombat:21:1 error: "entry" goes inside a state, with "/": state Open { entry / doSomething()
+# expect: uml-state.wombat:16:9 error: the line out of an initial state has no trigger and no guard (only
+# expect: uml-state.wombat:17:3 error: nothing comes into an initial state: it is where the region starts.
+# expect: uml-state.wombat:18:7 error: nothing leaves a final state: the region (or the machine) is over.
+# expect: uml-state.wombat:19:3 error: "x [ok": a guard is closed with "]": trigger [guard] / effect
+# expect: uml-state.wombat:20:7 error: there is no terminate in the machine. Declare it there first,
+initial -> A
+state A
+state B {
+  initial -> B1
+  state B1
+  initial
+}
+final
+initial -> A : go
+A -> initial
+final -> A
+A -> B : x [ok
+B1 -> terminate
+entry / start()
+A --> B

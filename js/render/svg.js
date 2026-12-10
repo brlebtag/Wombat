@@ -65,7 +65,7 @@
       const b = R.clusters[g.id]; if (!b) continue;
       const look = g.look || {};
       s += `<g${attrs(g.id, g.line)}>`;
-      if (W.groupKinds && W.groupKinds[g.kind]) s += W.groupKinds[g.kind].draw(g, b);
+      if (W.groupKinds && W.groupKinds[g.kind]) s += W.groupKinds[g.kind].draw(g, b, R.clusters);
       else {
         s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="10" fill="${look.fill || COLORS.soft}" stroke="${look.stroke || COLORS.group}" stroke-width="${look.line || 1.2}" stroke-dasharray="5 3"/>`;
         s += text(b.x + (b.nameX || 10), b.y + 19, g.label, { bold: look.bold !== undefined ? look.bold : true, italic: look.italic, size: look.size || 12, fill: look.text || COLORS.groupText });

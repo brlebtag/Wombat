@@ -178,7 +178,7 @@
     for (const t of rest) {
       if (t.t === 'string' && !model.title) model.title = t.v;
       else if (t.t === 'option' && t.k === 'direction') {
-        if (DIRS.includes(t.v)) model.dir = t.v;
+        if (DIRS.includes(t.v)) { model.dir = t.v; model.dirGiven = true; }
         else { const near = closest(t.v, DIRS); ctx.error(first.line, t.col, `direction=${t.v} is not known.${near ? ` Did you mean direction=${near}?` : ''} Use: ${DIRS.join(', ')}.`); }
       } else if (t.t === 'option' && more[t.k]) {
         if (more[t.k].includes(t.v)) model.options[t.k] = t.v;

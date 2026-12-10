@@ -1,0 +1,30 @@
+diagram uml state "Player" frame=on
+
+initial -> Idle
+state Idle
+state Active {
+  region music {
+    initial -> Playing
+    state Playing { do / play() }
+    state Paused
+    Playing -> Paused : pause
+    Paused -> Playing : resume
+    history
+  }
+  region volume {
+    initial -> Normal
+    state Normal
+    state Muted
+    Normal -> Muted : mute
+    Muted -> Normal : unmute
+  }
+}
+choice c
+state Error
+terminate
+Idle -> Active : start
+Active -> c : stop
+c -> Idle [saved]
+c -> Error [else]
+Error -> terminate
+Idle -> Idle : tick / count()

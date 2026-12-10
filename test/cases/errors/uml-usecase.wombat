@@ -1,0 +1,24 @@
+diagram uml usecase
+# expect: uml-usecase.wombat:16:3 error: an actor is outside the subject: it uses the system, it is not
+# expect: uml-usecase.wombat:19:3 error: an association joins an actor and a use case, and here both
+# expect: uml-usecase.wombat:20:4 error: an association joins an actor and a use case, and here both
+# expect: uml-usecase.wombat:21:4 error: at=q: u1 has no extension point "q". Did you mean at=p? Declare
+# expect: uml-usecase.wombat:22:3 error: «include» joins two use cases, and A is an actor.
+# expect: uml-usecase.wombat:23:3 error: a generalization joins two actors or two use cases, and A is
+# expect: uml-usecase.wombat:24:4 error: «include» is a dashed arrow: u1 ..> u2 <<include>>
+actor A
+actor B
+usecase u1 "One" {
+  point p "after one"
+}
+usecase u2 "Two"
+subject S {
+  actor C
+  usecase u3 "Three"
+}
+A -- B
+u1 -- u2
+u2 ..> u1 <<extend>> at=q
+A ..> u1 <<include>>
+A --|> u1
+u1 -> u2 <<include>>

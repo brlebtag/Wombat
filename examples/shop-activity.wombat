@@ -1,0 +1,25 @@
+diagram uml activity "Order fulfilment"
+
+partition Customer {
+  initial start
+  action place "Place order"
+  final done
+}
+partition Shop {
+  action check "Check stock"
+  decision stock
+  action ship "Ship"
+  action notify "Notify the delay"
+  merge after
+  object order "Order [paid]"
+}
+partition Bank {
+  action charge "Charge card"
+}
+
+start -> place -> check -> stock
+stock -> charge [in stock]
+stock -> notify [else]
+charge -> order -> ship -> after
+notify -> after
+after -> done

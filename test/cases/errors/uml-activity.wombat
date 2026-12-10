@@ -1,0 +1,26 @@
+diagram uml activity
+# expect: uml-activity.wombat:26:1 error: there is already an unnamed initial node (line 25). Give this
+# expect: uml-activity.wombat:22:3 error: "--": a flow is an arrow, ->
+# expect: uml-activity.wombat:11:1 error: every line out of the decision d has a guard: d -> target [condition]
+# expect: uml-activity.wombat:13:1 error: the fork f has 0 lines in: a fork has one.
+# expect: uml-activity.wombat:14:1 error: the final node done has a line out: it is where the activity
+initial start
+action a "A"
+action b "B"
+action c "C"
+decision d
+merge m
+fork f
+final done
+start -> a -> d
+d -> b [yes]
+d -> c
+b -> m
+c -> m
+m -> done
+done -> a
+a -- b
+f -> a
+f -> b
+initial
+initial

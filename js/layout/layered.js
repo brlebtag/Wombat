@@ -4,7 +4,8 @@
 
    Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
                 edges: [{ id, u, v, weight, label: {w,h}|null, bus, kind, endU, endV }],   (u is meant above v)
-                hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] } }
+                hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] },
+                lanes: [cid…] }   (lanes: top-level groups that run the whole height, in this order: UML's partitions)
    Output { nodes: {id: {x,y,w,h}}, clusters: {id: {x,y,w,h}}, edges: {id: {points, label: {x,y,w,h}|null, loop}},
             warnings: [{ hint, msg }], stats }   (boxes by their top-left corner; points from u to v) */
 (function (W) {
@@ -15,6 +16,7 @@ function layered(G, opt = {}) {
   const O = Object.assign({ nodeSep: 30, rankSep: 40, edgeSep: 14, clusterSep: 24, labelGap: 6, trackSep: 8, sweeps: 32, groupPull: 2, stack: true, straighten: true, sift: true, portGap: 14, short: true }, opt);
   const LR = G.dir === 'right';
   const H = G.hints || {};
+  const laneIdx = new Map((G.lanes || []).map((c, i) => [c, i]));
   const warnings = [];
   const T = (w, h) => (LR ? [h, w] : [w, h]); // final size -> layout size
 
@@ -43,7 +45,7 @@ function layered(G, opt = {}) {
   // ---- 1. break cycles: first between groups (so each group can stay compact), then between boxes ----
   {
     // the representative of a node under a group: the child of that group that contains it (a group or the node)
-    const repOf = (nid, under) => { let c = nodes.get(nid).parent, prev = 'n:' + nid; while (c !== under) { prev = 'c:' + c; c = clusters.get(c).parent; } return prev; };
+    const repOf = (nid, under) => { let c = nodes.get(nid).parent, prev = 'n:' + nid; while (c !== under) { if (!laneIdx.has(c)) prev = 'c:' + c; c = clusters.get(c).parent; } return prev; }; // (a lane runs the whole height: its boxes count as boxes)
     const byLevel = new Map(); // lca -> { order: [], out: Map(rep -> [{to, e}]) }
     for (const e of edges) {
       const l = lca(nodes.get(e.u).parent, nodes.get(e.v).parent);
@@ -127,15 +129,15 @@ function layered(G, opt = {}) {
     const top = new Map(), bot = new Map();
     for (const c of clusters.values()) { top.set(c.id, nn++); bot.set(c.id, nn++); }
     for (const c of clusters.values()) {
-      const t = top.get(c.id), b = bot.get(c.id);
+      const t = top.get(c.id), b = bot.get(c.id), pull = laneIdx.has(c.id) ? 0 : O.groupPull; // a lane is not kept short
       nsE.push({ v: 0, w: t, minlen: 0, weight: 0 }, { v: t, w: b, minlen: 0, weight: 0 });
-      for (const k of c.nodes) nsE.push({ v: t, w: idx.get(k), minlen: 0, weight: O.groupPull }, { v: idx.get(k), w: b, minlen: 0, weight: O.groupPull });
-      for (const k of c.kids) nsE.push({ v: t, w: top.get(k), minlen: 0, weight: O.groupPull }, { v: bot.get(k), w: b, minlen: 0, weight: O.groupPull });
+      for (const k of c.nodes) nsE.push({ v: t, w: idx.get(k), minlen: 0, weight: pull }, { v: idx.get(k), w: b, minlen: 0, weight: pull });
+      for (const k of c.kids) nsE.push({ v: t, w: top.get(k), minlen: 0, weight: pull }, { v: bot.get(k), w: b, minlen: 0, weight: pull });
     }
     // stacking: when the lines between two parts of the same group (a group or a box) all go one way,
     // the second part starts below the end of the first one, so layers of a design read as layers
     if (O.stack) {
-      const repOf = (nid, under) => { let c = nodes.get(nid).parent, prev = 'n:' + nid; while (c !== under) { prev = 'c:' + c; c = clusters.get(c).parent; } return prev; };
+      const repOf = (nid, under) => { let c = nodes.get(nid).parent, prev = 'n:' + nid; while (c !== under) { if (!laneIdx.has(c)) prev = 'c:' + c; c = clusters.get(c).parent; } return prev; }; // (a lane runs the whole height: its boxes count as boxes)
       const startOf = (r) => r.startsWith('c:') ? top.get(r.slice(2)) : idx.get(r.slice(2));
       const endOf = (r) => r.startsWith('c:') ? bot.get(r.slice(2)) : idx.get(r.slice(2));
       const pairs = new Map();
@@ -162,14 +164,20 @@ function layered(G, opt = {}) {
   const layers = Array.from({ length: maxRank + 1 }, () => []);
   const mk = (it) => { it.up = []; it.down = []; items.push(it); layers[it.rank].push(it); return it; };
   // cluster spans (from their nodes, recursively), and a left and right border item in each rank
-  const span = new Map();
-  const spanOf = (cid) => {
-    if (span.has(cid)) return span.get(cid);
+  const span = new Map(), rawSpan = new Map();
+  const raw = (cid) => { // the layers of what is inside
+    if (rawSpan.has(cid)) return rawSpan.get(cid);
     const c = clusters.get(cid);
     let lo = Infinity, hi = -Infinity;
     for (const k of c.nodes) { lo = Math.min(lo, nodes.get(k).rank); hi = Math.max(hi, nodes.get(k).rank); }
-    for (const k of c.kids) { const s = spanOf(k); if (s) { lo = Math.min(lo, s[0]); hi = Math.max(hi, s[1]); } }
+    for (const k of c.kids) { const s = raw(k); if (s) { lo = Math.min(lo, s[0]); hi = Math.max(hi, s[1]); } }
     const s = lo === Infinity ? null : [lo, hi];
+    rawSpan.set(cid, s); return s;
+  };
+  const spanOf = (cid) => { // a lane fills the layers of its parent (of the whole picture, at the top)
+    if (span.has(cid)) return span.get(cid);
+    const c = clusters.get(cid);
+    const s = laneIdx.has(cid) ? (c.parent ? spanOf(c.parent) : [0, maxRank]) : raw(cid);
     span.set(cid, s); return s;
   };
   for (const n of nodes.values()) n.item = mk({ kind: 'node', id: n.id, w: n.w, h: n.h, rank: n.rank, cluster: n.parent, node: n });
@@ -178,7 +186,9 @@ function layered(G, opt = {}) {
     const cl = lca(a.parent, b.parent);
     const sideA = cAnc(a.parent).filter(c => !cAnc(cl).includes(c)); // groups of u below the common one, deepest first
     const sideB = cAnc(b.parent).filter(c => !cAnc(cl).includes(c));
+    const lanes2 = laneIdx.has(sideA[sideA.length - 1]) && laneIdx.has(sideB[sideB.length - 1]);
     const clusterAt = (r) => {
+      if (lanes2 && r > a.rank + (b.rank - a.rank) / 2) for (const c of sideB) { const sp = spanOf(c); if (sp && r >= sp[0] && r <= sp[1]) return c; }
       for (const c of sideA) { const sp = spanOf(c); if (sp && r >= sp[0] && r <= sp[1]) return c; }
       for (const c of sideB) { const sp = spanOf(c); if (sp && r >= sp[0] && r <= sp[1]) return c; }
       return cl;
@@ -270,7 +280,7 @@ function layered(G, opt = {}) {
       if (it.kind === 'border' || !it.cluster) continue;
       for (const c of cAnc(it.cluster)) { const g = gpos.get(c) || [0, 0]; g[0] += it.pos / Math.max(1, L.length - 1); g[1]++; gpos.set(c, g); }
     }
-    const gkey = (cid) => { const g = gpos.get(cid); return g ? g[0] / g[1] : 0; };
+    const gkey = (cid) => { if (laneIdx.has(cid)) return laneIdx.get(cid); const g = gpos.get(cid); return g ? g[0] / g[1] : 0; };
     for (const L of layers) {
       const fix = (cid, list) => {
         const entries = []; const groups = new Map(); let lb = null, rb = null;
@@ -520,6 +530,7 @@ function layered(G, opt = {}) {
     if (a.kind === 'border' && a.side === 'L' && b.kind === 'border' && b.side === 'R' && a.of === b.of) {
       const c = clusters.get(a.of); return c.pad.left + c.pad.right;
     }
+    if (a.kind === 'border' && a.side === 'R' && b.kind === 'border' && b.side === 'L' && laneIdx.has(a.of) && laneIdx.has(b.of)) return 0; // two lanes touch
     if (a.kind === 'border' && a.side === 'L') return clusters.get(a.of).pad.left;   // the first thing inside the group
     if (b.kind === 'border' && b.side === 'R') return clusters.get(b.of).pad.right;  // the last thing inside the group
     if (a.kind === 'border' || b.kind === 'border') return O.clusterSep;

@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.3.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md).
+Everything Wombat 0.4.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md).
 
 ## The file
 
@@ -25,6 +25,9 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml package` | packages and their dependencies |
 | `uml component` | components, provided and required interfaces, ports, assemblies |
 | `uml deployment` | nodes, devices, execution environments, artifacts |
+| `uml usecase` | actors, use cases, the subject (goes across) |
+| `uml activity` | actions, decisions, forks, partitions |
+| `uml state` | states, transitions, pseudostates, regions |
 
 ## diagram free
 
@@ -125,6 +128,29 @@ The five structure diagrams share one language ([the chapter](04-uml-structure.m
 **Checks:** one diamond per line; the whole of a composition is `1` or `0..1`; no generalization in a circle; a realization points to an interface or a component; a class implements an interface with `..|>`; a multiplicity is well formed (`1`, `*`, `0..1`, `1..*`, `2..5`); an enumeration lists names; the directions of parameters are `in`, `out`, `inout`, `return`; a dependency keyword is on a dashed line; `<<import>>` and `<<access>>` go from a package, `<<merge>>` joins packages, `<<deploy>>` goes from an artifact to a node, `<<manifest>>` from an artifact; packages are not joined by associations; links between objects have no multiplicity; a node holds nodes and artifacts, not components; an assembly joins a component that requires the interface to one that provides it. An element that belongs to another kind of diagram is a warning; a class with an abstract operation that is not `abstract class` is a warning.
 
 **Not drawn yet:** qualifiers, the lines of an association class, delegation into a component, a line from an element to the group that holds it.
+
+## diagram uml usecase, activity, state
+
+The three behavior diagrams ([the chapter](05-uml-behavior.md)). Every name is declared, except `initial`, `final`, `terminate`, `history` and `deephistory` in a state machine: written alone, each is the one of its block.
+
+| Diagram | Elements | Block |
+|---|---|---|
+| use case | `actor A` (`icon=off`: a box), `usecase u "Text"`, `subject S` | use case: `point p "Text"`; subject: use cases |
+| activity | `initial`, `final`, `flowfinal f`, `action a "Text"` (`in=pin`, `out=pin`), `call a "Text"`, `object o "Order [paid]"`, `decision d`, `merge m`, `fork f`, `join j`, `send s "Text"`, `accept a "Text"`, `wait w "3 minutes"`, `partition P` | partition: nodes |
+| state | `state S`, `state S : Machine` (submachine), `region r`, `initial`, `final`, `terminate`, `choice c`, `junction j`, `fork f`, `join j`, `history`, `deephistory`, `entrypoint e`, `exitpoint x` | state: `entry / a()`, `do / b()`, `exit / c()`, `event [guard] / effect`, states, regions; `{ do / a(); exit / b() }` on one line |
+
+| Line | Diagram | Means |
+|---|---|---|
+| `A -- u`, `A "1" -- "0..*" u`, `A --> u` | use case | an actor in a use case |
+| `u1 ..> u2 <<include>>` | use case | u1 always includes u2 |
+| `u1 ..> u2 <<extend>> at=point if="condition"` | use case | u1 may extend u2 (the condition in a note on the line) |
+| `A --|> B` | use case | generalization (two actors, or two use cases) |
+| `a -> b`, `d -> b [guard]`, `d -> c [else]`, `a -> b weight=3` | activity | a flow |
+| `s1 -> s2 : trigger [guard] / effect` | state | a transition (`s -> s`: a loop) |
+
+**Checks:** use case: an association joins an actor and a use case; `<<include>>` and `<<extend>>` join two use cases with a dashed arrow; `at=` names a point of the extended use case; actors are outside the subject. Activity: nothing into an initial node, nothing out of a final node; every flow out of a decision has a guard, at most one `[else]`; one flow into a decision, a fork; one flow out of a merge, a join; with partitions, every node is in one. State: nothing into an initial state, and its line has no trigger and no guard; nothing out of a final state or a terminate; no trigger and no guard out of a fork or into a join; one initial state and one history of each kind per block; with regions, every state is in a region.
+
+**Not drawn yet:** entry and exit points on the border, a line from a state to a state inside it, partitions in partitions.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 

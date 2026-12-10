@@ -1,0 +1,21 @@
+diagram uml usecase "Online shop"
+
+actor Customer
+actor Clerk
+actor Bank <<system>>
+
+subject Shop {
+  usecase browse "Browse catalog"
+  usecase checkout "Check out" {
+    point payment "after the cart is confirmed"
+  }
+  usecase pay "Pay by card"
+  usecase coupon "Apply coupon"
+}
+
+Customer -- browse
+Customer "1" -- "0..*" checkout
+checkout ..> pay <<include>>
+coupon ..> checkout <<extend>> at=payment if="the cart has a coupon"
+pay -- Bank
+Clerk --|> Customer

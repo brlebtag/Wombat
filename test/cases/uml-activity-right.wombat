@@ -1,0 +1,21 @@
+diagram uml activity "Make tea" direction=right
+
+initial start
+accept order "Tea ordered"
+action boil "Boil water" out=water
+action warm "Warm cup"
+fork split
+join both
+call brew "Brew tea" in=water
+wait steep "3 minutes"
+send ready "Tea ready"
+flowfinal spill
+final done
+
+start -> order -> split
+split -> boil
+split -> warm
+boil -> both
+warm -> both
+both -> brew -> steep -> ready -> done
+warm -> spill : cup broken

@@ -1,0 +1,21 @@
+diagram uml state "Order"
+
+initial -> Open
+state Open {
+  entry / reserveStock()
+  exit / log()
+}
+state Paid
+state Shipping {
+  initial -> Packing
+  state Packing { do / pack() }
+  state InTransit
+  Packing -> InTransit : handedOver
+}
+state Cancelled
+final
+
+Open -> Paid : pay(amount) [amount = total] / sendReceipt()
+Open -> Cancelled : cancel
+Paid -> Shipping
+Shipping -> final : delivered

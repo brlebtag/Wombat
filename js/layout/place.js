@@ -72,6 +72,7 @@
     const gById = new Map(model.groups.map((g) => [g.id, g]));
     // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
     for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
+    for (const g of model.groups) g.layoutDir = dir;
     const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(W.shapes[n.shape] && W.shapes[n.shape].onePort) }));
     const clusters = model.groups.map((g) => {
       const lw = Math.ceil(T.width(g.label, { size: 12, bold: true }));
@@ -95,15 +96,19 @@
       const lines = L.text ? L.text.split('\n') : [];
       const size = (e.look && e.look.size) || LABEL_SIZE;
       let lab = lines.length ? { w: Math.ceil(Math.max(...lines.map((l) => T.width(l, { size, bold: e.look && e.look.bold, italic: e.look && e.look.italic })))) + 4 + (L.readDir ? 12 : 0), h: lines.length * T.lineHeight(size) - 2 } : null;
-      if (e.assocClass) { const b = byId.get(e.assocClass).box; lab = G0.dir === 'down' ? { w: b.w + 24, h: b.h } : { w: b.w, h: b.h + 24 }; } // the class beside the line (below it, across), 24 pixels away
+      if (e.assocClass && lab) { // a box on the line and a text: the text near the line, the box farther
+        const b = byId.get(e.assocClass).box;
+        e.textRoom = lab;
+        lab = G0.dir === 'down' ? { w: Math.max(b.w + 24, lab.w), h: lab.h + 6 + b.h } : { w: lab.w + 8 + b.w, h: Math.max(lab.h, b.h + 24) };
+      } else if (e.assocClass) { const b = byId.get(e.assocClass).box; lab = G0.dir === 'down' ? { w: b.w + 24, h: b.h } : { w: b.w, h: b.h + 24 }; } // the class beside the line (below it, across), 24 pixels away
       const w = e.weight === undefined ? 1 : e.weight;
-      const u = repOf(e.src), v = repOf(e.dst);
+      const u = e.srcRep || repOf(e.src), v = e.dstRep || repOf(e.dst); // a sub-language may pick the box inside a group
       return {
         id: e.id, u: e.flipped ? v : u, v: e.flipped ? u : v, kind: e.kind,
         weight: w * (HEAD_WEIGHT[head] || 1), label: lab, bus: head === 'triangle',
       };
     });
-    const G = { dir: G0.dir, nodes, clusters, edges, hints: hintsOf(model) };
+    const G = { dir: G0.dir, nodes, clusters, edges, hints: hintsOf(model), lanes: model.lanes || [] };
     const R = W.layered(G, opt);
     for (const w of R.warnings) {
       const h = w.hint;
@@ -186,9 +191,12 @@
       if (!L) continue;
       const { w, h } = n.box;
       const vertical = m.dir === 'down' || m.dir === 'up';
-      const cands = vertical
-        ? [{ x: L.x + L.w - w, y: L.y + (L.h - h) / 2 }, { x: L.x, y: L.y + (L.h - h) / 2 }]
-        : [{ x: L.x + (L.w - w) / 2, y: L.y + L.h - h }, { x: L.x + (L.w - w) / 2, y: L.y }];
+      const tr = (m.edges.find((e) => e.id === n.onEdge) || {}).textRoom; // a text too: the box at the far end
+      const cands = tr
+        ? (vertical ? [{ x: L.x + L.w - w, y: L.y + L.h - h }, { x: L.x, y: L.y + L.h - h }] : [{ x: L.x + L.w - w, y: L.y + L.h - h }, { x: L.x + L.w - w, y: L.y }])
+        : vertical
+          ? [{ x: L.x + L.w - w, y: L.y + (L.h - h) / 2 }, { x: L.x, y: L.y + (L.h - h) / 2 }]
+          : [{ x: L.x + (L.w - w) / 2, y: L.y + L.h - h }, { x: L.x + (L.w - w) / 2, y: L.y }];
       let best = cands[0], bd = -1;
       for (const c of cands) { const p = nearest(r.points, c.x + w / 2, c.y + h / 2); const d = (p[0] - c.x - w / 2) ** 2 + (p[1] - c.y - h / 2) ** 2; if (d > bd) { bd = d; best = c; } }
       const b = { x: Math.round(best.x), y: Math.round(best.y), w, h };
@@ -200,6 +208,12 @@
       else to[0] = from[0] = Math.round(Math.max(b.x + 6, Math.min(b.x + w - 6, from[0])));
       r.assoc = { from, to };
       r.label = null;
+      if (tr) { // the text on the side of the line
+        const atRight = best.x > L.x + 0.5, atBottom = best.y > L.y + 0.5;
+        r.label = vertical
+          ? { x: atRight ? L.x : L.x + L.w - tr.w, y: L.y, w: tr.w, h: tr.h }
+          : { x: L.x, y: atBottom ? L.y : L.y + L.h - tr.h, w: tr.w, h: tr.h };
+      }
     }
   }
 
