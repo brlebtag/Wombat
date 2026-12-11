@@ -1,0 +1,43 @@
+# Three limits found while writing the guide
+
+While writing the guide by diagram ([its plan](guide-by-diagram.md), 0.31.0 to 0.38.0), three limits came up. Each one was worked around in the guide; this plan fixes them in Wombat. Each is a stage of its own, and each waits for its own go-ahead.
+
+## Stage 1: a warning for an assembly that does not join
+
+**Today.** In a component diagram, `Shop -- Stock : IStock` is drawn as an assembly (a ball in a cup) only when one side `requires IStock` and the other `provides IStock`. If they do not match (a typo, or the `provides` missing), the line is drawn as a plain association with the text "IStock", and nothing says so. The old chapter said assemblies were checked; they were not. The lookup is `assembly(a, b, name)` in `js/uml/structure.js`.
+
+**The change.** A warning, when a line between two components (or parts) has a text that is the name of an interface one of them requires or provides, and no assembly can be made:
+
+```text
+warning: Shop requires IStock, and Stock does not provide it: the line is drawn as a plain association. Add provides IStock to Stock, for a ball in a cup.
+```
+
+Also when the name is close to one (did you mean IStock?).
+
+**What stays.** Only a warning: no picture changes. A line whose text names no interface stays as it is, with no warning.
+
+**Open.** Should a line `Shop -- Stock : IStock` where neither side mentions `IStock` warn too? Recommendation: no, it is a plain association with a name.
+
+## Stage 2: the end texts of a small use case diagram
+
+**Today.** In a small use case diagram (an actor and one use case, with `"1" -- "0..*"`), the multiplicity texts at the ends of the line can fall on the boxes; `--check` warns "the text … falls on …". The guide shows the multiplicity only in its larger example.
+
+**The change.** When an end text would fall on a box, the layout looks for a free place near the end first: the other side of the line, then a little further along it. The same search already exists for the texts in the middle of a line; this one is for the ends. It may help every UML kind with end texts (class, deployment), not only use cases.
+
+**What stays.** A prototype first, in `.claude/prototypes/`, with the number of "texts on things" across `test/ref` and the examples of the guide, before and after. Pictures that move must move only where a text was on a box; the commit says which ones changed.
+
+**Open.** Only the end texts that hit something move, or all of them for the same rule? Recommendation: only the ones that hit, so that today's good pictures stay the same.
+
+## Stage 3: two boundary events on one BPMN task
+
+**Today.** `event late "48 hours" timer on=pack` puts the event on the bottom border of `pack`, through a `place … below` hint in `js/bpmn/bpmn.js`. A second boundary event on the same task gets the same place: the two circles are on each other, with the warning "the boxes … are on each other". The guide shows them in two examples.
+
+**The change.** The boundary events of one task share its bottom border, side by side, in the order of the code: the first at the right, the next to its left (as BPMN tools draw them). Past what the border holds, they go on the top border. Their lines leave downward, each from its own circle.
+
+**What stays.** A task with one boundary event keeps its picture. The guide then gets one example with both timers (`bpmn.md`, "Boundary events").
+
+**Open.** What if the task is narrow and has three events or more? Recommendation: the task grows wide enough, as a box grows for its text.
+
+## Recommendation
+
+Stage 1 first: it is small, changes no picture, and catches a real mistake. Then stage 3 (a clear rule, few diagrams). Stage 2 last, with its prototype, as it can move existing pictures.
