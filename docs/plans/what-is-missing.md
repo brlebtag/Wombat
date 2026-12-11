@@ -70,7 +70,7 @@ Today the engine draws lines between boxes, and a group is only a frame around i
 - a transition from a state to a state inside it, and out of it;
 - entry and exit points on the border of their state (today they are drawn inside);
 - delegation, from the port of a component to a part inside it;
-- partitions inside partitions, and a subject inside a subject;
+- partitions inside partitions, and a subject inside a subject (the partitions may come sooner, with the lanes of a BPMN pool: see [Flowcharts and BPMN](flowcharts-and-bpmn.md));
 - the lines of an association class: a class hung on the middle of a line, with lines of its own.
 
 One piece of engine work removes six errors and opens stages 7 and 8. That is why it gets a prototype: it is the hardest piece of this plan.
