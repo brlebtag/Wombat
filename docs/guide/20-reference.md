@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.15.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.16.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -86,6 +86,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--crop <x,y,w,h>` | only that piece of the PNG, in pixels of the SVG |
 | `--text-curves` | the SVG draws the letters as curves (the same everywhere, without Inter installed) |
 | `--check` | prints the errors, the warnings and the layout numbers; writes nothing |
+| `--time` | with `--check`: how long reading, the layout and the drawing took, in ms (it changes from run to run, so it is never in a picture) |
 | `--info` | the boxes, groups and lines with their places (pixels of the SVG, 0,0 at the top left) and their lines in the code; the numbers; the warnings |
 | `--json` | the same as `--info`, as JSON (with `talk`, the conversation, when the file has one) |
 | `--at <x,y>` | what is at that point: boxes, lines, labels, groups, each with its line in the code |
@@ -205,18 +206,21 @@ The tables and the entities of a database ([the chapter](09-databases.md)), in c
 | a key of several columns | `pk (order_id, product_id)` |
 | unique together | `unique (user_id, name)` |
 | an index (physical) | `index (customer_id, created_at)`, `index by_date (created_at)` |
+| a check (physical) | `check (price > 0)`, `check positive_total (total >= 0)`, in the block of the table |
+| a schema (physical) | `schema sales { table orders { … } }`: the table is `sales.orders` (`orders` inside the schema, or anywhere while one schema has it) |
+| a view (physical) | `view big_orders from=orders,customers { id bigint; total numeric }`: a dashed box, with a dashed arrow to each table it reads |
 | a line (logical) | `Order "0..*" -- "1..*" Product : contains` |
 | a group, a note, a style, the hints | as in `diagram free`: `group sales "Sales" { … }`, `note "Text." on orders` |
 
-**The marks of a column:** `pk` (the primary key, never empty), `unique`, `not null`, `null` (the default: the column can be empty, drawn with `?` after the type), `fk=table.column` (a foreign key: a line to that table), `default=value` (drawn as `= value`).
+**The marks of a column:** `pk` (the primary key, never empty), `unique`, `not null`, `null` (the default: the column can be empty, drawn with `?` after the type), `fk=table.column` or `fk=schema.table.column` (a foreign key: a line to that table), `default=value` (drawn as `= value`).
 
 **The ends of a line:** `1` two bars (exactly one), `0..1` a bar and a circle (zero or one), `0..*` or `*` a foot and a circle (zero or more), `1..*` a foot and a bar (one or more). A foreign key's line has zero or more at the table of the key (zero or one when the column is `unique` or the whole `pk`), and exactly one at the table it points to (zero or one when the column can be empty).
 
 **Options of a table or an entity:** `style`, `fill` (the band with the name), `stroke`, `text`, `line`. **Of a line:** `style`, `stroke`, `text`, `line`.
 
-**Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes in logical.
+**Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes, checks, views or schemas in logical; a short name that two schemas have needs the full one; a check names a column of its table (warning); a view has `from=` with tables or views that exist, and no `pk`, `fk=`, index or check; a foreign key points to a table, not a view; names that are SQL words (`order`, `user`, `group`, `select`, `from`, `where`, `table`, `index`, `key`, `check`, `default`, `limit`) get a warning.
 
-**Not drawn yet:** views, schemas, check constraints; reading or writing SQL.
+**Not drawn yet:** reading or writing SQL.
 
 ## diagram db conceptual
 

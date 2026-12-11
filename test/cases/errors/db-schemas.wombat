@@ -1,0 +1,65 @@
+diagram db physical "Mistakes with schemas, checks and views"
+# expect: db-schemas.wombat:29:11 error: the brackets of the check do not close. Write: check (total
+# expect: db-schemas.wombat:30:32 error: "extra" is not expected after the check. Write: check (total
+# expect: db-schemas.wombat:31:11 error: the check is empty. Write the test in the brackets: check (total
+# expect: db-schemas.wombat:33:11 error: orders already has a check "positive". Use another name.
+# expect: db-schemas.wombat:35:3 error: a schema inside a schema is not drawn: write schema inner at
+# expect: db-schemas.wombat:43:7 error: the name of a table has no dot. To put it in a schema, write
+# expect: db-schemas.wombat:51:6 error: say which tables the view reads: view lonely from=orders,customers
+# expect: db-schemas.wombat:55:13 error: a view has no primary key: it shows the rows of the tables it
+# expect: db-schemas.wombat:56:12 error: a view has no foreign keys: the lines of the tables it reads
+# expect: db-schemas.wombat:57:3 error: a view has no index: it shows the rows of the tables it reads.
+# expect: db-schemas.wombat:58:3 error: a view has no checks: they belong to the tables it reads.
+# expect: db-schemas.wombat:49:22 error: two schemas have "orders" (sales, archive): write the full name,
+# expect: db-schemas.wombat:62:15 error: v2 is a view: a foreign key points to a table.
+# expect: db-schemas.wombat:54:14 error: two schemas have "orders" (sales, archive): write the full name,
+# expect: db-schemas.wombat:54:21 error: there is no table "nothing" for the view v2 to read.
+# expect: db-schemas.wombat:54:29 error: the view v2 reads itself: from= names other tables or views.
+# expect: db-schemas.wombat:54:45 error: from= names sales.orders twice.
+# expect: db-schemas.wombat:64:18 error: two schemas have "orders" (sales, archive): write the full name,
+# expect: db-schemas.wombat:65:20 error: "archive" is a schema. Put the note on a table.
+# expect: db-schemas.wombat:32:5 warning: the check (1 = 1) names no column of orders. A check tests
+# expect: db-schemas.wombat:46:7 warning: the table "order" has the name of an SQL word, so most databases
+# expect: db-schemas.wombat:48:3 warning: the column "key" has the name of an SQL word, so most databases
+
+schema sales {
+  table orders {
+    id bigint pk
+    total numeric
+    check (total >= 0
+    check positive (total >= 0) extra
+    check ()
+    check (1 = 1)
+    check positive (total > 0)
+  }
+  schema inner {
+  }
+}
+schema archive {
+  table orders {
+    id bigint pk
+  }
+}
+table sales.items {
+  id bigint pk
+}
+table order {
+  id bigint pk
+  key text
+  order_id bigint fk=orders.id
+}
+view lonely {
+  id bigint
+}
+view v2 from=orders,nothing,v2,sales.orders,sales.orders {
+  id bigint pk
+  x bigint fk=order.id
+  index (id)
+  check (id > 0)
+}
+table lines {
+  id bigint pk
+  v bigint fk=v2.id
+}
+note "Which?" on orders
+note "A schema" on archive

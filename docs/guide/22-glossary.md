@@ -12,6 +12,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **box** | a part of the diagram, drawn as a shape: `node api "API"`. In UML, a class, a component, a state… [Your first diagram](01-first-diagram.md) |
 | **cardinality** | in a conceptual model, the text next to an entity on a line: how many times it takes part, `1`, `N` or `(0,N)`. [Databases](09-databases.md#a-conceptual-model) |
 | **chain** | several lines in one: `a -> b -> c`. [Your first diagram](01-first-diagram.md#five-lines) |
+| **check constraint** | a test every row of a table passes: `check (price > 0)`, in the block of the table. [Databases](09-databases.md#schemas-checks-and-views) |
 | **choose** | which version of some lines is drawn: `choose side a b use=b`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
 | **column** | a row of a table, in a physical model: its name, its type and its marks: `email varchar(255) unique`. [Databases](09-databases.md#a-physical-model) |
 | **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](01-first-diagram.md#when-something-is-wrong) |
@@ -49,6 +50,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
 | **relationship** | in a conceptual model, how entities are related, drawn as a diamond: `relationship Places`. [Databases](09-databases.md#a-conceptual-model) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |
+| **schema** | in a database, a set of tables with a name, as a folder: `schema sales { table orders { … } }`, and the table is `sales.orders`. [Databases](09-databases.md#schemas-checks-and-views) |
 | **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](02-free.md#boxes) |
 | **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](03-checking.md#side-by-side---sheet) |
 | **specialization** | in a conceptual model, the kinds of an entity: `specialization Employee { Secretary; Engineer }`, a circle between the superclass and its subclasses. [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
@@ -60,6 +62,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
+| **view** | in a database, a saved query, shown like a table with a dashed border: `view big_orders from=orders { … }`. [Databases](09-databases.md#schemas-checks-and-views) |
 | **warning** | something Wombat understands but that is probably not what you want, or a problem of the picture. The picture is still drawn. [Checking](03-checking.md) |
 | **weak entity** | an entity that exists only inside another one, drawn as a double rectangle: `weak entity Line`. [Databases](09-databases.md#a-conceptual-model) |
 | **weight** | on a line, how hard it pulls its boxes together: `weight=0` lets it go long. [Free diagrams](02-free.md#layout-hints) |

@@ -23,3 +23,4 @@ sheet-needs-out: examples/deploy.wombat --sheet
 sheet-all-needs-sheet: examples/checkout-talk.wombat --use side=all
 sheet-no-choose: examples/deploy.wombat --use side=all --sheet -o none.png
 sheet-not-wombat: docs/logo.svg --sheet -o none.png
+time-needs-check: examples/sum-to-n.wombat --time

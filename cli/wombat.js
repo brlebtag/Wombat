@@ -21,6 +21,8 @@ Options:
                         with -s 3, a closer look at a corner
   --text-curves         the SVG draws the letters as curves: the same on every computer, even without Inter
   --check               check the file and print the layout numbers (crossings, bends, overlaps…)
+  --time                with --check: how long reading, the layout and the drawing took (it changes from
+                        run to run)
   --info                the boxes, lines and groups with their places, the numbers and the warnings
   --json                the same as --info, as JSON (for scripts)
   --at <x,y>            what is at that point of the picture, with the line of the code that drew it
@@ -44,7 +46,8 @@ The first line of a file says the kind of diagram:
                                     (frame=on draws the UML frame)
   diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,
                                     and db conceptual (Chen: entities, relationships, attributes in ovals,
-                                    specialization Employee { Secretary; Engineer })
+                                    specialization Employee { Secretary; Engineer }); in physical, also
+                                    schema sales { … }, check (total >= 0), view v from=orders { … }
   diagram flowchart "Title"         the steps of an algorithm: start, process p "Text", decision d "Question?",
                                     data, document, display, end; lines a -> b, answers more -> add : yes
 
@@ -65,7 +68,7 @@ The usual messages and what to do: docs/guide/21-problems.md. The words: docs/gu
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -86,6 +89,7 @@ function main(argv) {
     else if (a === '--crop') { const v = val('x,y,w,h: --crop 0,0,300,200').split(',').map(Number); if (v.length !== 4 || v.some((x) => !Number.isFinite(x)) || v[2] <= 0 || v[3] <= 0) fail(`--crop ${argv[i]}: write x,y,width,height, for example --crop 0,0,300,200`); o.crop = v; }
     else if (a === '--text-curves') o.curves = true;
     else if (a === '--check') o.check = true;
+    else if (a === '--time') o.time = true;
     else if (a === '--info') o.info = true;
     else if (a === '--json') o.json = true;
     else if (a === '--at') o.at = val('a point or a name: --at 120,80 or --at Order');
@@ -108,6 +112,7 @@ function main(argv) {
   const ext = o.out ? path.extname(o.out).toLowerCase() : '.svg';
   if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
   if (o.crop && ext !== '.png') fail('--crop cuts a piece of the PNG: add -o piece.png');
+  if (o.time && !o.check) fail('--time says how long the check took: add --check (wombat file.wombat --check --time)');
   const report = o.info || o.json || o.notes || o.at !== null || o.diff !== null;
   const all = Object.keys(o.use).filter((k) => o.use[k] === 'all');
   if (o.sheet) {
@@ -120,7 +125,7 @@ function main(argv) {
   for (const f of files) {
     const text = readFile(f);
     if (text === null) { bad++; continue; }
-    const r = W.run(text, f, { use: o.use });
+    const r = W.run(text, f, { use: o.use, time: o.time });
     for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
     if (r.errors.length) { bad++; continue; }
     const m = r.model;
@@ -143,6 +148,7 @@ function main(argv) {
       const s = r.stats;
       const talk = W.report.talkLine(r);
       if (!o.quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}${r.warnings.length ? `, ${many(r.warnings.length, 'warning')}` : ''}${talk ? `\n${talk}` : ''}`);
+      if (o.time && r.time) { const ms = (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`; console.log(`${f}: time: reading ${ms(r.time.read)}, layout ${ms(r.time.layout)}, drawing ${ms(r.time.draw)}`); }
     }
     if (o.check || (report && !o.out)) continue;
     const dest = o.out || f.replace(/\.wombat$/i, '') + '.svg';

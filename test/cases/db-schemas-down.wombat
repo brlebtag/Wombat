@@ -1,0 +1,36 @@
+diagram db physical "A shop with schemas" direction=down
+# Two schemas, a table outside them, checks and a view. Run: wombat examples/shop-schemas.wombat
+
+schema sales {
+  table customers {
+    id bigint pk
+    email text not null unique
+  }
+  table orders {
+    id bigint pk
+    customer_id bigint not null fk=customers.id
+    total numeric not null default=0
+    check positive_total (total >= 0)
+  }
+}
+schema stock {
+  table products {
+    id bigint pk
+    name text not null
+    price numeric not null
+    check (price > 0)
+  }
+}
+table order_lines {
+  order_id bigint not null fk=sales.orders.id
+  product_id bigint not null fk=products.id
+  quantity int not null
+  pk (order_id, product_id)
+  check (quantity > 0)
+}
+view big_orders from=orders,customers {
+  id bigint
+  email text
+  total numeric
+}
+note "Orders above 1000." on big_orders

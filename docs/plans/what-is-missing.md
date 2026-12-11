@@ -27,6 +27,8 @@ It has [its own plan](specialization.md). *Done: 0.14.0.*
 
 ### 2. The rest of a physical model
 
+*Done: 0.16.0 (see "How it turned out").*
+
 A file of `CREATE TABLE` lines has schemas, checks and views. Stage 3 reads that file, and this stage gives Wombat a place for each of them, so nothing is lost.
 
 - **Schemas:** `schema sales { table orders { … } }`. It is drawn as a group, with the name of the schema in its corner. Outside the block, the table is `sales.orders`, also in `fk=sales.orders.id`; inside it, `orders` is enough. If two schemas have a table `orders`, the short name is an error that asks for the full one.
@@ -146,3 +148,17 @@ It needs a layout of its own, as the sequence diagram did. It is the largest of 
 - The guide: the "Not drawn yet" of chapters [4](../guide/04-uml-structure.md), [5](../guide/05-uml-behavior.md), [6](../guide/06-uml-interactions.md) and [9](../guide/09-databases.md), and of the [reference](../guide/20-reference.md).
 - The plans: the "Later" of the [UML sub-language](uml-language.md), of the [database diagrams](database-diagrams.md) and of [specialization and generalization](specialization.md), and the bridges of [the proposal](proposal.md).
 - uml-diagrams.org: [composite structure](https://www.uml-diagrams.org/composite-structure-diagrams.html), [timing](https://www.uml-diagrams.org/timing-diagrams.html), [interaction overview](https://www.uml-diagrams.org/interaction-overview-diagrams.html), [profile](https://www.uml-diagrams.org/profile-diagrams.html) and [information flow](https://www.uml-diagrams.org/information-flow-diagrams.html) diagrams.
+
+## How it turned out
+
+### Stage 2: the rest of a physical model (0.16.0)
+
+As planned, in `js/db/db.js` and `js/db/draw-db.js`:
+
+- **Schemas** are groups with the name in the corner. A table inside `schema sales` has the id `sales.orders` and shows `orders` in its band. A short name is found in the same schema first, then outside the schemas, then in the one schema that has it; two schemas with it give an error that writes the full name. `fk=sales.orders.id` and the notes (`on orders`) use the same rule. A table name with a dot, and a schema inside a schema, are errors.
+- **Checks** are read as written, between the brackets (quotes and brackets inside are kept), and drawn in small text under the indexes. A check whose words name no column of its table gets a warning; a check needs no name, and two checks of a table do not share one.
+- **Views:** «view» before the name (small, in the same band, so the rows keep their height and the lines still reach them) and a dashed border. Their columns have no "?": a view does not say whether a column can be empty. The dashed arrows go from the view to the tables of `from=`, so the tables come before the views, as the tables pointed to come before their foreign keys. A foreign key to a view is an error.
+- **SQL words:** a warning for a table, a view, a schema or a column, from the list of the plan. No test or example had such a name, so no message of before changed.
+- **`--time`** goes with `--check` only (an error says so, and a command test checks it). The `run` of Wombat measures the time only when asked, so the pictures stay the same byte for byte.
+
+No picture of before changed. The shop of the guide got a section, "Schemas, checks and views", with its picture.

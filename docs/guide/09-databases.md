@@ -114,6 +114,58 @@ Person "1" -- "1..*" Address : has at least one
 
 **A table that points to itself** (a category inside another category, a comment that answers another comment) gets a small loop on its side, from one row to the other.
 
+### Schemas, checks and views
+
+A real database has more than tables, and a physical model has a place for each piece:
+
+<!-- file: examples/shop-schemas.wombat -->
+<!-- picture: db-schemas -->
+```wombat
+diagram db physical "A shop with schemas"
+# Two schemas, a table outside them, checks and a view. Run: wombat examples/shop-schemas.wombat
+
+schema sales {
+  table customers {
+    id bigint pk
+    email text not null unique
+  }
+  table orders {
+    id bigint pk
+    customer_id bigint not null fk=customers.id
+    total numeric not null default=0
+    check positive_total (total >= 0)
+  }
+}
+schema stock {
+  table products {
+    id bigint pk
+    name text not null
+    price numeric not null
+    check (price > 0)
+  }
+}
+table order_lines {
+  order_id bigint not null fk=sales.orders.id
+  product_id bigint not null fk=products.id
+  quantity int not null
+  pk (order_id, product_id)
+  check (quantity > 0)
+}
+view big_orders from=orders,customers {
+  id bigint
+  email text
+  total numeric
+}
+note "Orders above 1000." on big_orders
+```
+
+![Two dashed boxes, the schemas sales (customers and orders) and stock (products), and the table order_lines outside them. Under the columns of orders, products and order_lines, a small line with their check. The view big_orders has a dashed border, «view» before its name, and dashed arrows to orders and customers](img/db-schemas.svg)
+
+- **A schema** puts tables together, as a folder: `schema sales { table orders { … } }`. It is drawn as a group with its name in the corner. Inside the schema, `orders` is enough; outside it, the full name is `sales.orders`, also in `fk=sales.orders.id` and in the hints. A short name works anywhere while only one schema has it; when two do, Wombat asks for the full name.
+- **A check** is a test every row passes: `check (price > 0)`, or with a name, `check positive_total (total >= 0)`. It is written in the block of its table, as in SQL, and drawn under the columns. A check that names no column of its table gets a warning.
+- **A view** is a saved query: `view big_orders from=orders,customers { … }`, with the columns it shows. It is drawn like a table, with `«view»` before its name and a dashed border, and a dashed arrow to each table (or view) of `from=`. A view has no `pk`, `fk=`, index or check: those belong to the tables it reads.
+- **Names that are SQL words,** such as `order`, `user`, `group`, `key` or `check`, get a warning: most databases accept them only in quotes. Call the table `orders`.
+
 ## A logical model
 
 <!-- file: examples/shop-entities.wombat -->
@@ -360,7 +412,10 @@ In the physical and the logical model:
 - Every table has a primary key (a warning), and every column of a physical model has a type.
 - `pk ( )`, `unique ( )` and `index ( )` name columns of their table.
 - A line written by hand has how many at both ends, in a form crow's foot can draw. A line that repeats a foreign key gets a warning; give it a verb if it is another relationship.
-- `table` is for the physical model and `entity` for the logical one. A physical model has no lines written by hand, and a logical model has no indexes.
+- `table` is for the physical model and `entity` for the logical one. A physical model has no lines written by hand, and a logical model has no indexes, checks, views or schemas.
+- A short table name that two schemas have is an error: write `sales.orders`. A table name has no dot (put the table in a schema), and a schema is not inside another one.
+- A check has its test in brackets, and names a column of its table (a warning). A view says `from=`, reads tables or views that exist (not itself), and has no `pk`, `fk=`, index or check. A foreign key points to a table, not to a view.
+- A table, a view, a schema or a column with the name of an SQL word (`order`, `user`, `group`, `select`, `from`, `where`, `table`, `index`, `key`, `check`, `default`, `limit`) gets a warning.
 
 In the conceptual model:
 
@@ -375,7 +430,7 @@ In the conceptual model:
 
 ## Not drawn yet
 
-Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Views, schemas (`sales.orders`) and check constraints. Wombat does not read or write SQL yet.
+Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Wombat does not read or write SQL yet.
 
 ## Next
 
