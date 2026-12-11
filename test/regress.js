@@ -164,6 +164,45 @@ if (!only.length || only.some((o) => 'link'.includes(o))) {
   if (cli.status !== 0 || !got || got.name !== 'deploy' || L.decodeSync(got.data) !== fs.readFileSync(path.join(ROOT, 'examples', 'deploy.wombat'), 'utf8').replace(/\r\n?/g, '\n')) why.push(`wombat --link does not give the code of the file back: ${(cli.stdout || cli.stderr).slice(0, 80)}`);
   if (why.length) fail('link', why.join('\n')); else pass('link');
 }
+
+// what the Weasel reads (its cli/diagrama.js runs: wombat x.wombat -o x.svg --text-curves --json -q): width, height,
+// errors and warnings as { file, line, col, text }, and the picture of -o. The Weasel tests itself with a fake
+// Wombat, so a change here would not show there: if this test has to change, tell the Weasel.
+if (!only.length || only.some((o) => 'weasel'.includes(o))) {
+  const why = [];
+  const diag = (list, what) => {
+    if (!Array.isArray(list)) return why.push(`${what} is not a list`);
+    for (const d of list) if (typeof d.file !== 'string' || !Number.isInteger(d.line) || !Number.isInteger(d.col) || typeof d.text !== 'string' || !d.text) why.push(`${what} has one without file, line, col or text: ${JSON.stringify(d)}`);
+  };
+  const run = (file, svg) => {
+    const c = spawnSync(process.execPath, [path.join(ROOT, 'cli', 'wombat.js'), file, '-o', svg, '--text-curves', '--json', '-q'], { cwd: ROOT, encoding: 'utf8' });
+    let j = null;
+    try { j = JSON.parse(c.stdout); } catch (e) { why.push(`${file}: the answer is not JSON: ${(c.stdout || c.stderr).slice(0, 80)}`); }
+    return { c, j };
+  };
+  fs.mkdirSync(OUT, { recursive: true });
+  // a diagram that draws, with a warning
+  const svg = path.join(OUT, 'weasel.svg');
+  if (fs.existsSync(svg)) fs.unlinkSync(svg);
+  const good = run('test/cases/errors/hint.wombat', svg);
+  if (good.j) {
+    if (good.c.status !== 0) why.push(`a diagram that draws ends with ${good.c.status}, not 0`);
+    if (!(good.j.width > 0) || !(good.j.height > 0)) why.push('a diagram that draws has no width or height');
+    if (!good.j.warnings || !good.j.warnings.length) why.push('the hint case gives no warning');
+    diag(good.j.warnings, 'the warnings of a diagram that draws');
+    if (!fs.existsSync(svg) || !/^<svg/.test(fs.readFileSync(svg, 'utf8'))) why.push('-o wrote no SVG');
+  }
+  if (fs.existsSync(svg)) fs.unlinkSync(svg);
+  // a diagram with errors
+  const bad = run('test/cases/errors/shape.wombat', path.join(OUT, 'weasel-bad.svg'));
+  if (bad.j) {
+    if (bad.c.status !== 1) why.push(`a diagram with errors ends with ${bad.c.status}, not 1`);
+    if (!bad.j.errors || !bad.j.errors.length) why.push('a diagram with errors answers no errors');
+    diag(bad.j.errors, 'the errors');
+    diag(bad.j.warnings, 'the warnings of a diagram with errors');
+  }
+  if (why.length) fail('weasel', why.join('\n') + '\nif this changed on purpose, tell the Weasel (its cli/diagrama.js reads it)'); else pass('weasel');
+}
 const parts = [`${res.ok} ok`];
 if (res.fail) parts.push(paint(31, `${res.fail} failed`));
 if (res.new) parts.push(`${res.new} new references`);

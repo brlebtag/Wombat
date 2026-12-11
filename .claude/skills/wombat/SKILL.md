@@ -112,7 +112,7 @@ web -> api lock : orders                                   (lock goes before the
 
 ## Numbers for a program: `--json`
 
-`--json` gives the same as `--info` in one JSON object: `boxes`, `lines`, `groups` (each with its place and its line in the code), `numbers`, `warnings`, and `talk` when the file has a conversation (`remarks`, `questions`, `versions`, `locked`). Use it to compare numbers before and after, instead of reading the text.
+`--json` gives the same as `--info` in one JSON object: `boxes`, `lines`, `groups` (each with its place and its line in the code), `numbers`, `warnings` (each `{ file, line, col, text }`, as the errors), and `talk` when the file has a conversation (`remarks`, `questions`, `versions`, `locked`). Use it to compare numbers before and after, instead of reading the text.
 
 ## Pitfalls
 

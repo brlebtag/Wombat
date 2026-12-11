@@ -42,7 +42,7 @@
     const out = {
       file: m.file, kind: m.lang, title: m.title, direction: m.dir, width: r.width, height: r.height, version: W.version,
       numbers: r.stats, crossings: crossings(r), boxes: G.boxes, lines: G.lines, groups: G.groups, endTexts: G.ends,
-      warnings: r.warnings.map((d) => ({ line: d.line, col: d.col, message: d.msg })),
+      warnings: r.warnings.map((d) => ({ file: d.file, line: d.line, col: d.col, text: d.msg, message: d.msg })), // text as in the errors; message kept for older readers
     };
     // the conversation, only in a file that has one (see --notes)
     const T = m.talk;

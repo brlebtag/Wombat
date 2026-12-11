@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.49.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.49.1 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -115,7 +115,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 
 Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is well, 1 when a file has errors, 2 when the command is wrong.
 
-**From another program** (the Weasel, a script): `node cli/wombat.js diagram.wombat -o x.svg --json -q` writes the picture and prints one JSON answer on the standard output. When all is well: `{ "picture": "x.svg", "width": …, "height": …, "version": …, … }`. When the diagram has errors: `{ "file", "version", "errors": [{ "file", "line", "col", "text" }], "warnings": […] }`, and the exit code 1. The same text always gives the same picture, so a program can keep it, named by the text and the version.
+**From another program** (the Weasel, a script): `node cli/wombat.js diagram.wombat -o x.svg --json -q` writes the picture and prints one JSON answer on the standard output. When all is well: `{ "picture": "x.svg", "width": …, "height": …, "version": …, … }`. When the diagram has errors: `{ "file", "version", "errors": [{ "file", "line", "col", "text" }], "warnings": […] }`, and the exit code 1. Every warning, in both answers, is `{ "file", "line", "col", "text" }`, the same as an error (it also has `message`, the same text, for older programs). The same text always gives the same picture, so a program can keep it, named by the text and the version.
 
 ## diagram uml …
 
