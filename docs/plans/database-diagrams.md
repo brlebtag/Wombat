@@ -299,7 +299,7 @@ No overlaps, no line through a shape, no texts on things. Each layout takes abou
 
 ## Later
 
-- **Specialization and generalization** (the "is a" of EER: a circle with `d` or `o`, total or partial), and aggregation.
+- **Specialization and generalization** (the "is a" of EER: a circle with `d` or `o`, total or partial): now a plan of its own, [Specialization and generalization](specialization.md). And aggregation.
 - **From SQL and to SQL:** `--from-sql schema.sql` writes a physical diagram from the `CREATE TABLE` lines; `--to-sql` writes them from a physical diagram. And reading DBML (dbdiagram.io).
 - **Views and the other objects** of a physical model (GoodData lists stored procedures and views).
 
