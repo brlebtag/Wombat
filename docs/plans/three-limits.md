@@ -41,3 +41,12 @@ Also when the name is close to one (did you mean IStock?).
 ## Recommendation
 
 Stage 1 first: it is small, changes no picture, and catches a real mistake. Then stage 3 (a clear rule, few diagrams). Stage 2 last, with its prototype, as it can move existing pictures.
+
+## How it turned out
+
+### Stage 1: the assembly warning (0.39.0)
+
+- `missedAssembly` in `js/uml/structure.js` runs on a plain line with a name, when no assembly was made. If one end requires or provides that name, it warns, with the fix: add the matching `provides` or `requires`, or, when the other end has a close name (`IStocks`), write the same name on both.
+- It works when the components are declared after the line, as the rest of the language does.
+- A line whose name is no interface of either end stays quiet, as recommended.
+- No picture changed. The component page shows the warning in "What Wombat checks", and the reference says it.

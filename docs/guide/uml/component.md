@@ -70,7 +70,7 @@ Web -- Orders : IOrders
 
 ![Web above Orders; between them, the ball of Orders fits into the cup of Web, with the name IOrders](../img/uml/component-assembly.svg)
 
-An **assembly** joins a component that requires an interface to one that provides it: `Web -- Orders : IOrders` draws the ball inside the cup. The interface after ` : ` must be required by one end and provided by the other. If it is not, the line is a plain association with that name.
+An **assembly** joins a component that requires an interface to one that provides it: `Web -- Orders : IOrders` draws the ball inside the cup. The interface after ` : ` must be required by one end and provided by the other. If it is not, the line is a plain association with that name, and when one end requires or provides that interface, Wombat warns (see [What Wombat checks](#what-wombat-checks)).
 
 ## The interface as a box
 
@@ -181,6 +181,22 @@ note "Outside services are grey." on Mail
 | `class`, `artifact jar "orders.jar"`, `package`, `datatype`, `enum` | other elements around components |
 
 ## What Wombat checks
+
+<!-- expect: warning: Shop requires IStock, and Stock does not provide it -->
+```wombat
+diagram uml component
+component Shop {
+  requires IStock
+}
+component Stock
+Shop -- Stock : IStock
+```
+
+```text
+warning: Shop requires IStock, and Stock does not provide it: the line is drawn as a plain association. Add provides IStock to Stock, for a ball in a cup.
+```
+
+When the other end provides a name that is close (`IStocks`), the warning names it: "Stock provides IStocks: write the same name on both."
 
 <!-- expect: error: "provides" goes inside a component -->
 ```wombat

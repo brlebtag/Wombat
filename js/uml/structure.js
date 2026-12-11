@@ -654,6 +654,7 @@
         // an assembly: A -- B : IOrders, where one requires IOrders and the other provides it -> ball and socket
         const asm = rel === 'association' && !op.left && !op.right && label && assembly(a, b, label);
         if (asm) { makeAssembly(e, asm, st, col); return; }
+        if (rel === 'association' && !op.left && !op.right && label) missedAssembly(a, b, label, st);
         if (o.class !== undefined) { if (!assocClass(e, o.class, st, col)) return; }
         // an extension: a solid line with a filled triangle at the metaclass
         if (rel === 'association' && (kindOf(a) === 'metaclass' || kindOf(b) === 'metaclass')) { e.rel = 'extension'; if (e.right === 'arrow') e.right = 'triangleFilled'; else e.left = 'triangleFilled'; }
@@ -726,6 +727,20 @@
       if (has(a, 'requires') && has(b, 'provides')) return { requirer: a, provider: b, name };
       if (has(b, 'requires') && has(a, 'provides')) return { requirer: b, provider: a, name };
       return null;
+    }
+    // a line named like an interface one side requires or provides, that makes no assembly: say what is missing
+    function missedAssembly(a, b, name, st) {
+      const names = (el, w) => (el.uml && el.uml[w] ? el.uml[w].map((x) => x.name) : []);
+      const at = st.label ? st.label.col : st.col;
+      for (const [x, y] of [[a, b], [b, a]]) {
+        for (const [w, other, verb] of [['requires', 'provides', 'provide'], ['provides', 'requires', 'require']]) {
+          if (!names(x, w).includes(name)) continue;
+          const near = W.closest(name, names(y, other));
+          const fix = near && near !== name ? ` ${y.id} ${other} ${near}: write the same name on both.` : ` Add ${other} ${name} to ${y.id}, for a ball in a cup.`;
+          warn(st.line, at, `${x.id} ${w} ${name}, and ${y.id} does not ${verb} it: the line is drawn as a plain association.${fix}`);
+          return;
+        }
+      }
     }
     const usedIfaces = new Set();
     function makeAssembly(e, asm, st, col) {

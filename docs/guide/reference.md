@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.38.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.39.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -149,7 +149,7 @@ The seven structure diagrams share one language ([the chapter](uml/README.md): [
 | `A ..|> B` | realization (B: an interface or a component) | classifiers |
 | `A ..> B <<keyword>>` | dependency: `use`, `create`, `call`, `send`, `instantiate`, `derive`, `refine`, `trace`, `import`, `access`, `merge`, `deploy`, `manifest`… | all |
 | `A +-- B` | containment (A owns B) | packages, classes |
-| `A -- B : I` | assembly, when one requires I and the other provides it | components |
+| `A -- B : I` | assembly, when one requires I and the other provides it (a warning when only one end has I) | components |
 | `Web.http -- X` | a line from a port | components |
 | `Web.http --> Search <<delegate>>` | delegation: from a port to a part inside the component, from the border | components |
 | `Order ..> sales <<use>>` | a dependency from an element to the package (or group) that holds it, to its border | all |
