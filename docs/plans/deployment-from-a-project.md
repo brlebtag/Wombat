@@ -37,3 +37,13 @@ Nothing: the diagram stays as it is. If the short form comes, the file can lose 
 
 - Whether the crossing list belongs in `--check` (always) or only in `--info`.
 - Whether the short environment is worth it, or whether a `container` keyword for Docker deployments would be a better word for this case.
+
+## How it turned out
+
+### The crossings by name (0.43.0)
+
+- `W.measure` (`js/check.js`) keeps, beside the count, which two lines cross and the point where they meet.
+- `--check` prints one line per crossing, the first ten (then "and N more"): `crossing: inStock -> pack (line 24) × reject ..> Customer (line 31) at 717,320`. `--info` lists them all, and `--json` has `crossings`, a list of `{ lines, at }`. `numbers.crossings` stays a count, so the programs that read it (the Weasel) do not break.
+- The answer to the first open question: in `--check`, always, as the plan proposed. It is what Claude reads first.
+- The bends by name were left out: no one has needed them yet.
+- The output of `--check` and `--json` changed on purpose: 4 references of `test/ref/commands` were written again, with only lines added. No picture changed.

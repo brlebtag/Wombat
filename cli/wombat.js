@@ -25,6 +25,7 @@ Options:
                         with -s 3, a closer look at a corner
   --text-curves         the SVG draws the letters as curves: the same on every computer, even without Inter
   --check               check the file and print the layout numbers (crossings, bends, overlaps…)
+                        and the lines that cross, by name
   --from-sql            read SQL files (PostgreSQL, MySQL, SQLite: CREATE TABLE, ALTER TABLE, CREATE INDEX,
                         CREATE VIEW) and write a diagram db physical of each, next to it or at -o x.wombat
   --from-dbml           the same from the DBML files of dbdiagram.io
@@ -181,6 +182,8 @@ function main(argv) {
       const s = r.stats;
       const talk = W.report.talkLine(r);
       if (!o.quiet) console.log(`${f}: ok (${what}) — ${r.width}×${r.height}, crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}${r.warnings.length ? `, ${many(r.warnings.length, 'warning')}` : ''}${talk ? `\n${talk}` : ''}`);
+      // which lines cross: the first ten, by name, with their lines in the code
+      if (!o.quiet) { const C = W.report.crossings(r); for (const c of C.slice(0, 10)) console.log(`${f}: crossing: ${W.report.crossText(c)}`); if (C.length > 10) console.log(`${f}: and ${C.length - 10} more crossings (--info lists them all)`); }
       if (o.time && r.time) { const ms = (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`; console.log(`${f}: time: reading ${ms(r.time.read)}, layout ${ms(r.time.layout)}, drawing ${ms(r.time.draw)}`); }
     }
     if (o.check || (report && !o.out)) continue;

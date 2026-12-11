@@ -10,6 +10,12 @@
     const [p1, p2] = a, [p3, p4] = b;
     return o(p3, p4, p1) * o(p3, p4, p2) < 0 && o(p1, p2, p3) * o(p1, p2, p4) < 0;
   }
+  function meet(a, b) { // where two pieces that cross meet
+    const [[x1, y1], [x2, y2]] = a, [[x3, y3], [x4, y4]] = b;
+    const d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / d;
+    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+  }
   function overlapLen(a, b) { // two horizontal (or vertical) pieces on the same line
     const [p1, p2] = a, [p3, p4] = b;
     if (Math.abs(p1[1] - p2[1]) < 0.5 && Math.abs(p3[1] - p4[1]) < 0.5 && Math.abs(p1[1] - p3[1]) < 0.5)
@@ -34,6 +40,7 @@
     const E = m.edges.map((e) => ({ e, r: R.edges[e.id] })).filter((x) => x.r).map(({ e, r }) => ({ e, pts: r.points, loop: r.loop }));
     let crossings = 0, lineOverlap = 0, bends = 0, length = 0, throughBox = 0, overlaps = 0, labelHits = 0;
     const problems = []; // what the warnings say: { kind, … }
+    const crossList = []; // which lines cross, and where: { a, b, at: [x, y] }
     for (const { pts, loop } of E) {
       if (!loop) bends += Math.max(0, pts.length - 2);
       for (const [a, b] of segsOf(pts)) length += Math.sqrt((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2);
@@ -43,7 +50,7 @@
       const share = [A.e.src, A.e.dst].some((x) => x === B.e.src || x === B.e.dst);
       let on = 0;
       for (const s of segsOf(A.pts)) for (const t of segsOf(B.pts)) {
-        if (cross(s, t)) crossings++;
+        if (cross(s, t)) { crossings++; crossList.push({ a: A.e, b: B.e, at: meet(s, t) }); }
         else if (!share && overlapLen(s, t) > 2) { lineOverlap++; on += overlapLen(s, t); }
       }
       if (on) problems.push({ kind: 'lineOn', a: A.e, b: B.e, len: Math.round(on) });
@@ -86,6 +93,7 @@
     const B = R.bounds;
     const stats = { boxes: N.length, lines: E.length, groups: m.groups.length, crossings, bends, length: Math.round(length), overlaps, throughBox, lineOverlap, labelHits, width: Math.round(B.w), height: Math.round(B.h) };
     Object.defineProperty(stats, 'problems', { value: problems, enumerable: false });
+    Object.defineProperty(stats, 'crossList', { value: crossList, enumerable: false });
     return stats;
   }
 

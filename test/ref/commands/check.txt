@@ -2,4 +2,15 @@ $ wombat examples/web-app.wombat test/cases/s0-13-dense.wombat --check
 test/cases/s0-13-dense.wombat:1:1 warning: 14 crossings. Try another direction (direction=right), or rank same and place for the boxes that belong together.
 examples/web-app.wombat: ok (8 boxes, 8 lines, 3 groups) — 243×770, crossings 0, bends 6, length 732, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0
 test/cases/s0-13-dense.wombat: ok (18 boxes, 35 lines) — 402×560, crossings 14, bends 62, length 4032, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0, 1 warning
+test/cases/s0-13-dense.wombat: crossing: c -> f (line 8) × a -> j (line 31) at 186,186
+test/cases/s0-13-dense.wombat: crossing: c -> f (line 8) × b -> k (line 32) at 172,186
+test/cases/s0-13-dense.wombat: crossing: d -> g (line 10) × c -> l (line 33) at 284,176
+test/cases/s0-13-dense.wombat: crossing: g -> j (line 15) × b -> k (line 32) at 226,262
+test/cases/s0-13-dense.wombat: crossing: h -> k (line 17) × c -> l (line 33) at 316,252
+test/cases/s0-13-dense.wombat: crossing: i -> m (line 19) × j -> n (line 21) at 144,324
+test/cases/s0-13-dense.wombat: crossing: i -> m (line 19) × k -> n (line 22) at 168,340
+test/cases/s0-13-dense.wombat: crossing: j -> m (line 20) × k -> n (line 22) at 186,340
+test/cases/s0-13-dense.wombat: crossing: k -> o (line 23) × h -> m (line 35) at 258,348
+test/cases/s0-13-dense.wombat: crossing: l -> o (line 24) × h -> m (line 35) at 286,348
+test/cases/s0-13-dense.wombat: and 4 more crossings (--info lists them all)
 (exit 0)

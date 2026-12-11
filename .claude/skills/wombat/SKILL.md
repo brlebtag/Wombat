@@ -35,7 +35,7 @@ node cli/wombat.js d.wombat                      # writes d.svg next to the file
 3. **Changed a detail? Check that only it changed:** copy the file first (outside the folder of the diagrams) and run `--diff before.wombat`. "moved: none of the 6 boxes" and "numbers: the same" mean the picture is the same.
 4. **Then ask the user to look,** with the link of the page (below) and what to look at.
 
-The numbers (crossings, bends, overlaps) only point where to look. A diagram with 2 crossings can read better than one with none: the user decides.
+The numbers (crossings, bends, overlaps) only point where to look; `--check` names the lines that cross (with their lines in the code), so the crossing can be found without the picture. A diagram with 2 crossings can read better than one with none: the user decides.
 
 ## The language on one page
 

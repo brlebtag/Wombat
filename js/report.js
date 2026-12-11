@@ -27,11 +27,21 @@
     return { boxes, groups, lines, ends };
   }
 
+  // the lines that cross, by name, with their lines in the code and the point where they cross (in the picture's pixels)
+  function crossings(r) {
+    const [ox, oy] = r.offset, m = r.model;
+    const pt = new Map(m.nodes.filter((n) => n.shape === 'borderPoint').map((n) => [n.id, n.shown || n.parent]));
+    const shownEnd = (id) => pt.get(id) || id;
+    const one = (e) => ({ from: shownEnd(e.src), op: e.op || '--', to: shownEnd(e.dst), line: e.line });
+    return (r.stats.crossList || []).map((c) => ({ lines: [one(c.a), one(c.b)], at: [Math.round(c.at[0] + ox), Math.round(c.at[1] + oy)] }));
+  }
+  const crossText = (c) => c.lines.map((l) => `${l.from} ${l.op} ${l.to} (line ${l.line})`).join(' × ') + ` at ${c.at[0]},${c.at[1]}`;
+
   function json(r) {
     const m = r.model, G = geometry(r);
     const out = {
       file: m.file, kind: m.lang, title: m.title, direction: m.dir, width: r.width, height: r.height, version: W.version,
-      numbers: r.stats, boxes: G.boxes, lines: G.lines, groups: G.groups, endTexts: G.ends,
+      numbers: r.stats, crossings: crossings(r), boxes: G.boxes, lines: G.lines, groups: G.groups, endTexts: G.ends,
       warnings: r.warnings.map((d) => ({ line: d.line, col: d.col, message: d.msg })),
     };
     // the conversation, only in a file that has one (see --notes)
@@ -53,6 +63,7 @@
     const out = [];
     out.push(`${m.file}: diagram ${m.lang}${m.title ? ` "${m.title}"` : ''}, direction=${m.dir}, ${r.width}×${r.height} pixels`);
     out.push(`numbers: crossings ${s.crossings}, bends ${s.bends}, length ${s.length}, overlaps ${s.overlaps}, lines through boxes ${s.throughBox}, lines on lines ${s.lineOverlap}, texts on things ${s.labelHits}`);
+    for (const c of crossings(r)) out.push(`crossing: ${crossText(c)}`);
     out.push('', `boxes (${G.boxes.length}):`);
     const pad = (v, n) => String(v).padEnd(n);
     const w1 = Math.max(4, ...G.boxes.map((b) => b.id.length));
@@ -211,5 +222,5 @@
     return parts.length ? `  the conversation: ${parts.join(', ')} (--notes)` : '';
   }
 
-  W.report = { geometry, json, info, at, diff, notes, talkLine };
+  W.report = { geometry, json, info, at, diff, notes, talkLine, crossings, crossText };
 })(globalThis.Wombat = globalThis.Wombat || {});

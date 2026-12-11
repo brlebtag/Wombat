@@ -21,6 +21,7 @@ $ wombat examples/lines.wombat --json
   "width": 566,
   "height": 127
  },
+ "crossings": [],
  "boxes": [
   {
    "id": "whole",

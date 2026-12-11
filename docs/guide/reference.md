@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.42.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.43.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -218,6 +218,8 @@ The two interaction diagrams ([sequence](uml/sequence.md), [communication](uml/c
 **Timing** (`diagram uml timing`, [the chapter](uml/timing.md)): `lifeline virus : Virus { Dormant, Active }` (or `: Load values`, a row of hexagons), `at 10 virus is Active`, `at 25 a ->> b : text` (`at 25..27`: it arrives at 27; `->`, `->>`, `-->`), `duration virus 10..25 "{5..20}"`, `at 45 destroy virus`, `until 50`. Checks: the state is one of the lifeline's, one change at a time, nothing after `destroy`, times are numbers, `T..U` in order, `until` after the last time; no `direction`.
 
 **Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints beside the messages of a sequence diagram; in a timing diagram, a time constraint on one moment and the compact form with all lifelines in one band.
+
+**The crossings by name:** `--check` names the lines that cross (the first ten: `crossing: a -> b (line 4) × c -> d (line 9) at 120,80`), `--info` all of them, and `--json` gives them as `crossings`, a list of `{ lines, at }`.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 

@@ -66,7 +66,13 @@ node cli/wombat.js team.wombat --check
 team.wombat: ok (5 boxes, 4 lines) — 264×266, crossings 0, bends 4, length 280, overlaps 0, lines through boxes 0, lines on lines 0, texts on things 0
 ```
 
-`--check` writes no picture. It says the size of the picture, and the numbers of the layout: the **crossings** (pieces of lines that cross), the **bends** (corners of the lines), the **length** of all the lines, the **overlaps** (boxes on boxes), the lines through boxes, the lines on lines, and the texts on things. The numbers point where to look. Lower is better, but the picture decides: sometimes one crossing reads better than a long detour.
+`--check` writes no picture. It says the size of the picture, and the numbers of the layout: the **crossings** (pieces of lines that cross), the **bends** (corners of the lines), the **length** of all the lines, the **overlaps** (boxes on boxes), the lines through boxes, the lines on lines, and the texts on things. When lines cross, `--check` also names them, the first ten, with their lines in the code and the point (in pixels) where they cross:
+
+```text
+order-process.wombat: crossing: inStock -> pack (line 24) × reject ..> Customer (line 31) at 717,320
+```
+
+`--info` lists them all. The numbers point where to look. Lower is better, but the picture decides: sometimes one crossing reads better than a long detour.
 
 ## The picture as PNG
 

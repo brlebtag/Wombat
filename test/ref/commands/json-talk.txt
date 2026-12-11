@@ -21,6 +21,7 @@ $ wombat test/cases/talk.wombat --json
   "width": 590,
   "height": 78
  },
+ "crossings": [],
  "boxes": [
   {
    "id": "web",

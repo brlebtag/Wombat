@@ -22,6 +22,7 @@ $ wombat examples/deploy.wombat -o test/out/json-picture.svg --json -q
   "width": 325,
   "height": 555
  },
+ "crossings": [],
  "boxes": [
   {
    "id": "dev",
