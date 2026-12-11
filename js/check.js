@@ -92,7 +92,10 @@
   // the problems of the layout as warnings, at the line of the code that can fix them
   function layoutWarnings(m, stats) {
     const out = [];
-    const name = (e) => (e.port ? `the port` : `${e.src} ${e.op || '--'} ${e.dst}`);
+    // a point on the border of a group is named after the group (or its port)
+    const pt = new Map(m.nodes.filter((n) => n.shape === 'borderPoint').map((n) => [n.id, n.shown || n.parent]));
+    const shown = (id) => pt.get(id) || id;
+    const name = (e) => (e.port ? `the port` : `${shown(e.src)} ${e.op || '--'} ${shown(e.dst)}`);
     const warn = (line, col, msg) => out.push(W.diag('warning', m.file, line, col, msg));
     const seen = new Set();
     const once = (key) => { if (seen.has(key)) return false; seen.add(key); return true; };

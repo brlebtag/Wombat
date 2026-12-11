@@ -52,7 +52,8 @@ Options:
 The first line of a file says the kind of diagram:
   diagram free "Title"              any shape, any line (see docs/guide/)
   diagram uml class "Title"         UML: also uml object, uml package, uml component, uml deployment,
-                                    uml usecase, uml activity, uml state, uml sequence, uml communication
+                                    uml composite, uml usecase, uml activity, uml state, uml sequence,
+                                    uml communication
                                     (frame=on draws the UML frame); lines to the border of a group:
                                     Active -> Fetching (a state inside), Web.http --> Search <<delegate>>
   diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,

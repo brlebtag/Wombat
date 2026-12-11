@@ -9,7 +9,9 @@
   function geometry(r) {
     const [ox, oy] = r.offset, R = r.layout, m = r.model;
     const box = (b) => ({ x: r1(b.x + ox), y: r1(b.y + oy), w: r1(b.w), h: r1(b.h) });
-    const boxes = m.nodes.map((n) => Object.assign({ id: n.id, label: n.label, shape: n.shape, group: n.parent || null, line: n.line }, box(R.nodes[n.id])));
+    const pt = new Map(m.nodes.filter((n) => n.shape === 'borderPoint').map((n) => [n.id, n.shown || n.parent]));
+    const shownEnd = (id) => pt.get(id) || id; // a point on the border of a group: named after the group
+    const boxes = m.nodes.filter((n) => n.shape !== 'borderPoint').map((n) => Object.assign({ id: n.id, label: n.label, shape: n.shape, group: n.parent || null, line: n.line }, box(R.nodes[n.id])));
     const groups = m.groups.map((g) => Object.assign({ id: g.id, label: g.label, parent: g.parent || null, line: g.line }, box(R.clusters[g.id] || { x: 0, y: 0, w: 0, h: 0 })));
     const lines = m.edges.map((e) => {
       const g = R.edges[e.id];
@@ -17,7 +19,7 @@
       let len = 0;
       for (let i = 0; i + 1 < points.length; i++) len += Math.sqrt((points[i + 1][0] - points[i][0]) ** 2 + (points[i + 1][1] - points[i][1]) ** 2);
       return {
-        id: e.id, from: e.src, to: e.dst, op: e.op || '--', kind: e.kind, label: e.text || '', ends: [e.srcLabel || '', e.dstLabel || ''],
+        id: e.id, from: shownEnd(e.src), to: shownEnd(e.dst), op: e.op || '--', kind: e.kind, label: e.text || '', ends: [e.srcLabel || '', e.dstLabel || ''],
         line: e.line, points, bends: g.loop ? 0 : Math.max(0, points.length - 2), length: Math.round(len), labelBox: g.label ? box(g.label) : null,
       };
     });

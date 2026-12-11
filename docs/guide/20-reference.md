@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.23.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.24.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -25,6 +25,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml package` | packages and their dependencies |
 | `uml component` | components, provided and required interfaces, ports, assemblies |
 | `uml deployment` | nodes, devices, execution environments, artifacts |
+| `uml composite` | what is inside a class: parts, ports, connectors, delegation; collaborations and their roles |
 | `uml usecase` | actors, use cases, the subject (goes across) |
 | `uml activity` | actions, decisions, forks, partitions |
 | `uml state` | states, transitions, pseudostates, regions |
@@ -109,7 +110,7 @@ Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is
 
 ## diagram uml …
 
-The five structure diagrams share one language ([the chapter](04-uml-structure.md)). Every name is declared; a declaration may come after the line that uses it.
+The six structure diagrams share one language ([the chapter](04-uml-structure.md)). Every name is declared; a declaration may come after the line that uses it.
 
 | Element | Written | Block |
 |---|---|---|
@@ -121,6 +122,8 @@ The five structure diagrams share one language ([the chapter](04-uml-structure.m
 | component | `component Web`, `component : Search` (a part) | `provides I`, `requires I`, `port p : Type`, other elements |
 | node, device, execution environment | `node server "App server"`, `device phone`, `environment jvm`, `node s1 : Server` | nodes and artifacts |
 | artifact | `artifact shop "shop.war"` | — |
+| part (composite) | `part engine : Engine`, `part wheels : Wheel [4]`, inside a class or a component | — |
+| collaboration, role | `collaboration Observer`, `role subject : Subject [*]` inside it | roles |
 | n-ary association | `association Booking : Room, Guest, Period` | — |
 | note | `note "Text." on Order` | — |
 

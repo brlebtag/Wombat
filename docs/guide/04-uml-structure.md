@@ -230,6 +230,42 @@ A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` 
 
 **Checks:** a node holds nodes, devices, execution environments and artifacts; a component is not deployed directly (an artifact manifests it); `<<deploy>>` goes from an artifact to a node.
 
+## Composite structure diagrams
+
+A composite structure diagram shows what is inside a class while it works: its **parts**, the **connectors** between them, and its **ports**.
+
+<!-- picture: uml-composite -->
+```wombat
+diagram uml composite "A car"
+
+class Car {
+  port ignition : Key
+  part engine : Engine
+  part gearbox : Gearbox
+  part wheels : Wheel [4]
+  engine -- gearbox : shaft
+  gearbox -- wheels : axle
+}
+class Driver
+Driver --> Car.ignition
+Car.ignition --> engine <<delegate>>
+
+collaboration Observer {
+  role subject : Subject
+  role watcher : Observer [*]
+  subject -- watcher : notifies
+}
+```
+
+![The class Car holds three parts, engine : Engine, gearbox : Gearbox and four wheels, joined by the connectors shaft and axle; the driver comes in through the port ignition on its border, which delegates to the engine. Beside it, the collaboration Observer, a dashed ellipse, with its roles subject and watcher](img/uml-composite.svg)
+
+- `part engine : Engine` is a part: a box with its name and type, not underlined (it is not an object, but the role an object plays inside the class). A multiplicity goes after it: `part wheels : Wheel [4]`.
+- In this diagram, the block of a class holds its parts and ports, and the lines between its parts (connectors). Its members go in a class diagram.
+- `port ignition : Key` is a square on the border. A line from outside goes to the port (`Driver --> Car.ignition`), and the port **delegates** to the part that does the work (`Car.ignition --> engine <<delegate>>`): the two lines meet at the same square.
+- **A collaboration** is a dashed ellipse with its **roles**: the parts that work together for one purpose, as in a design pattern. `role watcher : Observer [*]`.
+
+**Checks:** a part is inside a class or a component, a role inside a collaboration; a multiplicity is well formed.
+
 ## Not drawn yet
 
 The lines of an association class (its own lines, to other classes). Wombat says so with an error, and what to write for now.

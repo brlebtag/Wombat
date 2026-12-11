@@ -264,11 +264,14 @@
         const again = used.has(`${id}.${port.name}`) && byId.get(id0) && byId.get(id0).portOf;
         used.add(`${id}.${port.name}`);
         const P = pts[i], Q = pts[j];
-        const dx = Math.sign(Math.round(Q[0] - P[0])), dy = Math.sign(Math.round(Q[1] - P[1])); // out of the box
+        let dx = Math.sign(Math.round(Q[0] - P[0])), dy = Math.sign(Math.round(Q[1] - P[1])); // out of the box
         pts[i] = [P[0] + dx * 5, P[1] + dy * 5];
         if (again) continue;
         sq(P[0], P[1], id, port.name, port.line);
         const txt = port.label, tw = Math.ceil(T.width(txt, { size: END_SIZE })) + 2;
+        // a port that delegates: its name inside the group, out of the way of what is outside
+        const pn = byId.get(id0);
+        if (pn && pn.portOf && dx) dx = pn.border === 'first' ? 1 : -1;
         const b = dx === 0 ? { x: P[0] + 8, y: P[1] + dy * 13 - 7, w: tw, h: 14 } : { x: dx > 0 ? P[0] + 8 : P[0] - 8 - tw, y: P[1] - 21, w: tw, h: 14 };
         named.push(Object.assign({ edge: e.id, txt, port: true, line: port.line, px: P[0], vert: dx === 0 }, b));
       }
@@ -322,6 +325,7 @@
       if (across) nx = Math.abs(cx - C.x) <= Math.abs(C.x + C.w - cx) ? C.x : C.x + C.w;
       else ny = Math.abs(cy - C.y) <= Math.abs(C.y + C.h - cy) ? C.y : C.y + C.h;
       R.nodes[n.id] = { x: nx - b.w / 2, y: ny - b.h / 2, w: b.w, h: b.h };
+      if (!across && ny === C.y) C.avoid = (C.avoid || []).concat(nx); // a line through the top border: the name of the group moves aside
       for (const e of m.edges) {
         if (e.src !== n.id && e.dst !== n.id) continue;
         const r = R.edges[e.id]; if (!r || r.points.length < 2) continue;

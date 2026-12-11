@@ -1,0 +1,17 @@
+diagram uml composite "A car"
+class Car {
+  port ignition : Key
+  part engine : Engine
+  part gearbox : Gearbox
+  part wheels : Wheel [4]
+  engine -- gearbox : shaft
+  gearbox -- wheels : axle
+}
+class Driver
+Driver --> Car.ignition
+Car.ignition --> engine <<delegate>>
+collaboration Observer {
+  role subject : Subject
+  role watcher : Observer [*]
+  subject -- watcher : notifies
+}

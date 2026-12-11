@@ -195,3 +195,13 @@ In [its own plan](group-border.md#how-it-turned-out): transitions into and out o
 - **Aggregation:** `aggregation Assignment { Employee; WorksOn; Project }` is a group around the relationship and its entities, declared outside and moved into it. Its name is used in a line as an entity's; the line ends on the border with the border points of stage 6 (a point in the last layer when the aggregation is written first in the line, in the first layer when it is written last). Checks: one relationship and all its entities, each in one aggregation; a warning when it takes part in no relationship.
 
 No picture of before changed.
+
+### Stage 8: the composite structure diagram (0.24.0)
+
+- **`diagram uml composite`** shares the language of the structure diagrams. A class there holds its parts and ports (`part engine : Engine`, `part wheels : Wheel [4]`, `port ignition : Key`) and the connectors between its parts; its members go in a class diagram, and the error says so.
+- **Delegation** from a port to a part uses the border points of stage 6. Two small fixes came with it: the name of a group moves to a side when a line comes through the top border under it, and the name of a port that delegates goes inside the group (going right, outside it fell on the box before).
+- **A collaboration** is a dashed ellipse with its roles (`role subject : Subject`). Its padding is fixed (46 at the sides, 30 below), enough for the corners of one or two rows of roles; a large collaboration could poke out of its ellipse.
+- **Messages** now name a point on the border after its group or its port (`Driver --> Car.ignition`), not after the inner box; `--info` leaves those points out of its boxes.
+- **Not done:** a collaboration use (a dashed ellipse that binds a collaboration to parts), and parts with ports of their own.
+
+No picture of before changed.

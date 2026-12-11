@@ -17,6 +17,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **chain** | several lines in one: `a -> b -> c`. [Your first diagram](01-first-diagram.md#five-lines) |
 | **check constraint** | a test every row of a table passes: `check (price > 0)`, in the block of the table. [Databases](09-databases.md#schemas-checks-and-views) |
 | **choose** | which version of some lines is drawn: `choose side a b use=b`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
+| **collaboration** | in a composite structure diagram, a dashed ellipse with the roles that work together for one purpose: `collaboration Observer { role subject : Subject }`. [UML structure](04-uml-structure.md#composite-structure-diagrams) |
 | **column** | a row of a table, in a physical model: its name, its type and its marks: `email varchar(255) unique`. [Databases](09-databases.md#a-physical-model) |
 | **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](01-first-diagram.md#when-something-is-wrong) |
 | **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](03-checking.md) |
@@ -54,6 +55,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **node** | the statement that declares a box: `node api "API" shape=hexagon`. (In a UML deployment diagram, a node is also a computer or a device.) [Free diagrams](02-free.md#boxes) |
 | **note** | a box with a folded corner, part of the picture: `note "…" on prod`. Not a message to Claude: that is a remark. [Free diagrams](02-free.md#notes) |
 | **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](20-reference.md) |
+| **part** | in a composite structure diagram, a box inside a class for the role an object plays there: `part engine : Engine`. [UML structure](04-uml-structure.md#composite-structure-diagrams) |
 | **participation** | in a conceptual model, whether every one of an entity takes part in a relationship: total (`==`, a double line) or partial (`--`). [Databases](09-databases.md#a-conceptual-model) |
 | **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |

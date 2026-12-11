@@ -1,0 +1,15 @@
+diagram uml composite "Wrong"
+# expect: uml-composite.wombat:7:1 error: a part is inside a class or a component: class Car { part engine
+# expect: uml-composite.wombat:9:23 error: "x" is not a multiplicity. Write 1, *, 0..1, 1..* or 2..5.
+# expect: uml-composite.wombat:10:3 error: a role cannot be inside the class Car: here a class holds
+# expect: uml-composite.wombat:11:3 error: "+" looks like a member: in a composite structure diagram,
+# expect: uml-composite.wombat:14:3 error: a part cannot be inside the collaboration Obs: a collaboration
+part engine : Engine
+class Car {
+  part wheels : Wheel [x]
+  role r : R
+  + speed : int
+}
+collaboration Obs {
+  part p : P
+}

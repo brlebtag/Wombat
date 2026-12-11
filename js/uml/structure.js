@@ -26,21 +26,28 @@
     node: { shape: 'node3d', body: 'elements', typed: true },
     device: { shape: 'node3d', body: 'elements', kw: 'device', typed: true },
     environment: { shape: 'node3d', body: 'elements', kw: 'executionEnvironment', typed: true },
+    // the composite structure: a part of a class (engine : Engine [4]), a collaboration and its roles
+    part: { shape: 'classifier', body: null, typed: true, inner: true },
+    collaboration: { shape: 'collab', body: 'elements' },
+    role: { shape: 'classifier', body: null, typed: true, inner: true },
   };
   // the diagram each element belongs to (for the warning), and what each diagram is about
-  const HOME = { class: 'class', interface: 'class', datatype: 'class', primitive: 'class', enum: 'class', object: 'object', package: 'package', model: 'package', component: 'component', artifact: 'deployment', node: 'deployment', device: 'deployment', environment: 'deployment' };
+  const HOME = { class: 'class', interface: 'class', datatype: 'class', primitive: 'class', enum: 'class', object: 'object', package: 'package', model: 'package', component: 'component', artifact: 'deployment', node: 'deployment', device: 'deployment', environment: 'deployment', part: 'composite', collaboration: 'composite', role: 'composite' };
   const DIAGRAMS = {
     class: { frame: 'class', kinds: ['class', 'interface', 'datatype', 'primitive', 'enum', 'package', 'model'], example: 'class' },
     object: { frame: 'object', kinds: ['object', 'class', 'package'], example: 'object' },
     package: { frame: 'pkg', kinds: ['package', 'model', 'class', 'interface', 'datatype', 'primitive', 'enum', 'component', 'artifact'], example: 'package' },
     component: { frame: 'cmp', kinds: ['component', 'interface', 'class', 'artifact', 'package', 'datatype', 'enum'], example: 'component' },
     deployment: { frame: 'dep', kinds: ['node', 'device', 'environment', 'artifact', 'component', 'package'], example: 'node' },
+    composite: { frame: 'class', kinds: ['class', 'component', 'collaboration', 'interface', 'part', 'role'], example: 'class' },
   };
   // what may be inside the block of each kind of group
   const NODES = ['node', 'device', 'environment', 'artifact'];
   const CONTAINS = {
     package: Object.keys(KINDS), model: Object.keys(KINDS),
-    component: ['component', 'class', 'interface', 'datatype', 'enum', 'primitive', 'artifact', 'package'],
+    component: ['component', 'class', 'interface', 'datatype', 'enum', 'primitive', 'artifact', 'package', 'part'],
+    class: ['part'], // in a composite structure diagram
+    part: [], collaboration: ['role'], role: [],
     node: NODES, device: NODES, environment: NODES,
   };
   // the keywords of a dependency (dashed arrow), and the ones whose ends are checked
@@ -154,7 +161,7 @@
       const key = port ? `${g.id}.${port.name}` : null;
       if (key && portPoint.has(key)) return portPoint.get(key);
       const n = { id: `${g.id}:border${++borderN}`, label: '', shape: 'borderPoint', look: {}, parent: g.id, line: st.line, col: st.col, declared: true, decl: m.nodes.length, border: at, umlKind: 'border', uml: { kind: 'border', kws: [], name: '', comps: [], ports: [] } };
-      if (key) { n.portOf = g.id; portPoint.set(key, n); }
+      if (key) { n.portOf = g.id; n.shown = key; portPoint.set(key, n); }
       m.nodes.push(n); byId.set(n.id, n);
       return n;
     }
@@ -232,10 +239,11 @@
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the blocks.'); else readStyle(st, ctx); }
         else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
         else if (w === 'provides' || w === 'requires' || w === 'port') {
-          if (owner && owner.umlKind === 'component') readFeature(st, owner, w);
+          if (owner && (owner.umlKind === 'component' || (owner.umlKind === 'class' && dk === 'composite'))) readFeature(st, owner, w);
           else err(st.line, t0.col, `"${w}" goes inside a component: component Web { ${w} ${w === 'port' ? 'http' : 'IOrders'} }`);
         } else if (line) readLine(st, parent);
         else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
+        else if (t0.t === 'word' && /^[+\-#~/]/.test(t0.v) && dk === 'composite' && owner) err(st.line, st.col, `"${t0.v}" looks like a member: in a composite structure diagram, a class shows its parts and ports. Its members go in a class diagram.`);
         else if (t0.t === 'word' && /^[+\-#~/]/.test(t0.v)) err(st.line, st.col, `"${t0.v}" looks like a member: members go inside the block of a class: class Order { ${noComment(st.raw).trim()} }`);
         else {
           const near = W.closest(w || '', Object.keys(KINDS).concat(['abstract', 'association', 'generalization', 'note', 'style', 'rank', 'place', 'align', 'provides', 'requires', 'port']));
@@ -246,7 +254,9 @@
     }
 
     function readElement(st, parent, owner, kind, k0, abstract) {
-      const K = KINDS[kind];
+      // in a composite structure diagram, a class holds its parts and ports, not its members
+      const K = kind === 'class' && dk === 'composite' ? Object.assign({}, KINDS.class, { body: 'component' }) : KINDS[kind];
+      if (K.inner && !owner) { err(st.line, st.col, kind === 'part' ? `a part is inside a class or a component: class Car { part engine : Engine }` : `a role is inside a collaboration: collaboration Observer { role subject : Subject }`); return; }
       const toks = guillemets(st.toks.slice(k0));
       let i = 0, name = null, tpl = null, type = null, idCol = st.col;
       if (toks[0] && toks[0].t === 'word') {
@@ -287,8 +297,10 @@
         return;
       }
       const stereo = [];
+      let mult = null;
       for (const x of all) {
         if (x.t === 'stereo') stereo.push(...stereos(x.v));
+        else if (K.inner && x.t === 'word' && /^\[.+\]$/.test(x.v) && !mult) { const p = multProblem(x.v.slice(1, -1)); if (p) err(st.line, x.col, p); else mult = x.v; }
         else if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: ${kind} ${name || 'Name'} "Label" <<stereotype>> style=…`);
       }
       const o = readOptions(st, all, LOOK, ctx, `${an(kind)}`);
@@ -301,16 +313,19 @@
       if (owner && !(CONTAINS[owner.umlKind] || []).includes(kind)) {
         if (kind === 'component' && KINDS[owner.umlKind].shape === 'node3d') err(st.line, st.col, `a component is not deployed on a node directly: an artifact manifests it. Write an artifact inside ${owner.id} (artifact orders.jar), and the line orders.jar ..> ${id} <<manifest>>.`);
         else if (KINDS[owner.umlKind].shape === 'node3d') err(st.line, st.col, `${an(kind)} cannot be inside the ${owner.umlKind} ${owner.id}: a node holds nodes, devices, execution environments and the artifacts deployed on it.`);
-        else err(st.line, st.col, `${an(kind)} cannot be inside the ${owner.umlKind} ${owner.id}. A component holds components, classes, interfaces and artifacts.`);
+        else if (owner.umlKind === 'class') err(st.line, st.col, `${an(kind)} cannot be inside the class ${owner.id}: here a class holds its parts and ports (part engine : Engine).`);
+        else if (owner.umlKind === 'collaboration') err(st.line, st.col, `${an(kind)} cannot be inside the collaboration ${owner.id}: a collaboration holds its roles (role subject : Subject).`);
+        else err(st.line, st.col, `${an(kind)} cannot be inside the ${owner.umlKind} ${owner.id}. A component holds components, classes, interfaces, artifacts and parts.`);
         return;
       }
       if (!D.kinds.includes(kind) && !owner) warn(st.line, st.col, `${an(kind)} belongs to ${HOME[kind]} diagrams. UML allows it here; if most of the diagram is about ${kind === 'artifact' ? 'artifacts' : kind + 's'}, the first line may be: diagram uml ${HOME[kind]}`);
       // an instance is underlined (alice : Customer); a part inside a component is not (:SearchEngine)
       const part = kind === 'component' && owner && owner.umlKind === 'component';
-      const shown = type ? `${name ? `${label || name} ` : ''}:${name ? ' ' : ''}${type}` : label || name;
+      let shown = type ? `${name ? `${label || name} ` : ''}:${name ? ' ' : ''}${type}` : label || name;
+      if (mult) shown += ` ${mult}`;
       const u = {
         kind, kws: [K.kw].concat(stereo).filter(Boolean), name: shown, abstract, template: tpl, icon: K.icon || null,
-        underline: kind === 'object' || (!!type && !part), bold: kind !== 'object' && !(type && !part),
+        underline: kind === 'object' || (!!type && !part && !K.inner), bold: kind !== 'object' && !(type && !part) && !K.inner,
         comps: [], provides: [], requires: [], ports: [], type,
       };
       if (kind === 'model' && !stereo.length) u.model = true;

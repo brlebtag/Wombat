@@ -179,7 +179,21 @@
     minW: (g) => g.H.w + 24 + 44,
     draw(g, b) {
       const p = lookOf(g);
-      return `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" ${st(p)}/>` + drawHeader(g.H, b.x + b.w / 2, b.y + 7, p) + (g.uml.icon ? icon(g.uml.icon, b.x + b.w - 21, b.y + 7, p) : '');
+      // the name in the middle; at a side when a line comes through the top border there
+      let cx = b.x + b.w / 2;
+      const hits = (c) => (b.avoid || []).some((x) => Math.abs(x - c) < g.H.w / 2 + 10);
+      if (hits(cx)) { const l = b.x + 12 + g.H.w / 2, r = b.x + b.w - 12 - (g.uml.icon ? 24 : 0) - g.H.w / 2; cx = !hits(l) ? l : !hits(r) ? r : cx; }
+      return `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" ${st(p)}/>` + drawHeader(g.H, cx, b.y + 7, p) + (g.uml.icon ? icon(g.uml.icon, b.x + b.w - 21, b.y + 7, p) : '');
+    },
+  };
+  // a collaboration: a dashed ellipse, its name at the top, its roles inside (the padding keeps the corners of what is
+  // inside within the ellipse)
+  W.groupKinds['uml-collab'] = {
+    pad(g) { const H = header(g, lookOf(g)); g.H = H; return { top: H.h + 34, bottom: 30, left: 46, right: 46 }; },
+    minW: (g) => g.H.w + 80,
+    draw(g, b) {
+      const p = lookOf(g);
+      return `<ellipse cx="${f1(b.x + b.w / 2)}" cy="${f1(b.y + b.h / 2)}" rx="${f1(b.w / 2)}" ry="${f1(b.h / 2)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}" stroke-dasharray="6 4"/>` + drawHeader(g.H, b.x + b.w / 2, b.y + 12, p);
     },
   };
   W.groupKinds['uml-node3d'] = {
