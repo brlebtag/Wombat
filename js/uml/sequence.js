@@ -657,5 +657,6 @@
   }
   W.uml.toCommunication = toCommunication;
 
-  W.languages['uml sequence'] = { build, place: placeSeq, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false };
+  W.languages['uml sequence'] = { build, place: placeSeq, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false,
+    words: ['lifeline', 'actor'].concat(FRAGS, ['return', 'create', 'destroy', 'ref', 'note', 'style']) };
 })(globalThis.Wombat = globalThis.Wombat || {});

@@ -507,6 +507,6 @@
   }
 
   for (const k of Object.keys(KINDS)) {
-    W.languages[`uml ${k}`] = { build: (st, ctx) => build(k, st, ctx), hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: FRAME[k] };
+    W.languages[`uml ${k}`] = { build: (st, ctx) => build(k, st, ctx), hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: FRAME[k], words: Object.keys(KINDS[k]).concat(['note', 'style', 'rank', 'place', 'align']) };
   }
 })(globalThis.Wombat = globalThis.Wombat || {});

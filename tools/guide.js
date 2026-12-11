@@ -16,7 +16,7 @@
    The other checks:
    - every picture is up to date, and img/ has no picture that no chapter draws;
    - every link from a chapter to a file leads to a file that exists, and to a heading that exists in it;
-   - the reference (20-reference.md) names every option of the command line and every kind of diagram.
+   - the reference (reference.md) names every option of the command line and every kind of diagram.
 
      npm run guide                    writes the pictures again
      node tools/guide.js --check      checks everything and writes nothing (npm test uses it) */
@@ -32,7 +32,10 @@ const check = process.argv.includes('--check');
 const problems = [];
 const say = (file, line, msg) => problems.push(`docs/guide/${file}:${line}: ${msg}`);
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
-const chapters = fs.readdirSync(GUIDE).filter((f) => f.endsWith('.md')).sort();
+// the pages of the guide, in its folders too (start/, uml/…): paths from docs/guide, with /
+const walk = (dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (d.name === 'img' ? [] : walk(path.join(dir, d.name), `${rel}${d.name}/`)) : d.name.endsWith('.md') ? [`${rel}${d.name}`] : []));
+const chapters = walk(GUIDE).sort();
+const svgs = (dir, rel = '') => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? svgs(path.join(dir, d.name), `${rel}${d.name}/`) : d.name.endsWith('.svg') ? [`${rel}${d.name}`] : [])) : []);
 
 // the code blocks of a chapter: { lang, code, line (of the first line of code), marks: [{ kind, rest }] }
 function blocks(text) {
@@ -83,7 +86,10 @@ const shownAll = []; // [chapter, name]: the pictures shown, made in this chapte
 const noCode = (l) => l.replace(/`[^`]*`/g, ''); // a link in backticks is an example, not a link
 for (const ch of chapters) {
   const text = read(path.join(GUIDE, ch));
-  const shown = new Set([...prose(text).map(noCode).join('\n').matchAll(/!\[[^\]]*\]\(img\/([\w.-]+)\.svg\)/g)].map((m) => m[1]));
+  // a picture shown: ![…](img/x.svg), or ![…](../img/uml/x.svg) from a folder; its name is its path in img/, without .svg
+  const here = path.dirname(path.join(GUIDE, ch));
+  const up = '../'.repeat(ch.split('/').length - 1);
+  const shown = new Set([...prose(text).map(noCode).join('\n').matchAll(/!\[[^\]]*\]\(([^)\s]*img\/[\w./-]+)\.svg\)/g)].map((m) => path.relative(IMG, path.resolve(here, m[1])).replace(/\\/g, '/')));
   for (const name of shown) shownAll.push([ch, name]);
 
   // the examples
@@ -112,10 +118,10 @@ for (const ch of chapters) {
       const [name, ...uses] = pic.rest.split(/\s+/);
       const use = {};
       for (const u of uses) { const m = /^([\w-]+)=([\w-]+)$/.exec(u); if (m) use[m[1]] = m[2]; else say(ch, pic.line, `"${u}" is not a version to draw: write name=version, as side=a`); }
-      if (!/^[\w-]+$/.test(name)) { say(ch, pic.line, `"${name}" is not a good picture name: use letters, digits and -`); continue; }
+      if (!/^([\w-]+\/)*[\w-]+$/.test(name)) { say(ch, pic.line, `"${name}" is not a good picture name: use letters, digits and - (and / for a folder: uml/class-members)`); continue; }
       if (pictures.has(name)) { say(ch, pic.line, `the picture ${name} is already made in ${pictures.get(name)}: give this one another name`); continue; }
       pictures.set(name, ch);
-      if (!shown.has(name)) say(ch, pic.line, `show the picture below the example: ![what it shows](img/${name}.svg)`);
+      if (!shown.has(name)) say(ch, pic.line, `show the picture below the example: ![what it shows](${up}img/${name}.svg)`);
       const rp = uses.length ? W.run(b.code, ch, { use }) : r;
       if (uses.length) for (const d of rp.errors) say(ch, pic.line, `with ${uses.join(' ')}: ${d.msg}`);
       if (!rp.svg) { say(ch, pic.line, `the example has errors, so it has no picture ${name}`); continue; }
@@ -123,7 +129,7 @@ for (const ch of chapters) {
       const have = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : null;
       if (have === svg) continue;
       if (check) say(ch, pic.line, `the picture img/${name}.svg is ${have === null ? 'missing' : 'old'}: run npm run guide`);
-      else { fs.mkdirSync(IMG, { recursive: true }); fs.writeFileSync(dest, svg); console.log(`docs/guide/img/${name}.svg`); }
+      else { fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, svg); console.log(`docs/guide/img/${name}.svg`); }
     }
   }
 
@@ -133,7 +139,7 @@ for (const ch of chapters) {
       const target = m[1];
       if (/^(https?:|mailto:)/.test(target)) continue;
       const [file, anchor] = target.split('#');
-      const p = file ? path.resolve(GUIDE, file) : path.join(GUIDE, ch);
+      const p = file ? path.resolve(here, file) : path.join(GUIDE, ch);
       if (!fs.existsSync(p)) { say(ch, i + 1, `the link ${target} leads to no file`); continue; }
       if (anchor && p.endsWith('.md') && !anchorsOf(p).has(anchor)) say(ch, i + 1, `the link ${target}: ${path.basename(p)} has no heading "#${anchor}"`);
     }
@@ -145,7 +151,7 @@ for (const [ch, name] of shownAll) if (!pictures.has(name)) say(ch, 1, `img/${na
 
 // the pictures that no chapter makes any more
 if (fs.existsSync(IMG)) {
-  for (const f of fs.readdirSync(IMG).filter((x) => x.endsWith('.svg'))) {
+  for (const f of svgs(IMG)) {
     if (pictures.has(f.slice(0, -4))) continue;
     if (check) problems.push(`docs/guide/img/${f}: no chapter makes this picture: run npm run guide`);
     else { fs.unlinkSync(path.join(IMG, f)); console.log(`removed docs/guide/img/${f}`); }
@@ -153,11 +159,33 @@ if (fs.existsSync(IMG)) {
 }
 
 // the reference names every option of the command line and every kind of diagram
-const ref = read(path.join(GUIDE, '20-reference.md'));
+const REF = 'reference.md';
+const ref = read(path.join(GUIDE, REF));
 const opts = JSON.parse(/const OPTS = (\[[^\]]*\])/.exec(read(path.join(ROOT, 'cli', 'wombat.js')))[1].replace(/'/g, '"'));
-for (const o of opts) if (!ref.includes('`--' + o)) problems.push(`docs/guide/20-reference.md: the command line has --${o}: add it to the table of "The command line"`);
-for (const k of Object.keys(W.languages)) if (!ref.includes('`' + k + '`')) problems.push(`docs/guide/20-reference.md: Wombat knows "diagram ${k}": add it to the table of "The first line"`);
+for (const o of opts) if (!ref.includes('`--' + o)) problems.push(`docs/guide/${REF}: the command line has --${o}: add it to the table of "The command line"`);
+for (const k of Object.keys(W.languages)) if (!ref.includes('`' + k + '`')) problems.push(`docs/guide/${REF}: Wombat knows "diagram ${k}": add it to the table of "The first line"`);
+
+// every feature has an example: a page marked <!-- diagram: uml class --> has, in its examples of that kind, a line that
+// starts with each word that starts a statement (W.languages[k].words), and each option of the first line
+const covered = new Set();
+for (const ch of chapters) {
+  const text = read(path.join(GUIDE, ch));
+  for (const m of text.matchAll(/^<!--\s*diagram:\s*(.*?)\s*-->\s*$/gm)) {
+    const k = m[1], L = W.languages[k];
+    if (!L) { say(ch, 1, `<!-- diagram: ${k} -->: Wombat knows no "diagram ${k}"`); continue; }
+    covered.add(k);
+    const codes = blocks(text).filter((b) => b.lang === 'wombat' && new RegExp(`^(\\s*#.*\\n|\\s*\\n)*diagram ${k}(\\s|$)`).test(b.code)).map((b) => b.code);
+    const lines = codes.flatMap((c) => c.split('\n').map((l) => l.trim().replace(/^\}\s*/, '')));
+    const missing = (L.words || []).filter((w) => !lines.some((l) => l === w || l.startsWith(`${w} `) || l.startsWith(`${w}{`)));
+    if (missing.length) say(ch, 1, `diagram ${k}: no example on this page starts a line with ${missing.map((w) => `"${w}"`).join(', ')}. Every statement has an example on its page.`);
+    const heads = codes.map((c) => c.split('\n').find((l) => /^diagram /.test(l)) || '');
+    for (const o of Object.keys(L.diagramOptions || {})) if (!heads.some((h) => h.includes(`${o}=`))) say(ch, 1, `diagram ${k}: no example on this page uses ${o}= on its first line.`);
+  }
+}
+const notYet = Object.keys(W.languages).filter((k) => !covered.has(k));
+const strict = false; // stage 8 of docs/plans/guide-by-diagram.md turns it on: every kind of diagram has its page
+if (notYet.length && strict) problems.push(`docs/guide: no page is marked <!-- diagram: … --> for ${notYet.join(', ')}`);
 
 for (const p of problems) console.error(p);
 if (problems.length) process.exitCode = 1;
-else console.log(`the guide: ${chapters.length} chapters, ${pictures.size} pictures${check ? ', all up to date' : ''}, the examples, the links and the reference checked`);
+else console.log(`the guide: ${chapters.length} pages, ${pictures.size} pictures${check ? ', all up to date' : ''}, the examples, the links and the reference checked; every statement has an example for ${covered.size} of ${Object.keys(W.languages).length} kinds of diagram${notYet.length ? ` (not yet: ${notYet.join(', ')})` : ''}`);

@@ -478,5 +478,5 @@
     return R;
   }
 
-  W.languages.bpmn = { build, place: placeBpmn, diagramOptions: { colors: ['none', 'bizagi'] } };
+  W.languages.bpmn = { build, place: placeBpmn, diagramOptions: { colors: ['none', 'bizagi'] }, words: ['start', 'event', 'end', 'task', 'subprocess', 'call', 'gateway', 'data', 'store', 'pool', 'lane', 'group', 'note', 'style', 'rank', 'place', 'align'] };
 })(globalThis.Wombat = globalThis.Wombat || {});

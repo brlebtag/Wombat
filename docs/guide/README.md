@@ -2,34 +2,39 @@
 
 Wombat draws diagrams from text. You write the parts and how they connect; Wombat places them and draws the lines. This guide teaches it from the start, for someone who has never written a diagram in code. Every step has an example and, under it, the picture it makes.
 
-![A deploy flow drawn by Wombat: a developer pushes to Git, then build, test and production](img/first-right.svg)
+![A deploy flow drawn by Wombat: a developer pushes to Git, then build, test and production](img/start/first-right.svg)
 
-## The lessons (read them in order)
+## Start here (read these in order)
 
-Each chapter uses only what the chapters before it taught.
+Four short lessons for everyone, whatever diagram you want to draw.
 
-| | Chapter | What you learn |
+| | Lesson | What you learn |
 |---|---|---|
-| 1 | [Your first diagram](01-first-diagram.md) | five lines and a picture, names and shapes, the direction, and how to read a message |
-| 2 | [Free diagrams](02-free.md) | every shape and every line, groups, notes, styles, and the hints that move a box |
-| 3 | [Checking a diagram](03-checking.md) | the warnings and the numbers of the layout, the PNG, and `--info`, `--at`, `--diff` to point at a problem |
-| 4 | [UML: the structure of a system](04-uml-structure.md) | class, object, package, component and deployment diagrams |
-| 5 | [UML: what a system does](05-uml-behavior.md) | use case, activity and state machine diagrams |
-| 6 | [UML: who talks to whom](06-uml-interactions.md) | sequence and communication diagrams |
-| 7 | [The studio](07-the-studio.md) | the page: your diagrams in the browser, the views, the themes, folder mode and the shortcuts |
-| 8 | [Talking with Claude in the file](08-talking.md) | remarks, questions, versions and locks, on the page and on the command line |
-| 9 | [Databases: three models](09-databases.md) | the same shop as tables (physical), as entities (logical) and as an idea in Chen's notation (conceptual): keys, crow's feet, diamonds and ovals |
-| 10 | [Flowcharts and business processes](10-flowcharts.md) | the steps of an algorithm: start, process, decision, data, documents, lanes; business processes in BPMN: events, tasks, gateways, pools and messages; and what Wombat checks |
+| 1 | [Your first diagram](start/01-first-diagram.md) | five lines and a picture, names and shapes, the direction, and how to read a message |
+| 2 | [Checking a diagram](start/02-checking.md) | the warnings and the numbers of the layout, the PNG, and `--info`, `--at`, `--diff` to point at a problem |
+| 3 | [The studio](start/03-the-studio.md) | the page: your diagrams in the browser, the views, the themes, folder mode and the shortcuts |
+| 4 | [Talking with Claude in the file](start/04-talking.md) | remarks, questions, versions and locks, on the page and on the command line |
 
-Chapters 4 to 6, 9 and 10 can be read in any order, after the first three.
+## The kinds of diagram
+
+The first line of a file says the kind: `diagram free`, `diagram uml class`, `diagram db physical`… Wombat has five families of diagrams, its **sub-languages**. Pick the one you need; each kind of diagram has its own page.
+
+| Sub-language | For | The diagrams |
+|---|---|---|
+| **Free** | any boxes and lines: an architecture, a plan, a mind map | [diagram free](02-free.md) |
+| **UML: structure** | what a system is made of | [class](04-uml-structure.md#class-diagrams), [object](04-uml-structure.md#object-diagrams), [package](04-uml-structure.md#package-diagrams), [component](04-uml-structure.md#component-diagrams), [deployment](04-uml-structure.md#deployment-diagrams), [composite structure](04-uml-structure.md#composite-structure-diagrams), [profile](04-uml-structure.md#profile-diagrams) |
+| **UML: behavior** | what a system does | [use case](05-uml-behavior.md#use-case-diagrams), [activity](05-uml-behavior.md#activity-diagrams), [state machine](05-uml-behavior.md#state-machine-diagrams) |
+| **UML: interactions** | who talks to whom, and when | [sequence](06-uml-interactions.md#sequence-diagrams), [communication](06-uml-interactions.md#communication-diagrams), [interaction overview](06-uml-interactions.md#interaction-overview-diagrams), [timing](06-uml-interactions.md#timing-diagrams); [from PlantUML](04-uml-structure.md#from-plantuml) |
+| **Databases** | the data of a system, at three levels | [physical](09-databases.md#a-physical-model), [logical](09-databases.md#a-logical-model), [conceptual (Chen)](09-databases.md#a-conceptual-model); [from SQL](09-databases.md#from-sql-and-back) |
+| **Processes** | the steps of a task or a business | [flowchart](10-flowcharts.md#a-first-flowchart), [BPMN](10-flowcharts.md#business-processes-in-bpmn) |
 
 ## To look things up
 
 | Page | What it has |
 |---|---|
-| [The reference](20-reference.md) | every statement, option and command on one page |
-| [Common problems](21-problems.md) | the usual messages, why they come, and what to do |
-| [Glossary](22-glossary.md) | the words of this guide, each with the chapter that teaches it |
+| [The reference](reference.md) | every statement, option and command on one page |
+| [Common problems](problems.md) | the usual messages, why they come, and what to do |
+| [Glossary](glossary.md) | the words of this guide, each with the chapter that teaches it |
 
 ## Two places, one picture
 
@@ -40,4 +45,4 @@ Both run the same code, and give the same picture, byte for byte.
 
 ## For people changing the guide
 
-The pictures of the guide are made by Wombat from the examples in the chapters: `npm run guide` draws them again (into `img/`, with the letters as curves), and `npm test` checks that every example gives no message it does not expect, that every picture is up to date, that every link leads somewhere, and that the reference names every option of the command line. An example gets its picture with `<!-- picture: name -->` on the line before it, and `![what it shows](img/name.svg)` after it; [`tools/guide.js`](../../tools/guide.js) explains the other marks.
+The pictures of the guide are made by Wombat from the examples in the pages: `npm run guide` draws them again (into `img/` and its folders, with the letters as curves), and `npm test` checks that every example gives no message it does not expect, that every picture is up to date, that every link leads somewhere, and that the reference names every option of the command line. An example gets its picture with `<!-- picture: uml/class-members -->` on the line before it, and `![what it shows](../img/uml/class-members.svg)` after it (the path from the page). A page about one kind of diagram starts with `<!-- diagram: uml class -->`, and then `npm test` checks that every statement of that kind has an example on it; [`tools/guide.js`](../../tools/guide.js) explains the other marks.

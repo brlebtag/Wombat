@@ -18,7 +18,7 @@ diff-lock: test/talk-changed.wombat --diff test/cases/talk.wombat
 json-talk: test/cases/talk.wombat --json
 sheet-versions: test/cases/talk.wombat --use side=all --sheet -o test/out/sheet-versions.svg
 sheet-files: examples/deploy.wombat examples/lines.wombat --sheet -o test/out/sheet-files.png -s 0.5
-sheet-chapter: docs/guide/03-checking.md --sheet -o test/out/sheet-chapter.png
+sheet-chapter: docs/guide/start/02-checking.md --sheet -o test/out/sheet-chapter.png
 sheet-needs-out: examples/deploy.wombat --sheet
 sheet-all-needs-sheet: examples/checkout-talk.wombat --use side=all
 sheet-no-choose: examples/deploy.wombat --use side=all --sheet -o none.png

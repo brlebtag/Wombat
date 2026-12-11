@@ -83,3 +83,13 @@ Each stage is a version, and `npm test` passes at the end of each one.
 ## Recommendation
 
 Do it in the 8 stages above, starting with the frame, so every page is written once in its final place.
+
+## How it turned out
+
+### Stage 1: the frame (0.31.0)
+
+- **The folders:** `start/` holds the four lessons (first diagram, checking, the studio, talking), renamed in their new order; `reference.md`, `problems.md` and `glossary.md` lost their numbers. The old files are one line, "This page moved", with the link. The pictures of the lessons are in `img/start/`.
+- **`tools/guide.js`** reads the folders, resolves links and pictures from the page's folder, and accepts pictures in folders (`<!-- picture: uml/class-members -->`).
+- **The new check:** each language says the words that start its statements (`words` in `W.languages`). A page marked `<!-- diagram: uml class -->` must have, in its examples of that kind, a line starting with each word, and each option of the first line (`frame=`, `colors=`, `attributes=`). Today it reports the kinds with no page yet ("0 of 20"); stage 8 makes a missing page an error.
+- **The guide's README** is a map: the four lessons, then the five sub-languages with each kind of diagram (for now, links to the sections of the old chapters; each stage points them to the new pages).
+- **The links from outside** follow: the help, the shortcuts test, `tools/bump.js`, the README, the skill (in the repository and the one in `~/.claude/skills`).

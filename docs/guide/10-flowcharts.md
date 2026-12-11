@@ -350,4 +350,4 @@ In a flowchart: a flowchart written like code (`if`, `else` and `while` blocks t
 
 ## Next
 
-The [reference](20-reference.md) has every statement, option and command on one page.
+The [reference](reference.md) has every statement, option and command on one page.

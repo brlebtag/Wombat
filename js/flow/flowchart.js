@@ -244,5 +244,5 @@
     m.styles = ctx.styles;
   }
 
-  W.languages.flowchart = { build };
+  W.languages.flowchart = { build, words: Object.keys(KINDS).concat(['lane', 'group', 'note', 'style', 'rank', 'place', 'align']) };
 })(globalThis.Wombat = globalThis.Wombat || {});

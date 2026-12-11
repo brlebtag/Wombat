@@ -1,6 +1,6 @@
 /* Wombat — every shortcut of the studio, as data (k: the key, or keys that do the same; d: what it does; w: where it
    works). The panel Help › Keyboard shortcuts (Shift+F1) shows this list with a search; the menus show their keys
-   from it; npm test checks that every key here is in the guide (docs/guide/07-the-studio.md). A new shortcut needs a
+   from it; npm test checks that every key here is in the guide (docs/guide/start/03-the-studio.md). A new shortcut needs a
    line here. The data has no screen, so the command line can read it too. */
 (function (W) {
   'use strict';

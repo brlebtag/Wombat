@@ -172,5 +172,5 @@
     return R;
   }
 
-  W.languages['uml communication'] = { build, place: placeComm, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd' };
+  W.languages['uml communication'] = { build, place: placeComm, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', words: ['object', 'actor', 'note', 'style', 'rank', 'place', 'align'] };
 })(globalThis.Wombat = globalThis.Wombat || {});

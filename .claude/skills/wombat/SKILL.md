@@ -68,7 +68,7 @@ rank same build test
 - **BPMN** (right): `diagram bpmn`. Events `start received "Order received" message`, `event late "48 hours" timer` (`throw` sends; `on=task` puts it on the task's border, `interrupting=no`), `end done "Done" terminate`; `task check "Check stock" user` (`service`, `manual`, `script`, `send`, `receive`, `rule`; `loop`, `multi`, `multi sequential`), `subprocess` (with a block, drawn open: `subprocess pay "Payment" transaction { start … end }`, `event` for an event sub-process), `call`; `gateway ok "In stock?"` (exclusive; `parallel`, `inclusive`, `event-based`, `complex`); `data`, `store`; `pool Shop { lane Sales { … } }` (an empty `pool Customer` is drawn closed); `diagram bpmn "T" colors=bizagi` colors each kind as Bizagi (an element's own `fill=` wins); `group`, `note "…" on t`. Lines: `a -> b : yes`, `a -> b [amount > 100]`, `a -> b default` (sequence, inside a pool); `a ..> b` (a message between pools, or data in or out of a task). Checks: no sequence flow across pools, no message inside one, the start, end and boundary rules, event-based targets.
 - **Hints**, when a box is not where it should be: `rank same a b c` (the same layer), `place a below b` (also `above`, `left of`, `right of`), `align a b c` (one line across the layers), and `weight=3` on a line, which pulls its boxes closer than the other lines do (`weight=0`: the line may go long). Not in sequence diagrams: there, the order of the code is the order of time.
 
-The chapters teach each kind: `docs/guide/02-free.md`, `04-uml-structure.md`, `05-uml-behavior.md`, `06-uml-interactions.md`, `09-databases.md`, `10-flowcharts.md`. The reference, `docs/guide/20-reference.md`, has every statement and option.
+The chapters teach each kind: `docs/guide/02-free.md`, `04-uml-structure.md`, `05-uml-behavior.md`, `06-uml-interactions.md`, `09-databases.md`, `10-flowcharts.md`. The reference, `docs/guide/reference.md`, has every statement and option.
 
 ## The talk with the user
 
@@ -127,11 +127,11 @@ web -> api lock : orders                                   (lock goes before the
 
 | What | Where |
 |---|---|
-| every statement, option and command | `docs/guide/20-reference.md` |
-| the talk in the file (`remark`, `ask`, `version`, `choose`, `lock`) | `docs/guide/08-talking.md` |
-| checking a diagram (`--check`, `--info`, `--at`, `--diff`) | `docs/guide/03-checking.md` |
-| the studio, folder mode and the shortcuts | `docs/guide/07-the-studio.md` |
+| every statement, option and command | `docs/guide/reference.md` |
+| the talk in the file (`remark`, `ask`, `version`, `choose`, `lock`) | `docs/guide/start/04-talking.md` |
+| checking a diagram (`--check`, `--info`, `--at`, `--diff`) | `docs/guide/start/02-checking.md` |
+| the studio, folder mode and the shortcuts | `docs/guide/start/03-the-studio.md` |
 | whole diagrams | `examples/*.wombat` (`deploy`, `web-app`, `checkout-talk`, the UML ones) |
-| a message you do not understand | `docs/guide/21-problems.md` |
-| a word you do not know | `docs/guide/22-glossary.md` |
+| a message you do not understand | `docs/guide/problems.md` |
+| a word you do not know | `docs/guide/glossary.md` |
 | what comes next | `docs/plans/` |

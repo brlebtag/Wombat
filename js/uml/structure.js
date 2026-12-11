@@ -813,7 +813,8 @@
   }
 
   for (const k of Object.keys(DIAGRAMS)) {
-    W.languages[`uml ${k}`] = { build: (st, ctx) => build(k, st, ctx), hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: DIAGRAMS[k].frame };
+    W.languages[`uml ${k}`] = { build: (st, ctx) => build(k, st, ctx), hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: DIAGRAMS[k].frame,
+      words: DIAGRAMS[k].kinds.concat(k === 'class' ? ['abstract', 'association', 'generalization'] : [], k === 'component' || k === 'composite' ? ['provides', 'requires', 'port'] : [], ['note', 'style', 'rank', 'place', 'align']) };
   }
   W.uml = { KINDS, DIAGRAMS, multProblem, util: { split, noComment, guillemets, stereos, an, multProblem } };
 })(globalThis.Wombat = globalThis.Wombat || {});

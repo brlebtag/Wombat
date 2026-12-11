@@ -87,7 +87,7 @@ The conversation in the file (it draws nothing, but choose):
   node api "API" lock                                       lock: you approved this line
 
 Errors and warnings say the file, the line and the column: file.wombat:3:5 error: …
-The usual messages and what to do: docs/guide/21-problems.md. The words: docs/guide/22-glossary.md.
+The usual messages and what to do: docs/guide/problems.md. The words: docs/guide/glossary.md.
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 

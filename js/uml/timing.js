@@ -251,5 +251,5 @@
     },
   };
 
-  W.languages['uml timing'] = { build, place: placeTiming, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false };
+  W.languages['uml timing'] = { build, place: placeTiming, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false, words: WORDS };
 })(globalThis.Wombat = globalThis.Wombat || {});

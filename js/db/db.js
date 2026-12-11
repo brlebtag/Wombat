@@ -457,6 +457,6 @@
     return R;
   }
 
-  for (const kind of ['physical', 'logical']) W.languages[`db ${kind}`] = { build: (st, ctx) => build(kind, st, ctx), place: placeDb };
+  for (const kind of ['physical', 'logical']) W.languages[`db ${kind}`] = { build: (st, ctx) => build(kind, st, ctx), place: placeDb, words: (kind === 'physical' ? ['table', 'view', 'schema'] : ['entity']).concat(['group', 'note', 'style', 'rank', 'place', 'align']) };
   W.db = { split }; // for the conceptual model (js/db/chen.js)
 })(globalThis.Wombat = globalThis.Wombat || {});

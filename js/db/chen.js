@@ -451,5 +451,5 @@
     return R;
   }
 
-  W.languages['db conceptual'] = { build, place: placeChen, diagramOptions: { attributes: ['ovals', 'inside'] } };
+  W.languages['db conceptual'] = { build, place: placeChen, diagramOptions: { attributes: ['ovals', 'inside'] }, words: ['entity', 'weak', 'relationship', 'identifying', 'specialization', 'generalization', 'union', 'aggregation', 'group', 'note', 'style', 'rank', 'place', 'align'] };
 })(globalThis.Wombat = globalThis.Wombat || {});

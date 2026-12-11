@@ -508,4 +508,4 @@ Reading SQL Server or Oracle files, and the comments of the columns.
 
 ## Next
 
-The [reference](20-reference.md) has every statement, option and command on one page.
+The [reference](reference.md) has every statement, option and command on one page.

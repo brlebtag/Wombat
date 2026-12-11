@@ -157,5 +157,5 @@
     m.styles = ctx.styles;
   }
 
-  W.languages.free = { build, SHAPES };
+  W.languages.free = { build, SHAPES, words: ['node', 'group', 'style', 'note', 'rank', 'place', 'align'] };
 })(globalThis.Wombat = globalThis.Wombat || {});

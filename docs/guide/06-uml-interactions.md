@@ -238,4 +238,4 @@ Time always goes right: `direction=` is not used. Every time the code uses gets 
 In a sequence diagram: a lifeline drawn with its own parts inside (a decomposition is only named, with `ref`), and the duration and time constraints written beside the messages (`{0..2s}`). Wombat turns a sequence diagram into a communication diagram, not the other way.
 
 
-Next: [the studio](07-the-studio.md), the page where you write and see a diagram.
+Next: [the studio](start/03-the-studio.md), the page where you write and see a diagram.

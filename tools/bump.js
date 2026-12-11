@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Wombat — the version moves together: package.json, the ?v= of index.html (they make the browser load the new
-   files), W.version in js/wombat.js, and the first line of the reference (docs/guide/20-reference.md).
+   files), W.version in js/wombat.js, and the first line of the reference (docs/guide/reference.md).
      npm run bump 0.2.0              changes them all
      node tools/bump.js --check      only checks that they match (npm test uses it) */
 'use strict';
@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const PKG = path.join(ROOT, 'package.json');
 const HTML = path.join(ROOT, 'index.html');
 const JS = path.join(ROOT, 'js', 'wombat.js');
-const REF = path.join(ROOT, 'docs', 'guide', '20-reference.md');
+const REF = path.join(ROOT, 'docs', 'guide', 'reference.md');
 const arg = process.argv[2];
 
 const pkg = JSON.parse(fs.readFileSync(PKG, 'utf8'));
@@ -28,7 +28,7 @@ if (arg === '--check' || !arg) {
   if (!found.length) { console.error('index.html has no ?v=: the files of js/ and css/ need the ?v= of the version'); process.exitCode = 1; }
   else if (bad.length) { console.error(`index.html has ?v=${bad[0]}, and package.json says ${pkg.version}: run npm run bump ${pkg.version}`); process.exitCode = 1; }
   else if (inJs !== pkg.version) { console.error(`js/wombat.js says ${inJs}, and package.json says ${pkg.version}: run npm run bump ${pkg.version}`); process.exitCode = 1; }
-  else if (inRef !== pkg.version) { console.error(`docs/guide/20-reference.md says ${inRef}, and package.json says ${pkg.version}: run npm run bump ${pkg.version}`); process.exitCode = 1; }
+  else if (inRef !== pkg.version) { console.error(`docs/guide/reference.md says ${inRef}, and package.json says ${pkg.version}: run npm run bump ${pkg.version}`); process.exitCode = 1; }
   else if (!arg) console.log(`version ${pkg.version} (${found.length} ?v= in index.html)`);
 } else {
   if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(arg)) { console.error(`"${arg}" is not a version (use 0.2.0)`); process.exit(2); }
