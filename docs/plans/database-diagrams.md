@@ -157,7 +157,7 @@ Two things are new, and both are uncertain, so they start with a prototype:
 
 ## The stages
 
-0. **The prototype, with measurements** (in `.claude/prototypes/`): the ovals around their entities, on four conceptual diagrams (GeeksforGeeks' student, the bank of "how to draw", the company above, a university with a ternary relationship); and the tables with lines at their rows against lines spread along the side, `direction=right` against `down`, on four schemas (the shop above, GoodData's bank services, Visual Paradigm's appointments, a schema of twelve tables). Numbers (crossings, bends, length, size) and the pictures side by side (`--sheet`). **The gate:** you look and decide.
+0. **The prototype, with measurements** (in `.claude/prototypes/`): the ovals around their entities, on four conceptual diagrams (GeeksforGeeks' student, the bank of "how to draw", the company above, a university with a ternary relationship); and the tables with lines at their rows against lines spread along the side, `direction=right` against `down`, on four schemas (the shop above, GoodData's bank services, Visual Paradigm's appointments, a schema of twelve tables). Numbers (crossings, bends, length, size) and the pictures side by side (`--sheet`). **The gate:** you look and decide. *Done: see "How it turned out: stage 0" below.*
 1. **Logical and physical** (0.12.0): the two kinds, the crow's feet, the boxes with rows, the checks, examples, test cases, a chapter of the guide (`09-databases.md`), the reference and the skill.
 2. **Conceptual** (0.13.0): Chen, with its checks, examples, tests and the chapter.
 
@@ -170,8 +170,76 @@ Each stage is one version, waits for its own "go ahead", and ends with a "How it
 - **Chen for the conceptual model, or crow's foot?** I recommend Chen (GeeksforGeeks teaches it, and it is the only one with attributes of every kind); the conceptual model in crow's foot is `diagram db logical` with names only.
 - **The ends: multiplicities (`"0..*" -- "1"`) or Mermaid's crow's foot (`}o--||`)?** I recommend the multiplicities: Wombat reads and checks them already, they are the same in UML, and they are drawn as crow's feet. Mermaid's `{` and `}` would fight with the blocks of Wombat.
 - **Nullable by default, as SQL, or `not null` by default?** I recommend SQL's rule (a column can be null unless `not null`; a `pk` never is), so what is written means what `CREATE TABLE` means. The cost: `not null` on many lines.
-- **The attributes of Chen inside the box?** GeeksforGeeks says attributes may be written inside the rectangle instead of in ovals. If the ovals take too much room, `attributes=inside` on the first line could list them in the box. I would wait for the prototype.
+- **The attributes of Chen inside the box?** GeeksforGeeks says attributes may be written inside the rectangle instead of in ovals. If the ovals take too much room, `attributes=inside` on the first line could list them in the box. *The prototype says yes, as an option:* it is the smallest picture (the students in 133×462 against 395×368), at the cost of the Chen look.
+- **Which direction by default?** *From the prototype:* `right` for the three kinds. The tables then show which row each line comes from, and Chen reads like the sentence (Student — EnrolledIn — Course). `down` stays possible.
 - **Warn about names that are SQL words** (`order`, `user`, `group`), as Visual Paradigm advises? A short list, as a warning, in physical only. I recommend yes, later.
+
+## How it turned out: stage 0, the prototype
+
+Done on 10/12/2026, in `.claude/prototypes/db/` (git ignores it): a reader of the proposed syntax, a copy of the layered engine with two additions, the drawing (tables, crow's feet, entities, diamonds, ovals) and the measures. Eight samples, each drawn in every variant, side by side with `W.sheet`: four schemas (the shop with a table that points to itself, GoodData's bank services, the appointments of a clinic with a one-to-one table, a community of twelve tables) and four Chen models (GeeksforGeeks' students, the bank of "how to draw", the company above, a university with a ternary relationship).
+
+**The two additions to the engine** (both act only when given, so today's diagrams keep their picture):
+- a line can have a **fixed point on a side** of a box (`portAt`), instead of the place the engine spreads it to;
+- a box can **spread its lines over a part of its side** (`portW`): the entity in the middle of its ovals.
+
+### The tables
+
+| Variant | What it is |
+|---|---|
+| spread-down | today's engine, from top to bottom: the lines spread along the top and bottom of the tables |
+| spread-right | today's engine, from left to right: the lines spread along the sides |
+| rows-right | from left to right, and each line leaves the row of the column it points to and arrives at the row of its foreign key |
+
+| Schema | spread-down | spread-right | rows-right |
+|---|---|---|---|
+| shop (5 tables) | 501×514, 0 crossings | 788×332, 0, ends 11 px off their row on average | 788×324, 0, on the row |
+| bank services (6) | 753×554, 0 | 859×386, 0, 9 px off | 859×386, 0, on the row |
+| appointments (6) | 661×474, 0 | 709×446, 0, 12 px off | 709×446, 1, on the row |
+| community (12) | 1066×594, 3 | 762×674, 3, 23 px off, up to 90 | 762×680, 6, on the row |
+
+- **rows-right reads best:** you see which column each line comes from, as dbdiagram.io and the database tools draw it. The size is the same as spread-right. In spread-right, an end is up to 90 pixels away from its row: the 8 lines of `users.id` leave from 8 places along the side of `users`.
+- The cost: a few more crossings in the big schema (6 against 3), and lines a little longer (518 against 484 in the shop).
+- I tried an ordering that counts the rows when it orders the tables. It gave 5 crossings once, but it is fragile: a small change brought 6 back. I would keep it, and measure it again in stage 1 on more schemas.
+- **Down** makes taller pictures with longer lines (843 against 610 for the bank). It stays possible, with the lines spread along the top and bottom (the rows are across the box, so a line cannot reach one).
+- **Found on the way:**
+  - lines that leave one row with different ends ("exactly one" toward a `not null` key, "zero or one" toward a nullable one) need two points 10 pixels apart, or the symbols land on top of each other. Lines with the same end share their point, as the 8 lines of `users.id` do;
+  - a table with fixed rows must not grow, as the engine makes a busy box do: otherwise the rows move by a few pixels;
+  - the channel between two columns of tables needs 64 pixels, so the symbols at both ends have room;
+  - a table that points to itself gets a loop on its right side, from one row to the other.
+
+### Chen
+
+| Variant | What it is |
+|---|---|
+| ring-down, ring-right | the ovals around their entity, on the two sides that the lines do not use (left and right when the diagram goes down, above and below when it goes right) |
+| nodes-down | every oval a box of the engine, below its entity: the naive way |
+| inside-down | the attributes listed in the entity's box (key underlined, `{multi}`, `/derived`, the parts of a composite indented) |
+
+| Model | ring-down | ring-right | nodes-down | inside-down |
+|---|---|---|---|---|
+| students | 395×368, lines 541 | 648×230, 616 | 684×328, 1914 | 133×462, 80 |
+| bank | 690×654, 2291 | 1052×420, 2249 | 1053×664, 4948 | 381×800, 1496 |
+| company | 1193×520, 3649 | 881×684, 3236 | 1246×540, 6196 | 1108×656, 3144 |
+| university | 748×556, 1724 | 854×466, 1759 | 812×568, 2765 | 316×652, 1117 |
+
+No crossings, no overlaps and no line through a shape in any of them. Each layout takes less than 20 ms.
+
+- **The ring is the Chen of the books.** `ring-right` reads like the sentence: Student — EnrolledIn — Course from left to right, the ovals above and below.
+- **The nodes way loses:** the lines are 1.6 to 3.5 times longer, the pictures up to 50% bigger, and an entity's ovals end up far from it.
+- **inside** is the smallest, but it is not Chen any more. It is worth having as an option, `attributes=inside`, for a big model. It costs little, since it is the box of the tables without types.
+- **What made the ring work:**
+  - **The lines follow the order they are written in.** In `Student -- EnrolledIn -- Course`, the line goes from Student to the diamond and from the diamond to Course, so the three are in a row. At first, every line went from the entity to the diamond. Then the diamond came after both entities, and the bank had 8 crossings. Now it has none.
+  - **The ovals go to the two sides in their order,** about half of the room on each side (the key first), and not half the number: a composite attribute with four parts takes the room of four.
+  - **An entity grows with its lines** (18 pixels each), so the cardinalities do not pile up: Employee has 7 lines.
+  - **A diamond with two lines** takes them at its corners. **With three or more** (a ternary relationship), they arrive along its sides. At one corner, the double line of total participation could not be told from the others.
+  - The double line is a thick line with a white line inside. The channels need 12 pixels between lines, or two double lines touch.
+
+**The pictures:** `out/sheet-*.png` (one sheet per sample, every variant side by side) and `out/numbers.md`.
+
+### What this means for the stages
+
+- **Stage 1 (logical and physical):** `rows-right` with the two additions to the engine. `direction=right` by default for the database diagrams; `direction=down` also works, with the lines spread along the top and bottom. In the logical model, a line written by hand (`Order "0..*" -- "1..*" Product`) has no column, so it arrives at the row of the name, at the top of the box.
+- **Stage 2 (conceptual):** the ring. `direction=right` by default, `direction=down` also works, and `attributes=inside` as an option.
 
 ## Later
 
