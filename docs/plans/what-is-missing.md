@@ -1,0 +1,148 @@
+# What is missing
+
+Written on 10/12/2026, at the user's request: a plan for everything Wombat does not draw yet. It brings together the "Not drawn yet" of the guide's chapters and of the reference, the "Later" of the plans, and one tool Claude improvised. For each piece, it says how to write it and draw it, and then puts the pieces in stages, in the order I recommend. Nothing is built yet.
+
+## How Wombat answers today
+
+Most of the missing pieces already have an error that says what to write for now:
+
+```
+bank.wombat:4:1 error: qualifiers ([account : Number]) are not drawn yet. Write the line without it for now.
+door.wombat:12:5 error: a transition between Open and a state inside it is not drawn yet. Use the initial state of the block: initial -> …
+```
+
+When a piece is built, its error goes away, and the item leaves the "Not drawn yet" of its chapter. Every piece acts only when it is written: today's diagrams keep their pictures, byte for byte.
+
+## Big stages and small stages
+
+- **A big stage gets its own plan, with a prototype first,** as the [specialization plan](specialization.md) did. The big ones: SQL in and out, the lines at the border of a group, the timing diagram, and reading PlantUML.
+- **A small stage goes straight from this plan.** Before its go ahead, I explain its details again: the words, the picture, the checks.
+- **Each stage is one version,** the next one when it is done, with what every stage has: test cases, an error case, the guide, the reference, the help, the skill, and "How it turned out".
+
+## The stages, in the recommended order
+
+### 1. Specialization and generalization
+
+It already has [its own plan](specialization.md), waiting for the go ahead of its prototype.
+
+### 2. The rest of a physical model
+
+A file of `CREATE TABLE` lines has schemas, checks and views. Stage 3 reads that file, and this stage gives Wombat a place for each of them, so nothing is lost.
+
+- **Schemas:** `schema sales { table orders { … } }`. It is drawn as a group, with the name of the schema in its corner. Outside the block, the table is `sales.orders`, also in `fk=sales.orders.id`; inside it, `orders` is enough. If two schemas have a table `orders`, the short name is an error that asks for the full one.
+- **Check constraints:** `check (price >= 0)`, or with a name, `check positive_total (total >= 0)`, in the block of the table. They are drawn under the indexes. A check that names no column of its table gets a warning.
+- **Views:** `view big_orders from=orders,customers { id bigint; customer text; total numeric }`. A view is drawn like a table, with `«view»` over its name and a dashed border. A dashed arrow goes to each table it reads. `from=` names tables or views, and a view has no `pk`, `fk=` or index (errors).
+- **Names that are SQL words:** a warning in the physical model only, from a short list (`order`, `user`, `group`, `select`, `from`, `where`, `table`, `index`, `key`, `check`, `default`, `limit`). For example: `the table "order" has the name of an SQL word, so most databases need it in quotes: call it orders`. This was an open point of the [database plan](database-diagrams.md).
+- **A tool for Claude, `--time`:** `--check --time` also says how long reading, the layout and the drawing took. In stage 2 of the database plan, I measured that with a script on the side. The time changes from run to run, so it never goes into a picture or into the references of the tests.
+
+### 3. SQL in and out (its own plan)
+
+- `wombat --from-sql schema.sql -o shop.wombat` writes a physical diagram from a SQL file. It reads `CREATE SCHEMA`, `CREATE TABLE` (the columns, types, `NOT NULL`, `DEFAULT`, `PRIMARY KEY`, `UNIQUE`, `REFERENCES`, `FOREIGN KEY`, `CHECK`), `CREATE INDEX` and `CREATE VIEW`. What it does not understand gets a warning, with the line and column in the SQL file, and is skipped.
+- `wombat shop.wombat --to-sql postgres` writes those lines from a physical diagram.
+- `--from-dbml` reads the files of dbdiagram.io.
+- The `.wombat` it writes is the source of truth, like any other: the tables in the order of the SQL file, the same file every time.
+
+This is the biggest gain for a real project: an existing database drawn with one command. The prototype tries it on the schemas of real open-source projects.
+
+### 4. Small things in sequence and communication diagrams
+
+The sequence diagram has its own layout, so these do not touch the engine:
+
+- **Messages that take time:** `a ->> b : upload delay=1`. The arrow is slanted, and arrives one row lower; the rows in between can hold other messages.
+- **Gates:** a message that comes from outside the frame, or goes out of it: `[ -> a : start()` and `a ->> ] : done`, as PlantUML writes it. They need the frame, so with `frame=off` they are an error.
+- **A lifeline that is a part of another** (the engine of a car), drawn as uml-diagrams.org draws it. The details are read in that stage.
+- **A `return` in each part of an `alt`:** each part of an `alt`, inside the block of a call, may end with its own `return`.
+- **A link of an object to itself** (communication): `a -- a`, a loop on one side of the box, with its messages along the loop.
+- **From sequence to communication:** `wombat order.wombat --to-communication -o order-links.wombat` writes the communication diagram of a sequence diagram: one link for each pair of lifelines that talk, and the messages numbered as they nest (1, 1.1, 1.2, 2).
+
+### 5. Small things in class and activity diagrams
+
+- **Qualifiers:** `Bank [account : Number] -- Person`. A small box on the side of Bank, and the line leaves from that box.
+- **Generalization sets:** `generalization Party {disjoint, complete} { Person; Company }`. It draws the `--|>` lines with the trunk they already share, and writes `{disjoint, complete}` beside the trunk. It is the same shape as the `specialization` of Chen, with UML's own words (`complete` or `incomplete`, `disjoint` or `overlapping`).
+- **Information flows:** `Customer ..> Shop <<flow>> : Order, Payment`. A dashed line, with a small black triangle in its middle and the names of the items beside it. In class, component, use case and deployment diagrams. uml-diagrams.org says they show little, so this is the lowest point of the stage.
+- **Several pins on one side of an action:** `action pay "Pay" in=order,card`, the pins spread along the side.
+
+### 6. Lines at the border of a group (its own plan)
+
+Today the engine draws lines between boxes, and a group is only a frame around its boxes. Six missing pieces need the same new thing: a line or a point on the border of a group.
+
+- a line from an element to the group that holds it (in any diagram);
+- a transition from a state to a state inside it, and out of it;
+- entry and exit points on the border of their state (today they are drawn inside);
+- delegation, from the port of a component to a part inside it;
+- partitions inside partitions, and a subject inside a subject;
+- the lines of an association class: a class hung on the middle of a line, with lines of its own.
+
+One piece of engine work removes six errors and opens stages 7 and 8. That is why it gets a prototype: it is the hardest piece of this plan.
+
+### 7. Aggregation and union types (Chen)
+
+- **Aggregation:** `aggregation Assignment { Employee; WorksOn; Project }`. A box around a relationship and its entities, used as an entity in another relationship: `Assignment -- Requires -- Machine`. The line arrives at the border of the box, so this needs stage 6.
+- **Union types:** `union Owner { Person; Bank; Company }`. A circle with `∪`, the lines from Person, Bank and Company, and the subset sign on the line to Owner. These are the "Later" of the [specialization plan](specialization.md).
+
+### 8. The composite structure diagram
+
+`diagram uml composite`: what is inside a class. Its parts (`part engine : Engine [4]`), its ports on the border (`port p : Type`), the connectors between the parts, and the delegation from a port to a part. And collaborations: a dashed ellipse with its roles inside. The component diagram already has parts and ports, and stage 6 gives the border.
+
+### 9. The profile diagram
+
+`diagram uml profile`: how a team adds its own words to UML. A stereotype is a class with `«stereotype»` and its tagged values (`stereotype Entity { table : String }`). A metaclass has `«metaclass»` (`metaclass Class`). The extension line goes from a stereotype to a metaclass: a solid line with a **filled** triangle, which gets an arrow of its own (the arrow is chosen in that stage). A package applies a profile with `..> <<apply>>`, which Wombat already draws.
+
+### 10. The interaction overview diagram
+
+`diagram uml overview`: the flow of an activity (initial, decisions, forks, final) whose steps are interactions. A step is a `ref Login` frame, or a small sequence diagram written in place:
+
+```
+interaction login {
+  user -> shop : login()
+}
+```
+
+The sequence layout draws each small diagram, and the activity layout places them as boxes. Both layouts exist.
+
+### 11. The timing diagram (its own plan)
+
+`diagram uml timing`: each lifeline is a band across the page, with its states at the side and a line that steps from one state to another along a time axis. Messages go between the bands, and duration constraints (`{t..t+3}`) are written beside them. A first sketch of the words:
+
+```
+diagram uml timing "Virus"
+
+lifeline virus : Virus { Dormant, Propagation, Triggering, Execution }
+lifeline system : System { Idle, Infected }
+
+at 0   virus is Dormant;  system is Idle
+at 10  virus is Propagation
+at 25  virus is Triggering; virus ->> system : attack
+at 30  system is Infected
+```
+
+It needs a layout of its own, as the sequence diagram did. It is the largest of the UML pieces and the least used, so I recommend doing it only if someone needs it.
+
+### 12. Bridges (each with its own plan)
+
+- **Reading PlantUML:** `wombat --from-plantuml old.puml -o old.wombat`, for the class, sequence, activity, state, use case and component diagrams. Each thing it cannot bring over gets a warning, with its line.
+- **A Wombat diagram in a Weasel film:** most of the work is in the Weasel (a film that shows a `.wombat`). Wombat's part is small: a way for the Weasel to call Wombat and get the picture. That plan is written in the Weasel.
+
+## The recommended order, and why
+
+1. **Specialization** first: its plan is ready.
+2. **The databases (2 and 3):** you started with them, and reading SQL draws a real database with one command. Stage 2 comes before stage 3, so the SQL reader has a place for everything in the file.
+3. **The small UML pieces (4 and 5):** each one removes an error message, and none touches the engine.
+4. **The border of a group (6):** the hardest piece, but it removes six errors and opens stages 7 and 8.
+5. **The new kinds by size:** composite structure (8), profile (9), interaction overview (10). Timing (11) only if someone needs it.
+6. **The bridges (12)** last: they depend on other projects.
+
+## What is still open
+
+- **The order.** I recommend the one above. If UML matters more to you than databases now, stages 4 and 5 can come before 2 and 3: they do not depend on each other.
+- **What to leave out.** I recommend keeping the timing diagram (11) and the information flows (in 5) only if someone asks for them: they cost a lot (the timing diagram) or show little (the flows).
+- **The SQL dialects** (stage 3): I recommend PostgreSQL, MySQL and SQLite, the most used free databases. Others later, if asked.
+- **The view's query** (stage 2 and 3): a diagram does not keep the `SELECT` of a view. I recommend that `--to-sql` writes each view as a comment for the user to fill in, with a warning, rather than inventing a query.
+- **The words of the gates** (stage 4): I recommend `[ ->` and `-> ]`, as PlantUML writes them: Claude and many users know them already.
+- **The words of the timing diagram** (stage 11): only a sketch. Its own plan decides them.
+
+## Sources
+
+- The guide: the "Not drawn yet" of chapters [4](../guide/04-uml-structure.md), [5](../guide/05-uml-behavior.md), [6](../guide/06-uml-interactions.md) and [9](../guide/09-databases.md), and of the [reference](../guide/20-reference.md).
+- The plans: the "Later" of the [UML sub-language](uml-language.md), of the [database diagrams](database-diagrams.md) and of [specialization and generalization](specialization.md), and the bridges of [the proposal](proposal.md).
+- uml-diagrams.org: [composite structure](https://www.uml-diagrams.org/composite-structure-diagrams.html), [timing](https://www.uml-diagrams.org/timing-diagrams.html), [interaction overview](https://www.uml-diagrams.org/interaction-overview-diagrams.html), [profile](https://www.uml-diagrams.org/profile-diagrams.html) and [information flow](https://www.uml-diagrams.org/information-flow-diagrams.html) diagrams.
