@@ -215,7 +215,7 @@ The tables and the entities of a database ([the chapter](09-databases.md)), in c
 
 **Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes in logical.
 
-**Not drawn yet:** the conceptual model (Chen's notation), views, schemas, check constraints; reading or writing SQL.
+**Not drawn yet:** views, schemas, check constraints; reading or writing SQL.
 
 ## diagram db conceptual
 
