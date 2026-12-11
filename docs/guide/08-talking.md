@@ -144,4 +144,4 @@ In folder mode, the studio shows the `.wombat` files of the folder `diagrams/`. 
 
 ## Next
 
-[Databases](09-databases.md): the tables of a database, their keys, and the lines between them.
+[Databases](09-databases.md): a database at three levels, from its tables to its idea.

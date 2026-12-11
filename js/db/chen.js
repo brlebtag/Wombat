@@ -1,0 +1,282 @@
+/* Wombat — the conceptual model of a database: diagram db conceptual, in Peter Chen's notation. Entities are
+   rectangles (a weak entity, a double one), relationships are diamonds (an identifying relationship, a double
+   one), and the attributes are ovals around their entity: a key underlined, a partial key with a dashed line, a
+   multivalued attribute in a double oval, a derived one in a dashed oval, a composite one with its parts further
+   out. A line joins an entity and a relationship: -- is partial participation, == total (a double line). The text
+   next to the entity is the cardinality: Employee "N" == WorksFor -- "1" Department.
+   From left to right by default; attributes=inside on the first line lists the attributes in the entity's box.
+   The shapes are drawn in js/db/draw-chen.js. */
+(function (W) {
+  'use strict';
+  const { isId, notName, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
+  const closest = (w, list) => W.closest(w, list);
+
+  const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width' };
+  const GROUP_LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
+  const LINE_LOOK = { style: 'style', stroke: 'color', text: 'color', line: 'width' };
+  const MARKS = ['key', 'partial', 'multi', 'derived'];
+  const OPS = ['--', '=='];
+  const isOp = (t) => t && t.t === 'word' && /^[-.=<>|*ox+]{2,}$/.test(t.v) && /[-.=]/.test(t.v);
+  // a cardinality: 1, N, M (or another letter), *, a number, or (min,max)
+  const CARD = /^(\d+|[A-Za-z]|\*|\(\s*\d+\s*,\s*(\d+|[A-Za-z]|\*)\s*\))$/;
+  const EX = 'Employee "N" == WorksFor -- "1" Department';
+
+  function build(statements, ctx) {
+    const m = ctx.model, err = ctx.error, warn = ctx.warn;
+    if (!m.dirGiven) m.dir = 'right';
+    m.db = 'conceptual';
+    const inside = m.options.attributes === 'inside';
+    const byId = new Map(); // entities, relationships, groups and notes
+    const elems = [], lines = [], notes = [];
+    let noteN = 0;
+
+    function inlineStatements(st) {
+      const out = [];
+      for (const p of W.db.split(st.inline.text)) {
+        const r = W.read('\n'.repeat(st.line - 1) + ' '.repeat(st.inline.at + p.at) + p.text, m.file);
+        for (const e of r.errors) m.errors.push(e);
+        out.push(...r.statements);
+      }
+      return out;
+    }
+    const blockOf = (st) => st.block || (st.inline ? inlineStatements(st) : []);
+    const STARTS = ['entity', 'weak', 'relationship', 'identifying', 'group', 'note', 'style', 'rank', 'place', 'align'];
+
+    function readBlock(list, parent) {
+      for (const st of list) {
+        const t0 = st.toks[0], w = t0 && t0.t === 'word' ? t0.v : null;
+        if (!t0) { err(st.line, st.col, 'a line cannot start with " : ". Write an entity, a relationship, or a line.'); continue; }
+        const line = st.toks.some(isOp);
+        if (w === 'entity' && !line) readElem(st, parent, 'entity', false);
+        else if (w === 'relationship' && !line) readElem(st, parent, 'rel', false);
+        else if (w === 'weak' && !line) readElem(st, parent, 'entity', true);
+        else if (w === 'identifying' && !line) readElem(st, parent, 'rel', true);
+        else if (w === 'group') readGroup(st, parent);
+        else if (w === 'note') readNote(st, parent);
+        else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the groups.'); else readStyle(st, ctx); }
+        else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
+        else if (line) readLine(st);
+        else if (w === 'table') err(st.line, st.col, `a conceptual model has entities and relationships: write entity ${st.toks[1] ? st.toks[1].v : 'Name'} { … } (table is for diagram db physical).`);
+        else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
+        else {
+          const near = w ? closest(w, STARTS) : null;
+          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a conceptual model, write: entity, weak entity, relationship, identifying relationship, group, note, style, rank same, place, align, or a line such as ${EX}.`);
+        }
+        const known = STARTS.includes(w) || line;
+        if ((st.block || st.inline) && known && !['entity', 'weak', 'relationship', 'identifying', 'group'].includes(w)) err(st.line, st.col, 'only an entity, a relationship and a group have a { } block here.');
+      }
+    }
+
+    // entity Name { … }, weak entity Name, relationship Name { … }, identifying relationship Name
+    function readElem(st, parent, kind, special) {
+      const word = kind === 'entity' ? 'entity' : 'relationship';
+      const first = kind === 'entity' ? 'weak' : 'identifying';
+      const ex = kind === 'entity' ? (special ? 'weak entity Dependent { name partial }' : 'entity Employee { ssn key }') : (special ? 'identifying relationship HasDependent' : 'relationship WorksFor { since }');
+      let k = 1;
+      if (special) {
+        if (!st.toks[1] || st.toks[1].v !== word) { err(st.line, (st.toks[1] || st.toks[0]).col, `"${first}" goes before ${word}: ${ex}`); return; }
+        k = 2;
+      }
+      const idt = st.toks[k], rest = st.toks.slice(k + 1);
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, (idt || st).col, idt && idt.t === 'word' ? notName(idt.v) : `${kind === 'entity' ? (special ? 'a weak entity' : 'an entity') : (special ? 'an identifying relationship' : 'a relationship')} needs a name: ${ex}`); return; }
+      for (const t of rest) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${special ? first + ' ' : ''}${word} ${idt.v} { … }, with the attributes inside, one per line.`);
+      if (st.label) err(st.line, st.label.col - 2, `${kind === 'entity' ? 'an entity' : 'a relationship'} has no " : ". Write its attributes in its block.`);
+      const o = readOptions(st, rest, LOOK, ctx, kind === 'entity' ? 'an entity' : 'a relationship');
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return; }
+      const C = { kind, weak: kind === 'entity' && special, identifying: kind === 'rel' && special, attrs: [], inside: inside && kind === 'entity', degree: 0 };
+      const n = { id: idt.v, label: idt.v, shape: kind === 'entity' ? 'chenEntity' : 'chenRel', look: lookOf(o, ctx), parent, line: st.line, col: idt.col, declared: true, decl: m.nodes.length, chen: C };
+      m.nodes.push(n); byId.set(n.id, n); elems.push(n);
+      C.attrs = readAttrs(blockOf(st), n, false);
+    }
+
+    // one attribute per line: its name, then its marks; a block makes it composite (its parts)
+    function readAttrs(list, n, isPart) {
+      const C = n.chen, out = [];
+      const whose = C.kind === 'entity' ? (C.weak ? 'weak entity' : 'entity') : 'relationship';
+      for (const st of list) {
+        const toks = st.toks, t0 = toks[0];
+        if (st.label) err(st.line, st.label.col - 2, 'an attribute has no " : ". Write its name, then its marks: ssn key');
+        if (!t0) continue;
+        if (t0.t !== 'word' || !isId(t0.v)) { err(st.line, t0.col, t0.t === 'word' ? notName(t0.v) : 'an attribute starts with its name: ssn key'); continue; }
+        const a = { name: t0.v, key: false, partial: false, multi: false, derived: false, parts: [], line: st.line, col: t0.col };
+        for (const t of toks.slice(1)) {
+          if (t.t === 'word' && MARKS.includes(t.v)) { a[t.v] = true; continue; }
+          if (t.t === 'option') { err(st.line, t.col, `an attribute has no options. Its marks are: ${MARKS.join(', ')}.`); continue; }
+          const near = t.t === 'word' ? closest(t.v, MARKS) : null;
+          err(st.line, t.col, `"${t.v || t.t}" is not a mark of an attribute.${near ? ` Did you mean ${near}?` : ''} The marks: key (it identifies the ${whose}), partial (the key of a weak entity), multi (several values), derived (computed from others). A type belongs to the logical model.`);
+        }
+        if (st.block || st.inline) {
+          if (isPart) err(st.line, st.col, `a part has no parts of its own. Write all the parts in one block: name { first; last }`);
+          else a.parts = readAttrs(blockOf(st), n, true);
+        }
+        // the keys: where each one belongs
+        if (a.key && a.partial) err(st.line, a.col, `"${a.name}" is key and partial: keep one. A weak entity has a partial key, the others a key.`);
+        else if ((a.key || a.partial) && isPart) err(st.line, a.col, `mark the whole composite attribute, not one of its parts: name key { first; last }`);
+        else if ((a.key || a.partial) && C.kind === 'rel') err(st.line, a.col, `a relationship has no key: remove ${a.key ? 'key' : 'partial'} from "${a.name}". Its rows are told apart by the keys of its entities.`);
+        else if (a.key && C.weak) err(st.line, a.col, `a weak entity has no key of its own: mark "${a.name}" partial. Its rows are told apart by the partial key and the key of the entity it depends on.`);
+        else if (a.partial && !C.weak) err(st.line, a.col, `partial is the key of a weak entity. Write key, or declare it: weak entity ${n.id}`);
+        if ((a.key || a.partial) && (a.multi || a.derived)) err(st.line, a.col, `a key has one value, kept as it is: "${a.name}" cannot be ${a.multi ? 'multi' : 'derived'}.`);
+        const old = out.find((x) => x.name === a.name);
+        if (old) { err(st.line, a.col, `"${a.name}" is already ${isPart ? 'a part' : 'an attribute'} here (line ${old.line}). Use another name.`); continue; }
+        out.push(a);
+      }
+      return out;
+    }
+
+    function readGroup(st, parent) {
+      const [, idt, ...rest] = st.toks;
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a group needs a name: group hr "Human resources" { … }'); return; }
+      let label = idt.v, k = 0;
+      if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
+      for (const t of rest.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: group ${idt.v} "Label" { … }`);
+      const o = readOptions(st, rest.slice(k), GROUP_LOOK, ctx, 'a group');
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the group.`); return; }
+      const g = { id: idt.v, label, look: lookOf(o, ctx), parent, line: st.line, col: idt.col, isGroup: true, kind: 'group' };
+      m.groups.push(g); byId.set(g.id, g);
+      if (st.inline) { err(st.line, st.inline.col, 'write the inside of a group on the lines below "{", one statement per line.'); return; }
+      if (!st.block) { err(st.line, st.col, `a group needs a block: group ${idt.v} "${label}" { … }`); return; }
+      readBlock(st.block, g.id);
+    }
+
+    function readNote(st, parent) {
+      const t = st.toks;
+      let k = 1, id = null;
+      if (t[k] && t[k].t === 'word' && t[k + 1] && t[k + 1].t === 'string') { id = t[k].v; k++; }
+      if (!t[k] || t[k].t !== 'string') { err(st.line, st.col, 'a note needs its text in quotes: note "Kept for 5 years." on Employee'); return; }
+      const text = t[k].v; k++;
+      let target = null;
+      if (t[k] && t[k].t === 'word' && t[k].v === 'on') {
+        if (!t[k + 1] || t[k + 1].t !== 'word') { err(st.line, t[k].col, 'say what the note is on: note "…" on Employee'); return; }
+        target = t[k + 1]; k += 2;
+      }
+      for (const x of t.slice(k)) if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: note "text" on name`);
+      const o = readOptions(st, t.slice(k), LOOK, ctx, 'a note');
+      if (id && byId.has(id)) { err(st.line, t[1].col, `"${id}" is already used. Use another name for the note.`); return; }
+      const n = { id: id || `note${++noteN}`, label: text, shape: 'note', look: lookOf(o, ctx), parent, line: st.line, col: st.col, declared: true, decl: m.nodes.length };
+      m.nodes.push(n); byId.set(n.id, n);
+      if (target) notes.push({ n, target, st });
+    }
+
+    // A "N" == R -- "1" B [options] [: role]: a text after a name is at that name's end of the next line, a text
+    // before a name at its end of the line before
+    function readLine(st) {
+      const items = [], ops = [];
+      let want = 'name', pending = null, i = 0;
+      const toks = st.toks;
+      for (; i < toks.length && toks[i].t !== 'option'; i++) {
+        const t = toks[i];
+        if (t.t === 'string') {
+          if (want === 'name') { if (pending) { err(st.line, t.col, `two texts in a row. Write one cardinality at each end: ${EX}`); return; } pending = t; }
+          else { const last = items[items.length - 1]; if (last.post) { err(st.line, t.col, `two texts in a row. Write one cardinality at each end: ${EX}`); return; } last.post = t; }
+        } else if (isOp(t)) {
+          if (want !== 'op') { err(st.line, t.col, `a line goes between two names: ${EX}`); return; }
+          if (!OPS.includes(t.v)) { err(st.line, t.col, `a Chen line is -- (partial participation: some take part) or == (total: every one takes part). Write: ${EX}`); return; }
+          ops.push(t); want = 'name';
+        } else if (t.t === 'word') {
+          if (want !== 'name') { err(st.line, t.col, `"${t.v}" follows a name: put -- or == between two names: ${EX}`); return; }
+          items.push({ tok: t, pre: pending, post: null }); pending = null; want = 'op';
+        } else { err(st.line, t.col, `"${t.v || t.t}" is not expected in a line. Write: ${EX}`); return; }
+      }
+      for (const t of toks.slice(i)) if (t.t !== 'option') { err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Write: ${EX} : role`); return; }
+      if (want === 'name' || pending) { err(st.line, (pending || ops[ops.length - 1] || st).col, `a line ends with a name: ${EX}`); return; }
+      if (items[0].pre) { err(st.line, items[0].pre.col, `"${items[0].pre.v}" is before the first name. Write the cardinality between the entity and the line: ${items[0].tok.v} "${items[0].pre.v}" -- …`); return; }
+      const last = items[items.length - 1];
+      if (last.post) { err(st.line, last.post.col, `"${last.post.v}" is after the last name. Write the cardinality between the line and the entity: … -- "${last.post.v}" ${last.tok.v}`); return; }
+      const o = readOptions(st, toks.slice(i), LINE_LOOK, ctx, 'a line');
+      lines.push({ st, items, ops, role: st.label ? st.label.v : '', look: lookOf(o, ctx) });
+    }
+
+    readBlock(statements, null);
+
+    // ---- the lines: an entity and a relationship each, the cardinality at the entity ----
+    const chenOf = (name) => { const n = byId.get(name); return n && n.chen ? n : null; };
+    const elemNames = () => elems.map((n) => n.id);
+    let k = 0;
+    const said = new Set();
+    for (const L of lines) {
+      const { st } = L;
+      for (let j = 0; j < L.ops.length; j++) {
+        const a = L.items[j], b = L.items[j + 1], op = L.ops[j];
+        const A = chenOf(a.tok.v), B = chenOf(b.tok.v);
+        for (const [x, X] of [[a, A], [b, B]]) if (!X && !said.has(x.tok)) {
+          said.add(x.tok);
+          const other = byId.get(x.tok.v);
+          if (other) err(st.line, x.tok.col, `"${x.tok.v}" is ${other.isGroup ? 'a group' : 'a note'}: a line joins an entity and a relationship.`);
+          else { const near = closest(x.tok.v, elemNames()); err(st.line, x.tok.col, `"${x.tok.v}" is not declared.${near ? ` Did you mean ${near}?` : ` Declare it first: entity ${x.tok.v}, or relationship ${x.tok.v}`}`); }
+        }
+        if (!A || !B) continue;
+        if (A.chen.kind === B.chen.kind) {
+          if (A.chen.kind === 'entity') err(st.line, op.col, `a line joins an entity and a relationship, and ${A.id} and ${B.id} are both entities. Put a relationship between them: ${A.id} -- WorksFor -- ${B.id}`);
+          else err(st.line, op.col, `two relationships never join each other: ${A.id} and ${B.id} are both relationships. Join each one to its entities.`);
+          continue;
+        }
+        const [E, eCard, rCard] = A.chen.kind === 'entity' ? [A, a.post, b.pre] : [B, b.pre, a.post];
+        const R = E === A ? B : A;
+        if (rCard) { err(st.line, rCard.col, `"${rCard.v}" is next to the relationship ${R.id}. Write the cardinality next to the entity: ${E === A ? `${E.id} "${rCard.v}" ${op.v} ${R.id}` : `${R.id} ${op.v} "${rCard.v}" ${E.id}`}`); continue; }
+        let card = eCard ? eCard.v.trim() : '';
+        if (eCard && !CARD.test(card)) { err(st.line, eCard.col, `"${eCard.v}" is not a cardinality. Write 1, N, M (or another letter), *, or (min,max) such as (1,N).`); card = ''; }
+        const mm = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(card);
+        if (mm && +mm[1] > +mm[2]) { err(st.line, eCard.col, `in ${card}, the minimum is more than the maximum. Write (min,max): (${mm[2]},${mm[1]})`); card = ''; }
+        // the role goes with the cardinality, at the entity: a role in the middle of the line would need room between
+        // the entity and the diamond, and the two lines of a relationship with itself would bend around it
+        const end = [card, L.role].filter(Boolean).join(' ');
+        m.edges.push({ id: `c${++k}`, src: A.id, dst: B.id, left: null, right: null, label: '', role: L.role, look: L.look, weight: 1, line: st.line, col: op.col,
+          srcLabel: E === A ? end : '', dstLabel: E === B ? end : '', double: op.v === '==', op: op.v, kind: 'chen', chenEnt: E.id, chenRel: R.id });
+      }
+    }
+    // ---- the notes ----
+    for (const { n, target, st } of notes) {
+      const el = byId.get(target.v);
+      if (!el) { const near = closest(target.v, [...byId.keys()]); err(st.line, target.col, `there is nothing named "${target.v}".${near ? ` Did you mean ${near}?` : ''}`); continue; }
+      if (el.isGroup) { err(st.line, target.col, `"${target.v}" is a group. Put the note on an entity or a relationship.`); continue; }
+      m.edges.push({ id: `e${m.edges.length + 1}`, src: n.id, dst: el.id, left: null, right: null, dashed: true, label: '', look: {}, weight: 1, kind: 'anchor', line: st.line, col: target.col });
+    }
+    // ---- the rules of Chen ----
+    const chenLines = m.edges.filter((e) => e.kind === 'chen');
+    const of = (id) => chenLines.filter((e) => e.chenEnt === id || e.chenRel === id);
+    for (const n of elems) {
+      const C = n.chen, mine = of(n.id);
+      if (C.kind === 'rel') {
+        if (mine.length === 0) err(n.line, n.col, `the relationship "${n.id}" joins nothing. Join it to two entities: Employee "N" -- ${n.id} -- "1" Department`);
+        else if (mine.length === 1) err(n.line, n.col, `the relationship "${n.id}" has one line. A relationship joins two entities or more, or one entity twice with a role on each line: Employee -- ${n.id} : manager`);
+        if (C.identifying && !mine.some((e) => byId.get(e.chenEnt).chen.weak)) err(n.line, n.col, `the identifying relationship "${n.id}" joins no weak entity. Join it to one (… -- ${n.id} == Dependent), or write relationship ${n.id}.`);
+        continue;
+      }
+      if (C.weak) {
+        const owners = mine.filter((e) => byId.get(e.chenRel).chen.identifying);
+        if (!owners.length) err(n.line, n.col, `the weak entity "${n.id}" needs an identifying relationship with the entity it depends on: identifying relationship Has${n.id}, then Employee "1" -- Has${n.id} == "N" ${n.id}`);
+        for (const e of owners) if (!e.double) err(e.line, e.col, `a weak entity takes part totally in its identifying relationship: write == on the side of ${n.id}.`);
+        if (C.attrs.length && !C.attrs.some((a) => a.partial)) warn(n.line, n.col, `the weak entity "${n.id}" has no partial key: mark the attribute that tells its rows apart, with partial.`);
+      } else if (C.attrs.length && !C.attrs.some((a) => a.key)) warn(n.line, n.col, `the entity "${n.id}" has no key: mark the attribute that identifies it, with key.`);
+    }
+    checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
+    m.styles = ctx.styles;
+  }
+
+  // ---- the layout: the engine places the entities and the diamonds; the ovals go around their entity (the box
+  // of an entity is the room of its ovals, js/db/draw-chen.js) ----
+  function placeChen(model, opt) {
+    const deg = new Map();
+    for (const e of model.edges) if (e.kind === 'chen') for (const id of [e.chenEnt, e.chenRel]) deg.set(id, (deg.get(id) || 0) + 1);
+    for (const n of model.nodes) if (n.chen) n.chen.degree = deg.get(n.id) || 0;
+    // a relationship of an entity with itself: its two lines are not drawn into one corner
+    for (const n of model.nodes) if (n.chen && n.chen.kind === 'rel') n.chen.self = new Set(model.edges.filter((e) => e.chenRel === n.id).map((e) => e.chenEnt)).size < n.chen.degree;
+    // a cardinality never goes on another one (textOnText: what that costs, against 2 for a text on a line)
+    // left to right, the texts at the ends lie along the lines: the gap between two columns fits the widest one
+    let rankSep = 40;
+    if (model.dir === 'right' || model.dir === 'left') for (const e of model.edges) if (e.kind === 'chen') for (const t of [e.srcLabel, e.dstLabel]) if (t) rankSep = Math.max(rankSep, Math.ceil(W.text.width(t, { size: W.place.END_SIZE })) + 30);
+    const R = W.place(model, Object.assign({ rankSep, trackSep: 12, portGap: 18, textOnText: 9 }, opt, { plain: true }));
+    // the size of the picture: what is drawn (the box of an entity is as deep on both sides as on its deepest one)
+    const byId = new Map(model.nodes.map((n) => [n.id, n]));
+    const drawn = {};
+    for (const [id, b] of Object.entries(R.nodes)) {
+      const parts = W.draw.solid(byId.get(id), b);
+      const x = Math.min(...parts.map((p) => p.x)), y = Math.min(...parts.map((p) => p.y));
+      drawn[id] = { x, y, w: Math.max(...parts.map((p) => p.x + p.w)) - x, h: Math.max(...parts.map((p) => p.y + p.h)) - y };
+    }
+    R.bounds = W.place.bounds(Object.assign({}, R, { nodes: drawn }));
+    return R;
+  }
+
+  W.languages['db conceptual'] = { build, place: placeChen, diagramOptions: { attributes: ['ovals', 'inside'] } };
+})(globalThis.Wombat = globalThis.Wombat || {});

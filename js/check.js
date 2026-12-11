@@ -52,7 +52,7 @@
     for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (boxesHit(shrink(N[i].b, 1), shrink(N[j].b, 1))) { overlaps++; problems.push({ kind: 'boxOn', a: N[i].n, b: N[j].n }); }
     for (const { pts, e } of E) for (const { n, b } of N) {
       if (n.id === e.src || n.id === e.dst) continue;
-      if (segsOf(pts).some((s) => segHitsBox(s, shrink(b, 2)))) { throughBox++; problems.push({ kind: 'through', e, n }); }
+      if (W.draw.solid(n, b).some((p) => segsOf(pts).some((s) => segHitsBox(s, shrink(p, 2))))) { throughBox++; problems.push({ kind: 'through', e, n }); }
     }
     // a box inside a group it does not belong to, or two groups that cross
     const gById = new Map(m.groups.map((g) => [g.id, g]));
@@ -75,7 +75,7 @@
     for (const l of R.ends) labels.push({ b: l, edge: l.edge, txt: l.txt, line: l.line });
     for (const l of labels) {
       const own = eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
-      for (const { n, b } of N) if (boxesHit(shrink(l.b, 1), b)) { labelHits++; problems.push({ kind: 'labelOnBox', e: own, txt: l.txt, n }); }
+      for (const { n, b } of N) if (W.draw.solid(n, b).some((p) => boxesHit(shrink(l.b, 1), p))) { labelHits++; problems.push({ kind: 'labelOnBox', e: own, txt: l.txt, n }); }
       for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: own, txt: l.txt, other: e }); }
     }
     const ownOf = (l) => eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };

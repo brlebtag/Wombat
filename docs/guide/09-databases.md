@@ -1,13 +1,14 @@
-# Databases: tables and entities
+# Databases: three models
 
-A database keeps its data in tables. To plan a database, or to explain one, people draw it: a box for each table, a row for each column, and lines for the links between the tables. Wombat draws two kinds of these diagrams:
+A database keeps its data in tables. To plan a database, or to explain one, people draw it at three levels, from the idea to the tables:
 
-| First line | Shows | For |
+| First line | Level | Shows |
 |---|---|---|
-| `diagram db physical` | the tables as the database keeps them: the columns with their types, the keys, the defaults, the indexes | the people who build or use the database |
-| `diagram db logical` | the entities and their attributes, the keys, and how many of one go with how many of another; the types are optional | the design, before you choose a database |
+| `diagram db conceptual` | the idea | the things you keep data about (entities), how they are related (relationships), and their attributes in ovals, as Peter Chen drew them |
+| `diagram db logical` | the design, before you choose a database | the entities with their attributes and keys, and how many of one go with how many of another; the types are optional |
+| `diagram db physical` | the database | the tables as the database keeps them: the columns with their types, the keys, the defaults, the indexes |
 
-A third kind, the conceptual model (entities, relationships and attributes in ovals, as Peter Chen drew them), will come in a later version.
+This chapter draws the same shop at the three levels. It starts with the tables, which most people know, and goes up to the idea.
 
 ## A physical model
 
@@ -160,9 +161,125 @@ The text at each end says how many of the entity at that end: `1`, `0..1`, `0..*
 
 A logical model has no indexes: they belong to a database, and go in the physical model.
 
+## A conceptual model
+
+The first level says what the shop keeps data about, and how those things are related. It has no types and no tables yet.
+
+<!-- file: examples/shop-concepts.wombat -->
+<!-- picture: db-conceptual -->
+```wombat
+diagram db conceptual "Shop concepts"
+# The shop at the first level: what it keeps data about, and how those things are related. Run: wombat examples/shop-concepts.wombat
+
+entity Customer {
+  id     key
+  name {
+    first
+    last
+  }
+  email
+  phone  multi
+}
+entity Order {
+  number  key
+  date
+  total   derived
+}
+weak entity Line {
+  position  partial
+  quantity
+}
+entity Product {
+  code  key
+  name
+  price
+}
+entity Category {
+  name  key
+}
+relationship Places
+identifying relationship Has
+relationship Contains
+relationship IsIn
+
+Customer "1" -- Places == "N" Order
+Order "1" -- Has == "N" Line
+Line "N" == Contains -- "1" Product
+Product "N" -- IsIn -- "1" Category
+```
+
+![The shop in Chen's notation, from left to right: Customer, the diamond Places, Order, the double diamond Has, the double rectangle Line, the diamond Contains, Product, the diamond IsIn and Category, each entity with its attributes in ovals around it](img/db-conceptual.svg)
+
+| Written | Drawn | Means |
+|---|---|---|
+| `entity Customer { … }` | a rectangle | a thing the shop keeps data about |
+| `weak entity Line { … }` | a double rectangle | a thing that exists only inside another one: a line of an order |
+| `relationship Places` | a diamond | how entities are related: a customer places orders |
+| `identifying relationship Has` | a double diamond | the relationship that ties a weak entity to the entity it depends on |
+
+**The attributes** go in the block, one per line, and are drawn in ovals around their entity:
+
+| Written | Drawn | Means |
+|---|---|---|
+| `id key` | the name underlined | the key: it tells the customers apart |
+| `position partial` | a dashed line under the name | the partial key of a weak entity: it tells apart the lines of one order |
+| `phone multi` | a double oval | many values: a customer can have several phones |
+| `total derived` | a dashed oval | computed from other data: the total of an order |
+| `name { first; last }` | the parts in ovals, one step further out | a composite attribute, made of parts (one per line, or with `;` on one line) |
+
+A relationship can have attributes too: `relationship WorksOn { hours }`.
+
+**The lines** join an entity and a relationship, never two entities or two relationships. Write them in the order you read them: `Customer "1" -- Places == "N" Order` reads "a customer places N orders".
+
+- `--` is a single line: **partial** participation. Some customers place no order.
+- `==` is a double line: **total** participation. Every order is placed by a customer.
+- The text next to an entity is its **cardinality**: `1`, `N`, `M` (or another letter), or `(min,max)` such as `(0,N)`.
+
+**A relationship of an entity with itself** has two lines, each with a role after ` : `. The role is drawn with the cardinality, at the entity. With `(min,max)`, the numbers say how many times each employee takes part: as a manager, from 0 to N times; as a report, 0 or 1 time.
+
+<!-- picture: db-recursive -->
+```wombat
+diagram db conceptual "Staff"
+
+entity Employee {
+  id  key
+  name
+}
+relationship Manages
+
+Employee "(0,N)" -- Manages : manager
+Employee "(0,1)" -- Manages : report
+```
+
+![Employee with two lines to the diamond Manages: "(0,N) manager" on one, "(0,1) report" on the other](img/db-recursive.svg)
+
+**A relationship of three entities** (an instructor teaches a course in a room) has three lines, which arrive along the sides of its diamond.
+
+**The attributes inside the box:** with many attributes the ovals take room. `attributes=inside` on the first line lists them in the box of the entity instead: the key underlined, `{phone}` for many values, `/age` for a derived one, and the parts of a composite indented. The attributes of a relationship stay in ovals.
+
+<!-- picture: db-inside -->
+```wombat
+diagram db conceptual "Customers" attributes=inside
+
+entity Customer {
+  id  key
+  name { first; last }
+  phone  multi
+  age    derived
+}
+entity Order { number key; date }
+relationship Places
+
+Customer "1" -- Places == "N" Order
+```
+
+![Customer and Order as boxes with their attributes listed inside, joined through the diamond Places](img/db-inside.svg)
+
+**The direction:** from left to right by default, with the ovals above and below each entity. With `direction=down`, the ovals go to the left and the right.
+
 ## Groups, notes and styles
 
-They work as in [free diagrams](02-free.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name), `stroke`, `text` and `line`:
+They work as in [free diagrams](02-free.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name, or of the rectangle of an entity in a conceptual model), `stroke`, `text` and `line`:
 
 ```text
 style hr fill=#fdebd0
@@ -173,6 +290,8 @@ entity Employee style=hr {
 
 ## What Wombat checks
 
+In the physical and the logical model:
+
 - Each table (or entity) has one name, and each column one name in its table.
 - `fk=` names a table and a column that exist. If not, it says which name you may have meant: `there is no table "customer". Did you mean customers?`
 - A foreign key points to a primary key or to a `unique` column (a warning).
@@ -182,9 +301,17 @@ entity Employee style=hr {
 - A line written by hand has how many at both ends, in a form crow's foot can draw. A line that repeats a foreign key gets a warning; give it a verb if it is another relationship.
 - `table` is for the physical model and `entity` for the logical one. A physical model has no lines written by hand, and a logical model has no indexes.
 
+In the conceptual model:
+
+- A line joins an entity and a relationship. Two entities need a relationship between them, and two relationships are never joined.
+- A relationship has two lines or more.
+- A weak entity has an identifying relationship with the entity it depends on, and `==` on its side: it cannot exist alone. An identifying relationship joins a weak entity.
+- A weak entity has a `partial` key, and the other entities a `key` (warnings). A relationship has no key, and a weak entity no key of its own. A key is not `multi` nor `derived`. A composite attribute is a key as a whole, not by one of its parts.
+- The cardinality is next to the entity, and is `1`, a letter, `*`, or `(min,max)` with the minimum not above the maximum.
+
 ## Not drawn yet
 
-The conceptual model (Chen's notation, with relationships as diamonds) is the next step. Wombat does not draw views, schemas (`sales.orders`) or check constraints yet, and it does not read or write SQL.
+Specialization and generalization (the "is a" of the extended model), and aggregation. Views, schemas (`sales.orders`) and check constraints. Wombat does not read or write SQL yet.
 
 ## Next
 

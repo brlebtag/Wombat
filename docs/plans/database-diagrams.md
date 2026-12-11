@@ -159,7 +159,7 @@ Two things are new, and both are uncertain, so they start with a prototype:
 
 0. **The prototype, with measurements** (in `.claude/prototypes/`): the ovals around their entities, on four conceptual diagrams (GeeksforGeeks' student, the bank of "how to draw", the company above, a university with a ternary relationship); and the tables with lines at their rows against lines spread along the side, `direction=right` against `down`, on four schemas (the shop above, GoodData's bank services, Visual Paradigm's appointments, a schema of twelve tables). Numbers (crossings, bends, length, size) and the pictures side by side (`--sheet`). **The gate:** you look and decide. *Done: see "How it turned out: stage 0" below.*
 1. **Logical and physical** (0.12.0): the two kinds, the crow's feet, the boxes with rows, the checks, examples, test cases, a chapter of the guide (`09-databases.md`), the reference and the skill. *Done: see "How it turned out: stage 1" below.*
-2. **Conceptual** (0.13.0): Chen, with its checks, examples, tests and the chapter.
+2. **Conceptual** (0.13.0): Chen, with its checks, examples, tests and the chapter. *Done: see "How it turned out: stage 2" below.*
 
 Each stage is one version, waits for its own "go ahead", and ends with a "How it turned out" section here.
 
@@ -167,10 +167,10 @@ Each stage is one version, waits for its own "go ahead", and ends with a "How it
 
 - **The first line: `diagram db …`, `diagram er …` or `diagram data …`?** *Decided in stage 1: `db`.* I recommended `db`: short, and it says what it is for. `er` fits Chen but not a physical model.
 - **Three kinds, or two?** You asked for the conceptual and the physical. I recommend the logical too: it is the physical without types and indexes, so it costs little, and it is the level the three sources draw the most.
-- **Chen for the conceptual model, or crow's foot?** I recommend Chen (GeeksforGeeks teaches it, and it is the only one with attributes of every kind); the conceptual model in crow's foot is `diagram db logical` with names only.
+- **Chen for the conceptual model, or crow's foot?** *Decided in stage 2: Chen.* I recommended Chen (GeeksforGeeks teaches it, and it is the only one with attributes of every kind); the conceptual model in crow's foot is `diagram db logical` with names only.
 - **The ends: multiplicities (`"0..*" -- "1"`) or Mermaid's crow's foot (`}o--||`)?** *Decided in stage 1: the multiplicities.* I recommended the multiplicities: Wombat reads and checks them already, they are the same in UML, and they are drawn as crow's feet. Mermaid's `{` and `}` would fight with the blocks of Wombat.
 - **Nullable by default, as SQL, or `not null` by default?** *Decided in stage 1: SQL's rule, in both models.* I recommended SQL's rule (a column can be null unless `not null`; a `pk` never is), so what is written means what `CREATE TABLE` means. The cost: `not null` on many lines.
-- **The attributes of Chen inside the box?** GeeksforGeeks says attributes may be written inside the rectangle instead of in ovals. If the ovals take too much room, `attributes=inside` on the first line could list them in the box. *The prototype says yes, as an option:* it is the smallest picture (the students in 133×462 against 395×368), at the cost of the Chen look.
+- **The attributes of Chen inside the box?** *Done in stage 2, as the option `attributes=inside`.* GeeksforGeeks says attributes may be written inside the rectangle instead of in ovals. If the ovals take too much room, `attributes=inside` on the first line could list them in the box. *The prototype says yes, as an option:* it is the smallest picture (the students in 133×462 against 395×368), at the cost of the Chen look.
 - **Which direction by default?** *From the prototype:* `right` for the three kinds. The tables then show which row each line comes from, and Chen reads like the sentence (Student — EnrolledIn — Course). `down` stays possible.
 - **Warn about names that are SQL words** (`order`, `user`, `group`), as Visual Paradigm advises? A short list, as a warning, in physical only. I recommend yes, later.
 
@@ -267,6 +267,35 @@ The pictures are 10 pixels taller: the tables have a small margin at the bottom,
 **What is in:** tables and entities, columns with a type (or none, in logical), the marks `pk`, `unique`, `not null`, `null`, `fk=`, `default=`; `pk (a, b)`, `unique (a, b)`, `index [name] (a, b)`; a line for each foreign key, with its ends from the column; lines written by hand in logical; groups, notes, styles and the hints; the checks of the plan, each with a message that says what to write. Two examples (`shop-tables`, `shop-entities`), five cases and two error cases with 26 messages, and the chapter `09-databases.md`.
 
 **Not done, still open:** the warning for names that are SQL words (`order`, `user`); a type with spaces is written in quotes (`"double precision"`), as the first word after the name is always the type.
+
+## How it turned out: stage 2, conceptual (0.13.0)
+
+Done on 10/12/2026. `diagram db conceptual` is in `js/db/chen.js` (the reading, the rules of Chen, the layout) and `js/db/draw-chen.js` (the entities, the diamonds and the ovals around them). The ring of the prototype is in, with `attributes=inside` as an option.
+
+**The four models of the prototype, now in Wombat** (`--check`; the prototype's sizes are of `ring-right`):
+
+| Model | Prototype | Stage 2 |
+|---|---|---|
+| students | 648×230 | 648×240, 0 crossings |
+| bank | 1052×420 | 1052×430, 0 crossings |
+| company | 881×684 | 1109×682, 0 crossings |
+| university | 854×466 | 854×472, 0 crossings |
+
+No overlaps, no line through a shape, no texts on things. Each layout takes about 3 ms. The others are 6 to 10 pixels taller than in the prototype.
+
+**What changed from the prototype:**
+
+- **A role goes with the cardinality, at the entity** (`Employee "N" -- Supervises : supervisee` draws "N supervisee"). In the middle of the line, the engine kept room for it between the entity and the diamond, and the second line of a relationship of an entity with itself bent around that room. Left to right, the gap between two columns now fits the widest text at an end: the company, which has two roles, is 228 pixels wider. Without a role or a `(min,max)`, the gap stays at 40 pixels.
+- **A relationship of an entity with itself** spreads its two lines along the diamond's side. At one corner, as the prototype drew it, the two lines met before the diamond.
+- **An entity with no ovals** (`attributes=inside`, or no attributes) keeps 16 pixels on the two sides its lines arrive at. Without them, the engine bends a line 12 pixels after the box, and a cardinality sat on its own line's bend. With `attributes=inside`, the entity also grows 18 pixels for each line, as it does with ovals.
+- **A cardinality never goes on another one.** The texts at the ends of the lines are placed where they hit the least; a text on another text counted 3, against 2 for a text on a line, so two cardinalities could still land on each other. The engine takes a new option, `textOnText`, which Chen sets to 9; the other diagrams keep 3.
+- **A shape can say what it really draws** (`solid`, in `js/render/shapes.js`): for an entity, the rectangle and the ovals, not the room around them. The checks (a text on a box, a line through a box) and the placing of the texts at the ends use it; without it, every cardinality "sat on its box". The size of the picture comes from what is drawn too, so an entity with its ovals on one side leaves no empty band on the other. The other shapes say nothing, and nothing changed for them: the 88 references of before are the same.
+- **The double line** of total participation is a line of Wombat's SVG (`double`), a thick line with a white one inside.
+- `--at` and `--info` named the lines of the tables "orders undefined customers"; now "orders -- customers" (a line with no symbol of its own shows `--`).
+
+**What is in:** entities, weak entities, relationships with their attributes, identifying relationships; attributes with `key`, `partial`, `multi`, `derived`, and composite ones with a block; lines with `--` and `==`, chains, cardinalities (`1`, a letter, `*`, a number, `(min,max)`) and roles; groups, notes, styles and the hints; `direction=` and `attributes=inside`; the checks of the plan. The example `shop-concepts` (the shop of stage 1, one level up), four cases (the company, the bank going down, the university with a relationship of three entities, the company with the attributes inside, a group, a note and a style) and an error case with 25 messages; the chapter has three more pictures.
+
+**Still open, for later:** the "is a" of the extended model and aggregation (in "Later" below); the warning for names that are SQL words.
 
 ## Later
 

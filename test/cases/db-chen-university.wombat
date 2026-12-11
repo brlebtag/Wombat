@@ -1,0 +1,36 @@
+diagram db conceptual "University"
+# a relationship of three entities (Teaches): its lines arrive along its sides
+
+entity Student {
+  id key
+  name
+  email multi
+}
+entity Course {
+  code key
+  title
+  credits
+}
+entity Instructor {
+  id key
+  name
+  office
+}
+entity Room {
+  number key
+  building
+  capacity
+}
+relationship Teaches {
+  time
+}
+relationship Enrolls {
+  grade
+}
+relationship Advises
+
+Instructor "1" -- Teaches
+Course "N" == Teaches
+Room "N" -- Teaches
+Student "M" -- Enrolls -- "N" Course
+Instructor "1" -- Advises == "N" Student

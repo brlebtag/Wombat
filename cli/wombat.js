@@ -42,7 +42,8 @@ The first line of a file says the kind of diagram:
   diagram uml class "Title"         UML: also uml object, uml package, uml component, uml deployment,
                                     uml usecase, uml activity, uml state, uml sequence, uml communication
                                     (frame=on draws the UML frame)
-  diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical
+  diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,
+                                    and db conceptual (Chen: entities, relationships, attributes in ovals)
 
 Example:
   diagram free "Deploy"

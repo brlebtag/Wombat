@@ -1,0 +1,50 @@
+diagram db conceptual "Company" attributes=inside
+# the attributes in the box: key underlined, {multi}, /derived, the parts indented; a style, a group, a note, (min,max)
+style people fill=#fdebd0
+
+entity Employee style=people {
+  ssn key
+  name {
+    first
+    last
+  }
+  phone multi
+  age derived
+  salary
+}
+entity Department {
+  number key
+  name
+  locations multi
+}
+entity Project {
+  number key
+  name
+  location
+}
+group family "Family" {
+  weak entity Dependent {
+    name partial
+    relation
+    birth_date
+  }
+}
+relationship WorksFor
+relationship Manages {
+  start_date
+}
+relationship WorksOn {
+  hours
+}
+relationship Controls
+relationship Supervises
+identifying relationship HasDependent
+
+Employee "N" == WorksFor == "1" Department
+Employee "1" -- Manages == "1" Department
+Employee "M" == WorksOn == "N" Project
+Department "1" -- Controls == "N" Project
+Employee "(0,1)" -- Supervises : supervisor
+Employee "(0,N)" -- Supervises : supervisee
+Employee "1" -- HasDependent == "N" Dependent
+note "Each dependent belongs to one employee." on Dependent

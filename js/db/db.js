@@ -356,4 +356,5 @@
   }
 
   for (const kind of ['physical', 'logical']) W.languages[`db ${kind}`] = { build: (st, ctx) => build(kind, st, ctx), place: placeDb };
+  W.db = { split }; // for the conceptual model (js/db/chen.js)
 })(globalThis.Wombat = globalThis.Wombat || {});

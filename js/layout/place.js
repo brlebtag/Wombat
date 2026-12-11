@@ -76,7 +76,7 @@
     // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
     for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
     for (const g of model.groups) g.layoutDir = dir;
-    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(W.shapes[n.shape] && W.shapes[n.shape].onePort), portW: n.portW || 0 }));
+    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(n.onePort || (W.shapes[n.shape] && W.shapes[n.shape].onePort)), portW: n.portW || 0 }));
     const clusters = model.groups.map((g) => {
       const lw = Math.ceil(T.width(g.label, { size: 12, bold: true }));
       g.tw = lw;
@@ -146,7 +146,7 @@
     R.ports = [];
     const named = ports(model, R, byId);
     sockets(model, R, byId);
-    R.ends = named.concat(endLabels(model, R, named));
+    R.ends = named.concat(endLabels(model, R, named, opt.textOnText));
     groupNames(model, R);
     R.bounds = bounds(R);
     return R;
@@ -294,11 +294,12 @@
   // the texts at the two ends of a line (multiplicity, role): beside the last piece, away from the box, where
   // they hit the fewest lines, boxes and other texts. With two texts at one end (UML: the multiplicity and the
   // role), they go on the two sides of the line.
-  function endLabels(m, R, seed = []) {
+  function endLabels(m, R, seed = [], textOnText = 3) {
     const out = seed.slice();
     const segs = [];
     for (const e of m.edges) { const p = R.edges[e.id] && R.edges[e.id].points; if (p) for (let i = 0; i + 1 < p.length; i++) segs.push([p[i], p[i + 1]]); }
-    const boxes = Object.values(R.nodes);
+    const nById = new Map(m.nodes.map((n) => [n.id, n]));
+    const boxes = Object.keys(R.nodes).flatMap((id) => D.solid(nById.get(id), R.nodes[id]));
     const hits = (b) => {
       let k = 0;
       for (const [p, q] of segs) {
@@ -306,7 +307,7 @@
         if (x1 < b.x + b.w && b.x < x2 + 0.5 && y1 < b.y + b.h && b.y < y2 + 0.5) k += 2;
       }
       for (const n of boxes) if (n.x < b.x + b.w && b.x < n.x + n.w && n.y < b.y + b.h && b.y < n.y + n.h) k += 3;
-      for (const o of out) if (o.x < b.x + b.w && b.x < o.x + o.w && o.y < b.y + b.h && b.y < o.y + o.h) k += 3;
+      for (const o of out) if (o.x < b.x + b.w && b.x < o.x + o.w && o.y < b.y + b.h && b.y < o.y + o.h) k += textOnText;
       return k;
     };
     for (const e of m.edges) {

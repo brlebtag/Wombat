@@ -87,7 +87,8 @@
       const look = e.look || {};
       const p = { stroke: look.stroke || COLORS.ink, line: look.line || 1.3, text: look.text || COLORS.text };
       const d = pts.map((q, i) => `${i ? 'L' : 'M'}${f1(q[0])},${f1(q[1])}`).join(' ');
-      s += `<path${attrs(e.id, e.line)} d="${d}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"${e.dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
+      if (e.double) s += `<path${attrs(e.id, e.line)} d="${d}" fill="none" stroke="${p.stroke}" stroke-width="${f1(p.line + 3.7)}"/><path d="${d}" fill="none" stroke="${COLORS.back}" stroke-width="1.8"/>`; // two lines (Chen's total participation)
+      else s += `<path${attrs(e.id, e.line)} d="${d}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"${e.dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
       if (r.assoc) s += `<path${attrs(e.id, e.line)} d="M${f1(r.assoc.from[0])},${f1(r.assoc.from[1])} L${f1(r.assoc.to[0])},${f1(r.assoc.to[1])}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}" stroke-dasharray="6 4"/>`;
       heads += marker(e.left, pts[0], pts[1], p) + marker(e.right, pts[pts.length - 1], pts[pts.length - 2], p);
       const L = r.label;

@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.12.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.13.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -30,6 +30,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml state` | states, transitions, pseudostates, regions |
 | `uml sequence` | lifelines, messages in the order of time, fragments (its own layout; always down; in the frame `sd` unless `frame=off`) |
 | `uml communication` | objects, links, numbered messages along the links |
+| `db conceptual` | entities, weak entities, relationships (diamonds), attributes in ovals, in Chen's notation (goes right by default; `attributes=inside` lists the attributes in the box) |
 | `db physical` | the tables of a database: columns with types, keys, defaults, indexes; a line for each foreign key (goes right by default) |
 | `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
 
@@ -192,7 +193,7 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 
 ## diagram db physical, logical
 
-The database diagrams ([the chapter](09-databases.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
+The tables and the entities of a database ([the chapter](09-databases.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
 
 | Statement | Example |
 |---|---|
@@ -215,6 +216,30 @@ The database diagrams ([the chapter](09-databases.md)), in crow's foot notation.
 **Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes in logical.
 
 **Not drawn yet:** the conceptual model (Chen's notation), views, schemas, check constraints; reading or writing SQL.
+
+## diagram db conceptual
+
+The idea of a database, in Peter Chen's notation ([the chapter](09-databases.md#a-conceptual-model)). From left to right unless the first line says `direction=`; `attributes=inside` (or `attributes=ovals`, the default) on the first line.
+
+| Statement | Example |
+|---|---|
+| an entity | `entity Customer { … }`, or `entity Category` with no attributes |
+| a weak entity (a double rectangle) | `weak entity Line { … }` |
+| a relationship (a diamond) | `relationship Places`, `relationship WorksOn { hours }` |
+| an identifying relationship (a double diamond) | `identifying relationship Has` |
+| an attribute | `name`, then its marks: `id key`; a composite one with its parts in a block: `name { first; last }` |
+| a line | `Customer "1" -- Places == "N" Order`, `Employee "(0,N)" -- Manages : manager` |
+| a group, a note, a style, the hints | as in `diagram free` |
+
+**The marks of an attribute:** `key` (underlined), `partial` (the key of a weak entity: a dashed line under it), `multi` (many values: a double oval), `derived` (computed: a dashed oval).
+
+**The lines:** `--` partial participation (a single line), `==` total participation (a double line). The text next to an entity is its cardinality: `1`, `N`, `M` or another letter, `*`, a number, or `(min,max)`. A role after ` : ` is drawn with the cardinality, at the entity.
+
+**Options of an entity or a relationship:** `style`, `fill`, `stroke`, `text`, `line`. **Of a line:** `style`, `stroke`, `text`, `line`.
+
+**Checks:** a line joins an entity and a relationship; a relationship has two lines or more; a weak entity has an identifying relationship, with `==` on its side, and an identifying relationship joins a weak entity; a weak entity has a `partial` key and the other entities a `key` (warnings); no key on a relationship, no `key` on a weak entity, no `partial` on the others; a key is not `multi` nor `derived`; only a whole composite attribute is a key, and a part has no parts; the cardinality is next to the entity, in one of the forms above, with min not above max.
+
+**Not drawn yet:** specialization and generalization, aggregation.
 
 ## The conversation in the file
 

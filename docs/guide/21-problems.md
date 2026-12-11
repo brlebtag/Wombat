@@ -11,7 +11,7 @@ shop.wombat:1:1 error: the first line must say the kind of diagram, for example:
 The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
 
 ```
-shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical.
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual.
 ```
 
 Use one of the kinds of the list. For a flow chart with any shapes, `diagram free`.
@@ -85,10 +85,10 @@ A UML rule broken (an arrow that UML does not allow between two elements, two in
 ## Databases
 
 ```
-shop.wombat:1:9 error: "diagram db" needs one more word: physical, logical. For example: diagram db physical
+shop.wombat:1:9 error: "diagram db" needs one more word: physical, logical, conceptual. For example: diagram db physical
 ```
 
-A database diagram says which model it is: `diagram db physical` for the tables, `diagram db logical` for the entities.
+A database diagram says which model it is: `diagram db physical` for the tables, `diagram db logical` for the entities, `diagram db conceptual` for the idea, in Chen's notation.
 
 ```
 shop.wombat:12:1 error: in a physical model, the lines come from the foreign keys. Add a column that points to the other table: customer_id bigint not null fk=customers.id
@@ -106,7 +106,13 @@ After the name, the first word is the type; the words after it are marks. Put a 
 shop.wombat:14:23 warning: orders.total_id points to customers.name, which is not a key. …
 ```
 
-A foreign key holds the key of a row of the other table, so it points to that table's `pk`, or to a column marked `unique`. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
+A foreign key holds the key of a row of the other table, so it points to that table's `pk`, or to a column marked `unique`.
+
+```
+company.wombat:29:10 error: a line joins an entity and a relationship, and Employee and Department are both entities. Put a relationship between them: Employee -- WorksFor -- Department
+```
+
+In Chen's notation, two entities are always joined through a relationship (a diamond): declare it, `relationship WorksFor`, and write the line through it. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
 
 ## The picture is drawn, but…
 

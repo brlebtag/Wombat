@@ -1,0 +1,38 @@
+diagram db conceptual "Shop concepts"
+# The shop at the first level: what it keeps data about, and how those things are related. Run: wombat examples/shop-concepts.wombat
+
+entity Customer {
+  id     key
+  name {
+    first
+    last
+  }
+  email
+  phone  multi
+}
+entity Order {
+  number  key
+  date
+  total   derived
+}
+weak entity Line {
+  position  partial
+  quantity
+}
+entity Product {
+  code  key
+  name
+  price
+}
+entity Category {
+  name  key
+}
+relationship Places
+identifying relationship Has
+relationship Contains
+relationship IsIn
+
+Customer "1" -- Places == "N" Order
+Order "1" -- Has == "N" Line
+Line "N" == Contains -- "1" Product
+Product "N" -- IsIn -- "1" Category

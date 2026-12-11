@@ -1,0 +1,46 @@
+diagram db conceptual "Company"
+# a composite, a multivalued and a derived attribute, a weak entity, a relationship of an entity with itself (two roles)
+
+entity Employee {
+  ssn key
+  name {
+    first
+    last
+  }
+  phone multi
+  age derived
+  salary
+}
+entity Department {
+  number key
+  name
+  locations multi
+}
+entity Project {
+  number key
+  name
+  location
+}
+weak entity Dependent {
+  name partial
+  relation
+  birth_date
+}
+relationship WorksFor
+relationship Manages {
+  start_date
+}
+relationship WorksOn {
+  hours
+}
+relationship Controls
+relationship Supervises
+identifying relationship HasDependent
+
+Employee "N" == WorksFor == "1" Department
+Employee "1" -- Manages == "1" Department
+Employee "M" == WorksOn == "N" Project
+Department "1" -- Controls == "N" Project
+Employee "1" -- Supervises : supervisor
+Employee "N" -- Supervises : supervisee
+Employee "1" -- HasDependent == "N" Dependent

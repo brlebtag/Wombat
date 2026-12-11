@@ -17,7 +17,7 @@
       let len = 0;
       for (let i = 0; i + 1 < points.length; i++) len += Math.sqrt((points[i + 1][0] - points[i][0]) ** 2 + (points[i + 1][1] - points[i][1]) ** 2);
       return {
-        id: e.id, from: e.src, to: e.dst, op: e.op, kind: e.kind, label: e.text || '', ends: [e.srcLabel || '', e.dstLabel || ''],
+        id: e.id, from: e.src, to: e.dst, op: e.op || '--', kind: e.kind, label: e.text || '', ends: [e.srcLabel || '', e.dstLabel || ''],
         line: e.line, points, bends: g.loop ? 0 : Math.max(0, points.length - 2), length: Math.round(len), labelBox: g.label ? box(g.label) : null,
       };
     });

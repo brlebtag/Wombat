@@ -1,7 +1,7 @@
 /* Wombat — the way in: text -> model -> layout -> SVG. The page and the command line both call W.run. */
 (function (W) {
   'use strict';
-  W.version = '0.12.0';
+  W.version = '0.13.0';
 
   // run(text, file, { use }) -> { model, layout, svg, width, height, offset, errors, warnings, stats, lines }
   // With errors there is no picture: the messages say what to change. use: { name: version } (see js/core/talk.js)

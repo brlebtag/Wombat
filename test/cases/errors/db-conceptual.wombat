@@ -1,0 +1,69 @@
+diagram db conceptual "Mistakes"
+# expect: db-conceptual.wombat:29:3 error: a key has one value, kept as it is: "ssn" cannot be multi.
+# expect: db-conceptual.wombat:31:5 error: mark the whole composite attribute, not one of its parts:
+# expect: db-conceptual.wombat:32:5 error: a part has no parts of its own. Write all the parts in one
+# expect: db-conceptual.wombat:36:15 error: "kye" is not a mark of an attribute. Did you mean key? The
+# expect: db-conceptual.wombat:37:10 error: "decimal" is not a mark of an attribute. The marks: key (it
+# expect: db-conceptual.wombat:40:3 error: a weak entity has no key of its own: mark "name" partial.
+# expect: db-conceptual.wombat:43:3 error: partial is the key of a weak entity. Write key, or declare
+# expect: db-conceptual.wombat:47:3 error: a relationship has no key: remove key from "since". Its rows
+# expect: db-conceptual.wombat:56:6 error: "weak" goes before entity: weak entity Dependent { name partial
+# expect: db-conceptual.wombat:57:1 error: a conceptual model has entities and relationships: write entity
+# expect: db-conceptual.wombat:61:14 error: a Chen line is -- (partial participation: some take part)
+# expect: db-conceptual.wombat:66:1 error: "1" is before the first name. Write the cardinality between
+# expect: db-conceptual.wombat:59:10 error: a line joins an entity and a relationship, and Employee and
+# expect: db-conceptual.wombat:60:10 error: two relationships never join each other: WorksFor and Alone
+# expect: db-conceptual.wombat:62:10 error: "lots" is not a cardinality. Write 1, N, M (or another letter),
+# expect: db-conceptual.wombat:63:10 error: in (3,1), the minimum is more than the maximum. Write (min,max):
+# expect: db-conceptual.wombat:64:13 error: "1" is next to the relationship WorksFor. Write the cardinality
+# expect: db-conceptual.wombat:65:13 error: "Departmnt" is not declared. Did you mean Department?
+# expect: db-conceptual.wombat:67:22 error: a weak entity takes part totally in its identifying relationship:
+# expect: db-conceptual.wombat:49:14 error: the relationship "Alone" joins nothing. Join it to two entities:
+# expect: db-conceptual.wombat:51:14 error: the relationship "Single" has one line. A relationship joins
+# expect: db-conceptual.wombat:52:26 error: the identifying relationship "Wrong" joins no weak entity.
+# expect: db-conceptual.wombat:53:13 error: the weak entity "Orphan" needs an identifying relationship
+# expect: db-conceptual.wombat:39:13 warning: the weak entity "Dependent" has no partial key: mark the
+# expect: db-conceptual.wombat:42:8 warning: the entity "Department" has no key: mark the attribute that
+# the mistakes of a conceptual model: marks, keys, lines, cardinalities and the rules of Chen
+entity Employee {
+  ssn key multi
+  name {
+    first key
+    last {
+      initial
+    }
+  }
+  age derived kye
+  salary decimal
+}
+weak entity Dependent {
+  name key
+}
+entity Department {
+  number partial
+}
+entity Room
+relationship WorksFor {
+  since key
+}
+relationship Alone
+identifying relationship Owns
+relationship Single
+identifying relationship Wrong
+weak entity Orphan {
+  number partial
+}
+weak Dependent2
+table Project
+Employee "N" == WorksFor -- "1" Department
+Employee -- Department
+WorksFor -- Alone
+Employee "N" -> WorksFor
+Employee "lots" -- WorksFor
+Employee "(3,1)" -- WorksFor
+Employee -- "1" WorksFor
+Employee -- Departmnt
+"1" Employee -- WorksFor
+Employee "1" -- Owns -- "N" Dependent
+Room "1" -- Single
+Room "1" -- Wrong -- "N" Employee

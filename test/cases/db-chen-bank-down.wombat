@@ -1,0 +1,47 @@
+diagram db conceptual "Bank" direction=down
+# from top to bottom: the ovals go left and right of their entity
+
+entity Bank {
+  code key
+  name
+}
+entity Branch {
+  branch_code key
+  name
+  location
+}
+entity Employee {
+  eid key
+  designation
+  salary
+}
+entity Customer {
+  cid key
+  name
+  address
+  dob
+}
+entity Loan {
+  loan_no key
+  amount
+  rate
+}
+entity Account {
+  acc_no key
+  type
+}
+relationship Has
+relationship Provides
+relationship WorksIn
+relationship Contains
+relationship Holds
+relationship Maintains
+relationship Avails
+
+Bank "1" -- Has == "N" Branch
+Branch "1" -- Provides == "N" Loan
+Employee "N" == WorksIn -- "1" Branch
+Branch "1" -- Contains -- "N" Customer
+Customer "1" -- Holds == "N" Account
+Branch "1" -- Maintains == "N" Account
+Customer "1" -- Avails -- "N" Loan

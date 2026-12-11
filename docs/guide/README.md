@@ -18,7 +18,7 @@ Each chapter uses only what the chapters before it taught.
 | 6 | [UML: who talks to whom](06-uml-interactions.md) | sequence and communication diagrams |
 | 7 | [The studio](07-the-studio.md) | the page: your diagrams in the browser, the views, the themes, folder mode and the shortcuts |
 | 8 | [Talking with Claude in the file](08-talking.md) | remarks, questions, versions and locks, on the page and on the command line |
-| 9 | [Databases: tables and entities](09-databases.md) | the physical and the logical model: tables, columns, keys, and the crow's feet at the ends of the lines |
+| 9 | [Databases: three models](09-databases.md) | the same shop as tables (physical), as entities (logical) and as an idea in Chen's notation (conceptual): keys, crow's feet, diamonds and ovals |
 
 Chapters 4 to 6, and chapter 9, can be read in any order, after the first three.
 

@@ -177,6 +177,13 @@
     return [P[0] + dx * hi, P[1] + dy * hi];
   }
 
+  // the parts of a placed box that are really drawn, for the checks and the end texts: the box itself, or for a
+  // shape with room around it (the ovals of Chen) the pieces it says
+  function solid(n, b) {
+    const S = n && shapes[n.shape];
+    return S && S.solid ? S.solid(n, b) : [b];
+  }
+
   W.shapes = shapes;
-  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, esc, f1, quarter, K };
+  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, solid, esc, f1, quarter, K };
 })(globalThis.Wombat = globalThis.Wombat || {});
