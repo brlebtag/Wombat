@@ -23,6 +23,7 @@ node cli/wombat.js d.wombat --at 120,80          # what is at that point, with t
 node cli/wombat.js d.wombat --diff before.wombat # what changed: boxes and lines, what moved, the numbers
 node cli/wombat.js d.wombat --diff HEAD          # what changed since the last commit (what the user did)
 node cli/wombat.js d.wombat --notes              # the talk: what the user asked for and answered
+node cli/wombat.js d.wombat --link               # a link that opens the diagram on the page: give it to the user
 node cli/wombat.js d.wombat --use side=a -o a.png   # another version, without changing the file
 node cli/wombat.js before.wombat d.wombat --sheet -o compare.png   # the pictures side by side, to look at them together
 node cli/wombat.js d.wombat --use side=all --sheet -o v.png       # every version of side, side by side

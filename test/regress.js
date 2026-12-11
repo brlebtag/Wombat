@@ -141,6 +141,10 @@ if (!only.length || only.some((o) => 'link'.includes(o))) {
   let msg = '';
   try { L.decodeSync('AAAA'); } catch (e) { msg = e.message; }
   if (!/broken/.test(msg)) why.push(`a broken link should say so, it says "${msg}"`);
+  // wombat --link: the link of the file, read back (not compared letter by letter: another Node may pack it otherwise)
+  const cli = spawnSync(process.execPath, [path.join(ROOT, 'cli', 'wombat.js'), 'examples/deploy.wombat', '--link'], { cwd: ROOT, encoding: 'utf8' });
+  const got = L.parse((cli.stdout || '').trim().replace(/^[^#]*/, ''));
+  if (cli.status !== 0 || !got || got.name !== 'deploy' || L.decodeSync(got.data) !== fs.readFileSync(path.join(ROOT, 'examples', 'deploy.wombat'), 'utf8').replace(/\r\n?/g, '\n')) why.push(`wombat --link does not give the code of the file back: ${(cli.stdout || cli.stderr).slice(0, 80)}`);
   if (why.length) fail('link', why.join('\n')); else pass('link');
 }
 const parts = [`${res.ok} ok`];

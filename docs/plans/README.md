@@ -5,12 +5,12 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 ## Still open
 
 - [A flowchart written like code](flowchart-as-code.md): `if`, `else`, `else if`, `while`, `repeat … until` and `for` in a flowchart; the steps in order, names optional, and the same picture, byte for byte, as the long form with boxes and lines. A prototype, then three stages. Written on 11/12/2026, waiting for the go-ahead.
-- [A diagram opened from a link](open-from-a-link.md): as the Ferret's "▶ Tocar na página". `#code=…&name=…` in the address opens a diagram on the page, beside the others; the guide gets a link "▶ Open in the studio" under each picture, checked by `npm test`; later, File › Copy a link and `--link`. Three stages. Written on 11/12/2026, waiting for the go-ahead.
 
 ## Done
 
 The plans whose stages are all done. Each one ends with "How it turned out".
 
+- [A diagram opened from a link](open-from-a-link.md): as the Ferret's "▶ Tocar na página". `#code=…&name=…` in the address opens a diagram on the page, beside the others; the guide gets a link "▶ Open in the studio" under each picture, checked by `npm test`; later, File › Copy a link and `--link`. Three stages, done in 0.45.0 to 0.47.0.
 - [Notes from a deployment diagram in another project](deployment-from-a-project.md): written from ToReplyMe (Wombat 0.30.0). `--check` and `--json` would name the lines that cross, not only count them; and a shorter way to write an environment that holds one artifact. Done: the crossings by name in 0.43.0; the short environment already existed, and the guide shows it (0.44.0).
 - [End texts beside round shapes](round-shapes-and-end-texts.md): what is left of the three limits. An ellipse counts as its whole rectangle, so a text in its empty corner is called on the box; stage 1 gives round shapes their real curve, stage 2 makes more room where a text still does not fit. Stage 1 done in 0.42.0; stage 2 was not needed.
 - [Three limits found while writing the guide](three-limits.md): a warning for an assembly whose interfaces do not match, the end texts of a small use case diagram that fall on the boxes, and two boundary events on one BPMN task drawn on each other. Three stages, done in 0.39.0 to 0.41.0.

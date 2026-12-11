@@ -46,6 +46,8 @@ Options:
                         first, the locked lines that changed (--diff HEAD: the last commit of the file, with git)
   --notes               the conversation in the file: the remarks and answers for Claude, the questions waiting
                         for the user, the versions and the locks
+  --link                print a link that opens the diagram on the page (https://brlebtag.github.io/Wombat/):
+                        the code goes in the link, after the #, and is sent to no server
   --use <name=version>  draw another version than the choose line says (--use tidy=b; more: --use tidy=b,side=a)
   --sheet               one picture with all the others side by side, the name of each under it (needs -o):
                         the files given (.wombat, the .svg pictures of Wombat, or a chapter .md: the pictures
@@ -92,7 +94,7 @@ The usual messages and what to do: docs/guide/problems.md. The words: docs/guide
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'from-sql', 'from-dbml', 'from-plantuml', 'to-sql', 'to-communication', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'from-sql', 'from-dbml', 'from-plantuml', 'to-sql', 'to-communication', 'info', 'json', 'at', 'diff', 'notes', 'link', 'use', 'sheet', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -102,7 +104,7 @@ function readFile(f) {
 
 function main(argv) {
   const files = [];
-  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, notes: false, use: {}, sheet: false, quiet: false };
+  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, notes: false, link: false, use: {}, sheet: false, quiet: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = (what) => { const v = argv[++i]; if (v === undefined) fail(`${a} needs ${what}.`); return v; };
@@ -124,6 +126,7 @@ function main(argv) {
     else if (a === '--at') o.at = val('a point or a name: --at 120,80 or --at Order');
     else if (a === '--diff') o.diff = val('the old file: --diff old.wombat');
     else if (a === '--notes') o.notes = true;
+    else if (a === '--link') o.link = true;
     else if (a === '--use') {
       for (const p of val('a name and a version: --use tidy=b').split(',')) {
         const m = /^([\w-]+)=([\w-]+)$/.exec(p);
@@ -145,11 +148,11 @@ function main(argv) {
   if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
   if (o.crop && ext !== '.png') fail('--crop cuts a piece of the PNG: add -o piece.png');
   if (o.time && !o.check) fail('--time says how long the check took: add --check (wombat file.wombat --check --time)');
-  const report = o.info || o.json || o.notes || o.at !== null || o.diff !== null;
+  const report = o.info || o.json || o.notes || o.link || o.at !== null || o.diff !== null;
   const all = Object.keys(o.use).filter((k) => o.use[k] === 'all');
   if (o.sheet) {
     if (!o.out) fail('--sheet writes one picture: add -o sheet.png (or sheet.svg)');
-    if (report || o.check) fail('--sheet draws the pictures side by side: it does not go with --check, --info, --json, --at, --diff or --notes');
+    if (report || o.check) fail('--sheet draws the pictures side by side: it does not go with --check, --info, --json, --at, --diff, --notes or --link');
     return sheet(files, o, ext, all);
   }
   if (all.length) fail(`--use ${all[0]}=all draws every version, side by side: add --sheet -o versions.png`);
@@ -159,6 +162,8 @@ function main(argv) {
     if (text === null) { bad++; continue; }
     const r = W.run(text, f, { use: o.use, time: o.time });
     for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
+    // --link: the code in a link to the page, also with errors (to show someone the problem)
+    if (o.link) console.log(W.link.encodeSync(text, path.basename(f).replace(/\.wombat$/i, '')));
     // --json: a program that calls Wombat (the Weasel) gets its answer in JSON, the errors too
     const said = (list) => list.map((d) => ({ file: d.file, line: d.line, col: d.col, text: d.msg }));
     if (r.errors.length) { if (o.json) console.log(JSON.stringify({ file: f, version: W.version, errors: said(r.errors), warnings: said(r.warnings) }, null, 1)); bad++; continue; }
@@ -203,7 +208,7 @@ function fromFiles(files, o) {
   const what = `--from-${o.from}`;
   if (o.out && files.length > 1) fail(`-o works with one file only. Without -o, each ${o.from === "plantuml" ? "PlantUML" : o.from.toUpperCase()} file gets its .wombat next to it.`);
   if (o.out && path.extname(o.out).toLowerCase() !== '.wombat') fail(`${what} writes a diagram: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.wombat`);
-  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes) fail(`${what} writes a .wombat: check it after, with wombat file.wombat --check`);
+  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.link) fail(`${what} writes a .wombat: check it after, with wombat file.wombat --check`);
   let bad = 0;
   for (const f of files) {
     const text = readFile(f);
@@ -227,7 +232,7 @@ function fromFiles(files, o) {
 function toSqlFiles(files, o) {
   if (files.length > 1) fail('--to-sql writes the SQL of one diagram: give one file.');
   if (o.out && path.extname(o.out).toLowerCase() !== '.sql') fail(`--to-sql writes SQL: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.sql`);
-  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.from) fail('--to-sql writes SQL: it does not go with the other options, except -o.');
+  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.link || o.from) fail('--to-sql writes SQL: it does not go with the other options, except -o.');
   const f = files[0];
   const text = readFile(f);
   if (text === null) return 1;
@@ -247,7 +252,7 @@ function toSqlFiles(files, o) {
 function toCommFiles(files, o) {
   if (files.length > 1) fail('--to-communication writes the diagram of one file: give one file.');
   if (o.out && path.extname(o.out).toLowerCase() !== '.wombat') fail(`--to-communication writes a diagram: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.wombat`);
-  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.from || o.toSql) fail('--to-communication writes a diagram: it does not go with the other options, except -o.');
+  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.link || o.from || o.toSql) fail('--to-communication writes a diagram: it does not go with the other options, except -o.');
   const f = files[0];
   const text = readFile(f);
   if (text === null) return 1;

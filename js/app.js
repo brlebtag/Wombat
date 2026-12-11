@@ -639,6 +639,8 @@
       { label: 'Download the picture as PNG', icon: 'png', key: 'Ctrl+Shift+S', run: () => downloadPic(true) },
       { label: 'Download the code (.wombat)', icon: 'code', run: downloadCode },
       { label: 'Download all as .zip', icon: 'zip', run: downloadZip },
+      '-',
+      { label: 'Copy a link to this diagram', icon: 'link', run: copyLink },
     ] },
     { label: 'Edit', items: [
       { label: 'Undo', icon: 'undo', key: 'Ctrl+Z', run: () => undo(false) },
@@ -853,6 +855,15 @@
     note(`"${name}" opened from the link, beside your diagrams.`);
   }
   window.addEventListener('hashchange', () => { openLink(location.hash); });
+  // File › Copy a link: the code of the diagram in a link to this page (on the disk, to the page on GitHub Pages)
+  async function copyLink() {
+    const page = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : W.link.PAGE;
+    const name = current().name.replace(/\.wombat$/i, '').split('/').pop();
+    let url;
+    try { url = await W.link.encode(code.value, name, page); } catch (e) { note(`No link: ${e.message}.`, true); return; }
+    try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copy the link (Ctrl+C):', url); return; }
+    note(`The link to "${name}" is copied (${url.length} letters). The code goes in the link, and no server keeps it.`);
+  }
 
   // ---- start ----
   (async function start() {

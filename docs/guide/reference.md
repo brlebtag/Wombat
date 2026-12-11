@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.46.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.47.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -106,6 +106,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--diff <old.wombat>` | boxes and lines added or removed, the boxes that moved (by their centers), and the numbers before and after; first, the locked lines that changed or went away |
 | `--diff HEAD` | the same, against the file in the last commit (it needs git, and the file in a commit) |
 | `--notes` | the conversation: what is for Claude (open remarks, answers), what waits for the user (questions, remarks done), the versions and the locked lines |
+| `--link` | prints a link that opens the diagram on the page; the code goes in the link, after the `#`, and no server keeps it. It is printed also when the file has errors, to show someone the problem |
 | `--use <name=version>` | draws another version than the `choose` line says, without changing the file (`--use side=a`; more than one: `--use side=a,tidy=b`). With `--sheet`, `--use side=all` draws every version of `side` |
 | `--sheet` | one picture (`-o sheet.png` or `.svg`) with the others side by side, the name of each under it: the `.wombat` files given, the `.svg` pictures that Wombat wrote, and the pictures a chapter of the guide shows (`start/02-checking.md`). Rows of up to 1600 pixels |
 | `-q`, `--quiet` | prints only errors and warnings |
