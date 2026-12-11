@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wombat: checks of the page</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 16px 20px; color: #1c2330; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 4px 0 10px; max-width: 900px; }
+  #result { font-weight: bold; margin: 10px 0; }
+  #steps { list-style: none; padding: 0; margin: 0 0 12px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  #steps li { padding: 2px 0; white-space: pre-wrap; }
+  .ok { color: #1e7d32; } .bad { color: #c0392b; } .why { color: #3d4654; display: block; margin-left: 4.5em; }
+  iframe { width: 1200px; height: 760px; border: 1px solid #c7ced8; }
+</style>
+</head>
+<body>
+<h1>Wombat: checks of the page</h1>
+<p>The buttons of the studio that write in the code, pressed one by one, each on its own small diagram. Every step compares the code after the click with the code it should be. Open this page through <code>npm run web</code> (<code>http://localhost:5321/test/page.html</code>), not from the disk, and not with <code>--dir</code>. Your diagrams of this address are kept aside while it runs, and put back at the end.</p>
+<div id="result">Starting…</div>
+<ol id="steps"></ol>
+<iframe id="frame" title="The studio, being checked"></iframe>
+<script>
+'use strict';
+/* How to add a step: { name, code, act, want }. code is the diagram the step starts from (without code, it starts
+   from the code the step before left); act presses something in the studio (press, answer, drag, rightClick, undo);
+   want is the whole code after it. The steps run in order, in the studio inside the frame. */
+const head = (lines) => lines.join('\n') + '\n';
+const VERSIONS = (last) => head(['diagram free', 'version side:a {', '  node a "A"', '}', 'version side:b {', '  node a "A" shape=cloud', '}', last]);
+const STEPS = [
+  { name: 'Looks good deletes a remark that Claude did',
+    code: head(['diagram free', 'a -> b', 'remark "Too far apart" on a, b done="moved b"']),
+    act: () => press('ok'),
+    want: head(['diagram free', 'a -> b']) },
+  { name: 'Ctrl+Z brings the remark back',
+    act: () => undo(),
+    want: head(['diagram free', 'a -> b', 'remark "Too far apart" on a, b done="moved b"']) },
+  { name: 'Not yet takes done out',
+    code: head(['diagram free', 'a -> b', 'remark "Too far apart" on a, b done="moved b"']),
+    act: () => press('again'),
+    want: head(['diagram free', 'a -> b', 'remark "Too far apart" on a, b']) },
+  { name: 'Yes answers a question',
+    code: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b']),
+    act: () => press('yes'),
+    want: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b answer=yes']) },
+  { name: 'No goes before a # comment',
+    code: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b # for the review']),
+    act: () => press('no'),
+    want: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b answer=no # for the review']) },
+  { name: 'Answer… writes the answer in quotes',
+    code: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b']),
+    act: () => answer('only if it fits'),
+    want: head(['diagram free', 'a -> b', 'ask "Should b go right?" on b answer="only if it fits"']) },
+  { name: 'A version button writes use=',
+    code: VERSIONS('choose side a b use=b'),
+    act: () => press('use', 'a'),
+    want: VERSIONS('choose side a b use=a') },
+  { name: 'A locked choose does not change',
+    code: VERSIONS('choose side a b use=b lock'),
+    act: () => press('use', 'a'),
+    want: VERSIONS('choose side a b use=b lock') },
+  { name: 'Dragging a box beside another writes a place line',
+    code: head(['diagram free', 'a -> b', 'a -> c']),
+    act: () => drag('c', 'left of', 'b'),
+    want: head(['diagram free', 'a -> b', 'a -> c', 'place c left of b']) },
+  { name: 'Dragging again changes that line, and keeps its comment',
+    code: head(['diagram free', 'a -> b', 'a -> c', 'place c left of b # near b']),
+    act: () => drag('c', 'right of', 'b'),
+    want: head(['diagram free', 'a -> b', 'a -> c', 'place c right of b # near b']) },
+  { name: 'A locked place line does not change',
+    code: head(['diagram free', 'a -> b', 'a -> c', 'place c left of b lock']),
+    act: () => drag('c', 'right of', 'b'),
+    want: head(['diagram free', 'a -> b', 'a -> c', 'place c left of b lock']) },
+  { name: 'Right-click a box: a remark on it',
+    code: head(['diagram free', 'a -> b']),
+    act: () => rightClick('b', 'A remark on b', 'Should be bigger'),
+    want: head(['diagram free', 'a -> b', 'remark "Should be bigger" on b']) },
+];
+
+const frame = document.getElementById('frame'), resultEl = document.getElementById('result'), stepsEl = document.getElementById('steps');
+const BACKUP = 'wombat-test.backup'; // the diagrams of this address, while the checks run
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const win = () => frame.contentWindow, doc = () => frame.contentDocument;
+const $ = (sel) => doc().querySelector(sel);
+const code = () => $('#code');
+const DRAWN = 450; // the studio draws 250 ms after a change: wait a little more
+
+// ---- your diagrams: kept aside, put back ----
+function keepAside() {
+  if (localStorage.getItem(BACKUP) !== null) putBack(); // a run that did not finish
+  const keep = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('wombat.')) keep[k] = localStorage.getItem(k); }
+  localStorage.setItem(BACKUP, JSON.stringify(keep));
+  for (const k of Object.keys(keep)) localStorage.removeItem(k);
+  localStorage.setItem('wombat.projects', JSON.stringify({ v: 1, cur: 't1', list: [{ id: 't1', name: 'Checks', text: 'diagram free\n' }] }));
+  localStorage.setItem('wombat.layout', 'split');
+}
+function putBack() {
+  const raw = localStorage.getItem(BACKUP);
+  if (raw === null) return;
+  const keep = JSON.parse(raw);
+  for (const k of Object.keys(localStorage)) if (k.startsWith('wombat.')) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(keep)) localStorage.setItem(k, v);
+  localStorage.removeItem(BACKUP);
+}
+
+// ---- what a step can do in the studio ----
+async function setCode(text) {
+  const c = code();
+  c.focus();
+  c.value = text;
+  c.setSelectionRange(text.length, text.length);
+  c.dispatchEvent(new (win().Event)('input', { bubbles: true }));
+  await sleep(DRAWN);
+}
+async function press(what, v) {
+  const b = $(`#talkList button[data-do="${what}"]${v ? `[data-v="${v}"]` : ''}`);
+  if (!b) throw new Error(`there is no button "${what}${v ? ' ' + v : ''}" in the list Talk with Claude`);
+  b.click();
+  await sleep(DRAWN);
+}
+async function withPrompt(reply, run) {
+  const w = win(), real = w.prompt;
+  w.prompt = () => reply;
+  try { await run(); } finally { w.prompt = real; }
+}
+const answer = (text) => withPrompt(text, () => press('answer'));
+async function undo() {
+  code().focus();
+  doc().execCommand('undo');
+  await sleep(DRAWN);
+}
+const boxOf = (id) => Array.prototype.find.call(doc().querySelectorAll('#pic g[data-id]'), (g) => g.dataset.id === id);
+// drags the box id beside the box to, on that side, with the events of a mouse
+async function drag(id, side, to) {
+  const a = boxOf(id), b = boxOf(to);
+  if (!a || !b) throw new Error(`the picture has no box ${a ? to : id}`);
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  const x0 = ra.left + ra.width / 2, y0 = ra.top + ra.height / 2;
+  const gap = 10, cy = rb.top + rb.height / 2, cx = rb.left + rb.width / 2;
+  const [x1, y1] = side === 'left of' ? [rb.left - ra.width / 2 - gap, cy] : side === 'right of' ? [rb.right + ra.width / 2 + gap, cy]
+    : side === 'above' ? [cx, rb.top - ra.height / 2 - gap] : [cx, rb.bottom + ra.height / 2 + gap];
+  const pic = $('#pic'), P = win().PointerEvent;
+  const fire = (el, type, x, y) => el.dispatchEvent(new P(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+  fire(doc().elementFromPoint(x0, y0) || a, 'pointerdown', x0, y0);
+  for (let i = 1; i <= 4; i++) { fire(pic, 'pointermove', x0 + ((x1 - x0) * i) / 4, y0 + ((y1 - y0) * i) / 4); await sleep(20); }
+  fire(pic, 'pointerup', x1, y1);
+  await sleep(DRAWN);
+}
+// a right click on a box, then the row of the menu that starts with label (it asks for a text: reply)
+async function rightClick(id, label, reply) {
+  const g = boxOf(id);
+  if (!g) throw new Error(`the picture has no box ${id}`);
+  const r = g.getBoundingClientRect();
+  g.dispatchEvent(new (win().MouseEvent)('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  await sleep(50);
+  const row = Array.prototype.find.call(doc().querySelectorAll('.menu-pop .mi'), (m) => m.textContent.trim().startsWith(label));
+  if (!row) throw new Error(`the menu of the right click has no row "${label}…"`);
+  await withPrompt(reply, async () => { row.click(); await sleep(DRAWN); });
+}
+
+// ---- the run ----
+const shown = (s) => s.replace(/\n/g, '⏎\n').split('\n').map((l) => '    ' + l).join('\n');
+async function run() {
+  if (location.protocol === 'file:') { resultEl.innerHTML = '<span class="bad">Open this page through npm run web (http://localhost:5321/test/page.html): from the disk, it cannot look inside the studio.</span>'; return; }
+  try {
+    const r = await fetch('/__dir/info', { cache: 'no-store' });
+    if (r.ok && (await r.json()).dir) { resultEl.innerHTML = '<span class="bad">This server is in folder mode (--dir): the checks would write into your files. Run npm run web without --dir.</span>'; return; }
+  } catch (e) { /* no server of Wombat: it is not folder mode */ }
+  keepAside();
+  window.addEventListener('pagehide', putBack);
+  let ok = 0, bad = 0;
+  try {
+    frame.src = '../index.html';
+    await new Promise((r) => frame.addEventListener('load', r, { once: true }));
+    await sleep(DRAWN);
+    win().confirm = () => true;
+    for (const [i, s] of STEPS.entries()) {
+      const li = document.createElement('li');
+      stepsEl.appendChild(li);
+      let have, why = '';
+      try {
+        if (s.code !== undefined) await setCode(s.code);
+        await s.act();
+        have = code().value;
+        if (have !== s.want) why = `the code should be:\n${shown(s.want)}\n  it is:\n${shown(have)}`;
+      } catch (e) { why = e.message; }
+      if (why) { bad++; li.innerHTML = `<span class="bad">FAILED</span> ${i + 1}. ${s.name}<span class="why"></span>`; li.querySelector('.why').textContent = why; }
+      else { ok++; li.innerHTML = `<span class="ok">ok</span>     ${i + 1}. ${s.name}`; }
+    }
+  } finally {
+    putBack();
+  }
+  resultEl.innerHTML = bad ? `<span class="bad">${ok} ok, ${bad} failed</span>` : `<span class="ok">${ok} ok</span>`;
+  document.title = `Wombat page checks: ${ok} ok${bad ? `, ${bad} failed` : ''}`;
+}
+run();
+</script>
+</body>
+</html>

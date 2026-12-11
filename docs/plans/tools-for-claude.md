@@ -62,3 +62,14 @@ Built on 10/12/2026.
 - **Checked on the 20 cases that have expect lines:** the tool put them back in the same places, with the same line numbers, and found every message the same. Only the length of the lines changed (they are cut at the first space after 90 letters), and the 79 tests passed with them. The cases in git keep their old lines; there is no reason to change them.
 
 The danger is the one of `npm run test:update`: accepting a wrong message. So the tool prints them all, and the reference says to read them before the commit.
+
+## How it turned out: 3, the checks of the page (0.11.0)
+
+Built on 10/12/2026, as a small start, after the user's "go ahead" for one.
+
+- **`test/page.html`**, opened through `npm run web` (`http://localhost:5321/test/page.html`), loads the studio in a frame and runs 12 steps. Each step starts from a small diagram, presses one thing, and compares the whole code after it with the code it should be. The steps: Looks good, Ctrl+Z after it, Not yet, Yes, No (before a `# comment`), Answer…, a version button, a locked `choose`, a drag that writes `place`, a drag that changes it and keeps its comment, a locked `place` line, and a right click with its remark. The page says "12 ok" at the top and in its title, so Claude reads one line.
+- **The events are made up, and say so:** a drag is a pointer down, four moves and a pointer up; `prompt` is replaced for the step that needs it, and put back. A step is a few lines (`{ name, code, act, want }`), so a new button gets a new step.
+- **Your diagrams are safe:** the diagrams of that address go aside before the run and come back at the end (also when a step fails, and after a run that did not finish, the next run puts them back first). It does not run from the disk (it cannot look inside the studio), nor with `--dir`, where it would write into your files.
+- **Checked:** 12 ok in about 11 seconds. With the lock check of `writeHint` taken out on purpose, step 11 failed and showed the locked line replaced (and its `lock` gone); with it back, 12 ok. The two keys of the diagrams were the same, byte for byte, after each run. Through a server with `--dir`, the page refused to run, and the file of the folder did not change.
+
+**Still open:** it does not run in `npm test` (Node has no browser, and the page gets no dependencies). The steps cover the buttons that write in the code; the menus, the views and the themes have no step yet.
