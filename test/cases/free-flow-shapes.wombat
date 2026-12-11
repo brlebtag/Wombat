@@ -1,0 +1,29 @@
+diagram free "The shapes of a flowchart" direction=right
+
+group a "Data" {
+  node n1 "data" shape=parallelogram
+  node n2 "documents" shape=documents
+  node n3 "manual input" shape=slanted
+  node n4 "display" shape=display
+}
+group b "Steps" {
+  node m1 "manual operation" shape=trapezoid
+  node m2 "predefined" shape=subroutine
+  node m3 "delay" shape=delay
+  node m4 "loop start" shape=loopstart
+  node m5 "loop end" shape=loopend
+}
+group c "Stores" {
+  node s1 "stored data" shape=stored
+  node s2 "internal storage" shape=internal
+  node s3 "direct access" shape=drum
+}
+group d "Joins" {
+  node j1 "page 2" shape=offpage
+  node j2 "" shape=triangle
+  node j3 "" shape=orjunction
+  node j4 "" shape=sumjunction
+  node j5 "" shape=parallel
+  node j6 "a comment" shape=bracket
+}
+n1 -> m1 -> s1 -> j1

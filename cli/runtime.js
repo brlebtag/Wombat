@@ -5,7 +5,7 @@ const path = require('path');
 
 const MODULES = [
   'text/inter', 'text/text', 'core/read', 'core/colors', 'core/common', 'core/talk', 'free/free', 'uml/structure', 'uml/behavior',
-  'layout/nsimplex', 'layout/layered', 'render/shapes', 'uml/draw', 'uml/draw-behavior', 'db/draw-db', 'db/draw-chen', 'uml/sequence', 'uml/communication', 'db/db', 'db/chen', 'layout/place', 'render/svg', 'text/inter-outlines', 'render/raster', 'render/sheet', 'render/png', 'check', 'report', 'wombat',
+  'layout/nsimplex', 'layout/layered', 'render/shapes', 'uml/draw', 'uml/draw-behavior', 'db/draw-db', 'db/draw-chen', 'flow/draw-flow', 'uml/sequence', 'uml/communication', 'db/db', 'db/chen', 'flow/flowchart', 'layout/place', 'render/svg', 'text/inter-outlines', 'render/raster', 'render/sheet', 'render/png', 'check', 'report', 'wombat',
 ];
 
 if (!globalThis.Wombat || !globalThis.Wombat.run) {

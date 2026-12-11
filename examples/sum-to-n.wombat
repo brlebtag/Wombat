@@ -1,0 +1,18 @@
+diagram flowchart "Sum from 1 to n"
+# An algorithm of a first programming class: read n, add 1 + 2 + … + n, show the sum.
+# Run: wombat examples/sum-to-n.wombat
+
+start
+manual input readN "Read n"
+process init "sum = 0, i = 1"
+decision more "i <= n?"
+process add "sum = sum + i"
+process next "i = i + 1"
+display show "Show sum"
+end
+
+start -> readN -> init -> more
+more -> add : yes
+add -> next -> more
+more -> show : no
+show -> end

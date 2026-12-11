@@ -1,0 +1,25 @@
+diagram flowchart "An invoice"
+
+lane Customer {
+  start
+  manual input order "Fill in the order"
+  document invoice "Invoice"
+  end paid "Paid"
+}
+lane Shop {
+  process check "Check the order"
+  decision ok "In stock?"
+  database stock "Stock"
+  predefined bill "Make the invoice"
+  delay wait "Wait for the payment"
+  process cancel "Cancel"
+  end cancelled "Cancelled"
+}
+
+start -> order -> check -> ok
+stock -> check
+ok -> bill : yes
+ok -> cancel : no
+cancel -> cancelled
+bill -> invoice -> wait -> paid
+note "Read from the database." on check

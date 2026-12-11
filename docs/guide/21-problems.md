@@ -11,10 +11,10 @@ shop.wombat:1:1 error: the first line must say the kind of diagram, for example:
 The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
 
 ```
-shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual.
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual, flowchart.
 ```
 
-Use one of the kinds of the list. For a flow chart with any shapes, `diagram free`.
+Use one of the kinds of the list. For the steps of an algorithm, `diagram flowchart`; for any shapes, `diagram free`.
 
 ## Texts, labels and blocks
 
@@ -113,6 +113,20 @@ company.wombat:29:10 error: a line joins an entity and a relationship, and Emplo
 ```
 
 In Chen's notation, two entities are always joined through a relationship (a diamond): declare it, `relationship WorksFor`, and write the line through it. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
+
+## Flowcharts
+
+```
+sum.wombat:14:1 error: each way out of the decision "more" says its answer, after " : ": more -> add : yes
+```
+
+A decision is a question, and each line that leaves it is one answer. Write the answer after ` : `, and give each line its own answer.
+
+```
+sum.wombat:7:9 warning: from "next", no way leads to an end: a loop with no way out, or a line missing.
+```
+
+The flow can go round and round but never reach `end`. Usually a decision in the loop has lost the line of its other answer: `more -> show : no`. The [flowchart chapter](10-flowcharts.md#what-wombat-checks) lists every check.
 
 ## The picture is drawn, but…
 

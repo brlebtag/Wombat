@@ -81,7 +81,7 @@ The other directions are `down` (the default), `up` and `left`.
 Change `shape=cylinder` to `shape=cylindr` and draw again:
 
 ```
-deploy.wombat:3:17 error: shape=cylindr is not known. Did you mean shape=cylinder? Use one of: box, rounded, pill, ellipse, circle, diamond, hexagon, cylinder, cloud, document, person, queue, folder, note.
+deploy.wombat:3:17 error: shape=cylindr is not known. Did you mean shape=cylinder? Use one of: box, rounded, pill, ellipse, circle, diamond, hexagon, cylinder, cloud, document, person, queue, folder, note, parallelogram, documents, slanted, trapezoid, display, subroutine, delay, stored, internal, drum, loopstart, loopend, offpage, triangle, orjunction, sumjunction, parallel, bracket.
 ```
 
 Every message says the file, the line and the column (`3:17`: line 3, the 17th letter), and what to do. With an error there is no picture: fix the line and draw again. On the page, the line gets a red mark, the message is under the code (a click goes to the line), and the last good picture stays, faded.

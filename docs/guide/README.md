@@ -19,8 +19,9 @@ Each chapter uses only what the chapters before it taught.
 | 7 | [The studio](07-the-studio.md) | the page: your diagrams in the browser, the views, the themes, folder mode and the shortcuts |
 | 8 | [Talking with Claude in the file](08-talking.md) | remarks, questions, versions and locks, on the page and on the command line |
 | 9 | [Databases: three models](09-databases.md) | the same shop as tables (physical), as entities (logical) and as an idea in Chen's notation (conceptual): keys, crow's feet, diamonds and ovals |
+| 10 | [Flowcharts and business processes](10-flowcharts.md) | the steps of an algorithm: start, process, decision, data, documents, lanes, and what Wombat checks |
 
-Chapters 4 to 6, and chapter 9, can be read in any order, after the first three.
+Chapters 4 to 6, 9 and 10 can be read in any order, after the first three.
 
 ## To look things up
 

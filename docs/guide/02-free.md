@@ -44,6 +44,8 @@ k -> l -> m -> n
 
 ![Three rows of boxes, each with the name of its shape: box, rounded, pill, ellipse, circle; diamond, hexagon, cylinder, cloud, document; person, queue, folder, note](img/free-shapes.svg)
 
+The symbols of a flowchart are shapes too: `parallelogram`, `documents`, `slanted`, `trapezoid`, `display`, `subroutine`, `delay`, `stored`, `internal`, `drum`, `loopstart`, `loopend`, `offpage`, `triangle`, `orjunction`, `sumjunction`, `parallel`, `bracket`. The [flowchart chapter](10-flowcharts.md#the-symbols) shows what each one means; for a real flowchart, `diagram flowchart` also checks it.
+
 A name used in a line without a `node` line becomes a plain box. A `node` line after the line that used the name is fine: the declaration wins.
 
 ## Lines

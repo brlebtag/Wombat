@@ -215,3 +215,32 @@ As in the UML diagrams, one line symbol means what BPMN says between those two e
 - Abrantes Araújo Silva Filho, [Símbolos em Fluxogramas: Guia Simplificado](https://disciplinas.uvv.br/assets/disciplinas/fundcomp/guia_rapido_fluxograma.pdf) (UVV, 2021): the symbols of ANSI X3.5 and ISO 5807 for data, processing, decisions, loops and connectors, with what each means.
 - OMG, [Business Process Model and Notation](https://www.omg.org/spec/BPMN): the standard, version 2.0.2, January 2014.
 - Lucid, [Símbolos e notação para fluxogramas](https://lucid.co/pt/diagrama/fluxograma/simbologia): the common symbols and the additional ones, and the advice that most charts need only a few.
+
+## How it turned out
+
+### Stage 0: the prototype
+
+A sheet of the 18 new shapes, and three flowcharts going down (in `.claude/prototypes/flow/`):
+
+| Flowchart | Size | Crossings | Bends | Overlaps, texts on things |
+|---|---|---|---|---|
+| the sum from 1 to n (a loop) | 285×529 | 0 | 8 | 0 |
+| a grade from a score (three decisions in a chain) | 522×665 | 0 | 12 | 0 |
+| an invoice (two lanes, a database, a comment) | 651×749 | 0 | 14 | 0 |
+| the sum, going right | 785×170 | 0 | 8 | 0 |
+
+Each takes well under a tenth of a second. What the pictures decided:
+
+- **The main path:** with every line of the same weight, the decision put both answers to the sides, and the chain of decisions drifted. Now the first way out of a decision weighs 3 (unless the line says `weight=`): the first answer goes straight down, the others to the side. The grade chart became a clean staircase.
+- **The stores of data are not steps:** a database read by a step has no line from the start. The checks of reach (from the start, to an end) leave the stores out, and they may have several lines out.
+- **The comment** is an open bracket with a dashed line, the symbol of ISO 5807, not the note of free.
+- **`start` and `end` alone:** both may be written with no name (their name is the word). A chart with two ends names them.
+
+### Stage 1: the flowchart (0.15.0)
+
+As the plan says, with the 25 words of the symbols, the lines `a -> b : answer`, the lanes (drawn as the partitions of an activity), `note … on`, groups, styles and hints. The shapes are in `js/flow/draw-flow.js` and are also `shape=` values of `diagram free`; the language is `js/flow/flowchart.js`. The checks: each box declared once with its symbol, with did-you-mean; nothing into a start, nothing out of an end; a decision with two ways out or more, each with its answer, all different; once there is a lane, every box in one. Warnings: two ways out of a box that is not a decision, more than one start, a box the start never reaches, a box with no way to an end, a connector with no partner.
+
+- A connector passes the flow on to the other connector with its text, for the checks of reach.
+- Lanes inside lanes give an error ("not drawn yet"): they come with the lanes inside a pool of BPMN.
+- The new chapter of the guide is "Flowcharts and business processes" (`docs/guide/10-flowcharts.md`); BPMN will be its second half.
+- The message for an unknown `shape=` now lists the new shapes too (one test reference changed for that). No picture of before changed.

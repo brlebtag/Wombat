@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.14.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.15.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -33,6 +33,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `db conceptual` | entities, weak entities, relationships (diamonds), attributes in ovals, in Chen's notation (goes right by default; `attributes=inside` lists the attributes in the box) |
 | `db physical` | the tables of a database: columns with types, keys, defaults, indexes; a line for each foreign key (goes right by default) |
 | `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
+| `flowchart` | the steps of an algorithm or a process, with the symbols of ISO 5807: start, process, decision, data, documents…; lanes (goes down by default) |
 
 ## diagram free
 
@@ -243,6 +244,28 @@ The idea of a database, in Peter Chen's notation ([the chapter](09-databases.md#
 **A specialization:** `disjoint` (the default, `d`) or `overlapping` (`o`); `partial` (the default, a single line) or `total` (a double line); `by=` the attribute of the superclass that says the kind, with each value after its kind. One kind alone has no circle. Its lines take `style`, `stroke`, `text`, `line`. Checks: declared entities, no relationship, no weak entity as a kind, no circles, a kind once per superclass, `by=` an attribute of the superclass, different values; warnings for an inherited attribute written again, `disjoint` with one kind, and two superclasses with different keys.
 
 **Not drawn yet:** union types, aggregation.
+
+## diagram flowchart
+
+The steps of an algorithm or a process ([the chapter](10-flowcharts.md)). It goes down unless the first line says `direction=`.
+
+| Statement | Example |
+|---|---|
+| a box: the word of its symbol, a name, its text | `process add "sum = sum + i"`, `decision more "i <= n?"` |
+| a start, an end (the name may be left out) | `start`, `end`, `end done "Done"` |
+| a line (an arrow) | `a -> b`, `a -> b -> c` |
+| an answer of a decision | `more -> add : yes` |
+| a lane | `lane Customer "The customer" { … }` (once there is a lane, every box goes in one) |
+| a comment | `note "i counts the turns." on add` |
+| a group, a style, the hints | as in `diagram free` |
+
+**The words of the symbols:** `start`, `end`, `process`, `decision`, `data`, `document`, `documents`, `manual input`, `manual operation`, `display`, `predefined`, `preparation`, `delay`, `database`, `stored data`, `internal storage`, `direct access`, `loop start`, `loop end`, `connector`, `page`, `merge`, `or`, `junction`, `parallel`.
+
+**Options of a box, a lane or a note:** `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`. **Of a line:** the same, and `weight` (the first answer of a decision weighs 3, so it goes straight).
+
+**Checks:** each box declared once, with its symbol; nothing into a start, nothing out of an end; a decision with two ways out or more, each with its answer, all different. Warnings: two ways out of a box that is not a decision, more than one start, a box the start never reaches, a box with no way to an end (the stores of data are not checked), a connector with no partner.
+
+**Not drawn yet:** lanes inside lanes.
 
 ## The conversation in the file
 

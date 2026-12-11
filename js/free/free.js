@@ -5,7 +5,9 @@
   'use strict';
   const { parseOp, isId, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
 
-  const SHAPES = ['box', 'rounded', 'pill', 'ellipse', 'circle', 'diamond', 'hexagon', 'cylinder', 'cloud', 'document', 'person', 'queue', 'folder', 'note'];
+  const SHAPES = ['box', 'rounded', 'pill', 'ellipse', 'circle', 'diamond', 'hexagon', 'cylinder', 'cloud', 'document', 'person', 'queue', 'folder', 'note',
+    // the shapes of a flowchart (js/flow/draw-flow.js)
+    'parallelogram', 'documents', 'slanted', 'trapezoid', 'display', 'subroutine', 'delay', 'stored', 'internal', 'drum', 'loopstart', 'loopend', 'offpage', 'triangle', 'orjunction', 'sumjunction', 'parallel', 'bracket'];
   const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
   const NODE_OPTS = Object.assign({ shape: SHAPES }, LOOK);
   const GROUP_OPTS = Object.assign({}, LOOK);

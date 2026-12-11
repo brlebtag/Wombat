@@ -18,11 +18,13 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](03-checking.md) |
 | **crow's foot** | the symbols at the ends of a line in a database diagram: a bar is one, a circle zero, the foot many. [Databases](09-databases.md#the-lines-and-their-ends) |
 | **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](20-reference.md#the-first-line) |
+| **decision** | in a flowchart, a question drawn as a diamond, with a line for each answer: `more -> add : yes`. [Flowcharts](10-flowcharts.md) |
 | **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](01-first-diagram.md#left-to-right) |
 | **disjoint** | in a specialization, an entity is of one kind only: `d` in the circle. The other way is **overlapping** (`o`). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](08-talking.md#a-remark-you-to-claude) |
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](02-free.md#lines) |
 | **entity** | a thing a database keeps data about: `entity Customer { … }`, in a logical or a conceptual model. [Databases](09-databases.md#a-logical-model) |
+| **flowchart** | the steps of an algorithm or a process, in order, with the symbols of ISO 5807: `diagram flowchart`. [Flowcharts](10-flowcharts.md) |
 | **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](21-problems.md) |
 | **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](07-the-studio.md#folder-mode-working-with-claude) |
 | **foreign key** | a column that holds the key of a row of another table: `customer_id bigint fk=customers.id`. Each one is a line. [Databases](09-databases.md#the-lines-and-their-ends) |
@@ -54,7 +56,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](07-the-studio.md) |
 | **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](02-free.md#styles) |
 | **subclass, superclass** | in a specialization, a kind (Secretary) and the general entity it is a kind of (Employee). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
-| **swimlane** | in an activity diagram, a column (a partition) for who does the actions. [UML behavior](05-uml-behavior.md) |
+| **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](05-uml-behavior.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](08-talking.md#versions-two-ways-side-by-side) |

@@ -1,0 +1,237 @@
+/* Wombat — flowcharts (diagram flowchart), with the symbols of ISO 5807: start and end, process, decision, data,
+   documents, manual input and operation, display, predefined process, preparation, delay, the stores of data, the
+   limits of a loop, connectors, merge, the junctions and parallel mode. Each box is declared with the word of its
+   symbol (process add "sum = sum + i"); the lines are arrows (a -> b -> c), and the answer of a decision goes
+   after " : " (more -> add : yes). Lanes (lane Customer { … }) are drawn as the partitions of an activity. It goes
+   down by default. The checks are a flowchart's: nothing into a start or out of an end, an answer on each exit
+   of a decision, every box reached from the start and able to reach an end. The shapes: js/flow/draw-flow.js. */
+(function (W) {
+  'use strict';
+  const { parseOp, isId, notName, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
+  const closest = (w, list) => W.closest(w, list);
+
+  // the word (or two) of each symbol, and its shape
+  const KINDS = {
+    start: 'pill', end: 'pill', process: 'box', decision: 'diamond', data: 'parallelogram', document: 'document', documents: 'documents',
+    'manual input': 'slanted', 'manual operation': 'trapezoid', display: 'display', predefined: 'subroutine', preparation: 'hexagon',
+    delay: 'delay', database: 'cylinder', 'stored data': 'stored', 'internal storage': 'internal', 'direct access': 'drum',
+    'loop start': 'loopstart', 'loop end': 'loopend', connector: 'circle', page: 'offpage', merge: 'triangle', or: 'orjunction', junction: 'sumjunction', parallel: 'parallel',
+  };
+  const TWO = ['manual', 'stored', 'internal', 'direct', 'loop'];
+  const WORDS = Object.keys(KINDS);
+  const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
+  const EDGE_OPTS = { style: 'style', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool', weight: 'number' };
+  const OTHER = ['lane', 'group', 'note', 'style', 'rank', 'place', 'align'];
+  // the boxes that may have several ways out: a decision, parallel mode, the junctions (and a connector, which
+  // only passes the flow on)
+  const SPLITS = ['decision', 'parallel', 'or', 'junction', 'connector'];
+  // the stores of data hold data, they are not steps: the flow need not reach them
+  const STORES = ['database', 'stored data', 'internal storage', 'direct access'];
+
+  function build(statements, ctx) {
+    const m = ctx.model, err = ctx.error, warn = ctx.warn;
+    if (!m.dirGiven) m.dir = 'down';
+    const byId = new Map();
+    const lanes = [], lines = [], notes = [];
+    let noteN = 0;
+    const isLine = (st) => st.toks.some((t) => t.t === 'word' && parseOp(t.v));
+
+    function readBlock(list, parent, inLane) {
+      for (const st of list) {
+        const t0 = st.toks[0], w = t0 && t0.t === 'word' ? t0.v : null;
+        if (!t0) { err(st.line, st.col, `a line cannot start with " : ". Write the line first: a -> b : ${st.label ? st.label.v : 'yes'}`); continue; }
+        if (isLine(st)) readLine(st);
+        else if (w && (KINDS[w] || TWO.includes(w))) readBox(st, parent);
+        else if (w === 'lane') readLane(st, parent, inLane);
+        else if (w === 'group') readGroup(st, parent, inLane);
+        else if (w === 'note') readNote(st, parent);
+        else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the lanes and groups.'); else readStyle(st, ctx); }
+        else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
+        else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
+        else {
+          const near = w ? closest(w, WORDS.filter((x) => !x.includes(' ')).concat(OTHER)) : null;
+          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a flowchart, write a symbol (start, process, decision, data, document, display, end…) with its name, a line such as a -> b, or lane, group, note, style.`);
+        }
+        if ((st.block || st.inline) && !['lane', 'group'].includes(w)) err(st.line, st.col, 'only a lane and a group have a { } block here.');
+      }
+    }
+
+    // start [name] ["Text"], process add "sum = sum + i", manual input readN "Read n" …
+    function readBox(st, parent) {
+      let k = 1, word = st.toks[0].v;
+      if (TWO.includes(word)) {
+        const t1 = st.toks[1], two = t1 && t1.t === 'word' ? `${word} ${t1.v}` : '';
+        if (!KINDS[two]) {
+          const opts = WORDS.filter((x) => x.startsWith(word + ' '));
+          err(st.line, (t1 || st.toks[0]).col, `"${word}" starts a symbol of two words: ${opts.join(', ')}. For example: ${opts[0]} x "Text"`);
+          return;
+        }
+        word = two; k = 2;
+      }
+      const ex = `${word} ${word === 'start' || word === 'end' ? word : 'step'} "Text"`;
+      let idt = st.toks[k], text = null;
+      if (idt && idt.t === 'word' && isId(idt.v)) k++;
+      else if (word === 'start' || word === 'end') idt = null; // start alone, or start "Begin": the name is the word
+      else { err(st.line, (idt || st.toks[k - 1]).col, idt && idt.t === 'word' ? notName(idt.v) : `${word === 'end' ? 'an' : 'a'} ${word} needs a name, for the lines to use: ${ex}`); return; }
+      if (st.toks[k] && st.toks[k].t === 'string') { text = st.toks[k].v; k++; }
+      for (const t of st.toks.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`);
+      if (st.label) err(st.line, st.label.col - 2, `a box has no " : ". Put its text in quotes: ${word} ${idt ? idt.v : word} "${st.label.v}"`);
+      const o = readOptions(st, st.toks.slice(k), LOOK, ctx, `a ${word}`);
+      const id = idt ? idt.v : word;
+      if (byId.has(id)) { err(st.line, (idt || st.toks[0]).col, `"${id}" is already declared (line ${byId.get(id).line}). ${idt ? 'Use another name.' : `Give each ${word} its own name: ${word} ${word}2 "${word === 'end' ? 'End' : 'Start'}"`}`); return; }
+      const label = text !== null ? text : word === 'start' ? 'Start' : word === 'end' ? 'End' : ['or', 'junction', 'parallel', 'merge'].includes(word) ? '' : id;
+      const n = { id, label, shape: KINDS[word], look: lookOf(o, ctx), parent, line: st.line, col: (idt || st.toks[0]).col, declared: true, decl: m.nodes.length, flow: word };
+      m.nodes.push(n); byId.set(id, n);
+    }
+
+    function readLane(st, parent, inLane) {
+      const [, idt, ...rest] = st.toks;
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a lane needs a name: lane Customer { … }'); return; }
+      if (parent) { err(st.line, st.col, inLane ? 'a lane inside a lane is not drawn yet. Declare the lanes at the top level.' : 'declare the lanes at the top level, outside the groups.'); return; }
+      let label = idt.v, k = 0;
+      if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
+      for (const t of rest.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: lane ${idt.v} "Label" { … }`);
+      const o = readOptions(st, rest.slice(k), LOOK, ctx, 'a lane');
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the lane.`); return; }
+      const g = { id: idt.v, label, look: lookOf(o, ctx), parent: null, line: st.line, col: idt.col, isGroup: true, kind: 'uml-partition', umlKind: 'partition', uml: {} };
+      m.groups.push(g); byId.set(g.id, g); lanes.push(g);
+      if (!st.block) { err(st.line, st.col, `a lane needs a block, on the lines below "{": lane ${idt.v} { … }`); return; }
+      readBlock(st.block, g.id, true);
+    }
+
+    function readGroup(st, parent, inLane) {
+      const [, idt, ...rest] = st.toks;
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a group needs a name: group input "Input" { … }'); return; }
+      let label = idt.v, k = 0;
+      if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
+      for (const t of rest.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: group ${idt.v} "Label" { … }`);
+      const o = readOptions(st, rest.slice(k), LOOK, ctx, 'a group');
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the group.`); return; }
+      const g = { id: idt.v, label, look: lookOf(o, ctx), parent, line: st.line, col: idt.col, isGroup: true, kind: 'group' };
+      m.groups.push(g); byId.set(g.id, g);
+      if (!st.block) { err(st.line, st.col, `a group needs a block, on the lines below "{": group ${idt.v} "${label}" { … }`); return; }
+      readBlock(st.block, g.id, inLane);
+    }
+
+    // a comment: an open bracket, joined to its box by a dashed line
+    function readNote(st, parent) {
+      const t = st.toks;
+      let k = 1, id = null;
+      if (t[k] && t[k].t === 'word' && t[k + 1] && t[k + 1].t === 'string') { id = t[k].v; k++; }
+      if (!t[k] || t[k].t !== 'string') { err(st.line, st.col, 'a note needs its text in quotes: note "i counts the turns." on add'); return; }
+      const text = t[k].v; k++;
+      let target = null;
+      if (t[k] && t[k].t === 'word' && t[k].v === 'on') {
+        if (!t[k + 1] || t[k + 1].t !== 'word') { err(st.line, t[k].col, 'say what the note is on: note "…" on add'); return; }
+        target = t[k + 1]; k += 2;
+      }
+      for (const x of t.slice(k)) if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: note "text" on name`);
+      const o = readOptions(st, t.slice(k), LOOK, ctx, 'a note');
+      if (id && byId.has(id)) { err(st.line, t[1].col, `"${id}" is already used. Use another name for the note.`); return; }
+      const n = { id: id || `note${++noteN}`, label: text, shape: 'bracket', look: lookOf(o, ctx), parent, line: st.line, col: st.col, declared: true, decl: m.nodes.length };
+      m.nodes.push(n); byId.set(n.id, n);
+      if (target) notes.push({ n, target, st });
+    }
+
+    // a -> b -> c [options] [: answer]
+    function readLine(st) {
+      const toks = st.toks, names = [], ops = [];
+      let i = 0;
+      for (; i < toks.length && toks[i].t !== 'option'; i++) {
+        const t = toks[i], op = t.t === 'word' ? parseOp(t.v) : null;
+        if (op) {
+          if (names.length === ops.length) { err(st.line, t.col, `"${t.v}" needs a box on each side: a -> b`); return; }
+          if (t.v !== '->') { err(st.line, t.col, `a line of a flowchart is an arrow: a -> b. (For a comment, write: note "text" on a)`); return; }
+          ops.push(t); continue;
+        }
+        if (t.t !== 'word') { err(st.line, t.col, t.t === 'string' ? `"${t.v}": the answer of a decision goes after " : ", at the end: more -> add : yes` : `"${t.v || t.t}" is not expected in a line. Write: a -> b`); return; }
+        if (names.length > ops.length) { err(st.line, t.col, `two boxes with no arrow between them. Write: ${names[names.length - 1].v} -> ${t.v}`); return; }
+        names.push(t);
+      }
+      if (names.length < 2 || names.length === ops.length) { err(st.line, (ops[ops.length - 1] || st).col, 'a line needs a box at each end: a -> b'); return; }
+      for (const t of toks.slice(i)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Put the answer after " : ".`);
+      const o = readOptions(st, toks.slice(i), EDGE_OPTS, ctx, 'a line');
+      lines.push({ st, names, ops, label: st.label ? st.label.v : '', look: lookOf(o, ctx), weight: o.weight });
+    }
+
+    readBlock(statements, null, false);
+
+    // ---- the lines ----
+    const boxes = () => m.nodes.filter((n) => n.flow).map((n) => n.id);
+    const said = new Set();
+    const ref = (t, st) => {
+      const n = byId.get(t.v);
+      if (n && n.flow) return n;
+      if (said.has(t)) return null;
+      said.add(t);
+      if (n) err(st.line, t.col, `"${t.v}" is ${n.isGroup ? 'a lane or a group' : 'a note'}: a line joins two boxes.`);
+      else { const near = closest(t.v, boxes()); err(st.line, t.col, `"${t.v}" is not declared.${near ? ` Did you mean ${near}?` : ` Declare it first, with its symbol: process ${t.v} "Text"`}`); }
+      return null;
+    };
+    for (const L of lines) {
+      const ns = L.names.map((t) => ref(t, L.st));
+      L.ops.forEach((op, k) => {
+        const a = ns[k], b = ns[k + 1];
+        if (!a || !b) return;
+        m.edges.push({ id: `e${m.edges.length + 1}`, src: a.id, dst: b.id, left: null, right: 'arrow', op: '->', label: k === L.ops.length - 1 ? L.label : '', srcLabel: '', dstLabel: '',
+          look: L.look, weight: L.weight === undefined ? 1 : L.weight, kind: 'flow', line: L.st.line, col: op.col });
+      });
+    }
+    for (const { n, target, st } of notes) {
+      const el = byId.get(target.v);
+      if (!el) { const near = closest(target.v, [...byId.keys()]); err(st.line, target.col, `there is nothing named "${target.v}".${near ? ` Did you mean ${near}?` : ''}`); continue; }
+      if (el.isGroup) { err(st.line, target.col, `"${target.v}" is a lane or a group. Put the note on a box.`); continue; }
+      m.edges.push({ id: `e${m.edges.length + 1}`, src: n.id, dst: el.id, left: null, right: null, dashed: true, op: '..', label: '', srcLabel: '', dstLabel: '', look: {}, weight: 1, kind: 'anchor', line: st.line, col: target.col });
+    }
+
+    // ---- the rules of a flowchart ----
+    const flows = m.edges.filter((e) => e.kind === 'flow');
+    const outOf = (id) => flows.filter((e) => e.src === id), into = (id) => flows.filter((e) => e.dst === id);
+    const boxList = m.nodes.filter((n) => n.flow);
+    const steps = boxList.filter((n) => !STORES.includes(n.flow));
+    // the main path stays straight: the first way out of a decision weighs more (unless the line says weight=)
+    for (const n of boxList) if (n.flow === 'decision') { const e = outOf(n.id)[0]; const L = e && lines.find((x) => x.st.line === e.line); if (e && L && L.weight === undefined) e.weight = 3; }
+    for (const n of boxList) {
+      if (n.flow === 'start') for (const e of into(n.id)) err(e.line, e.col, `nothing goes into a start: ${n.id} is where the flowchart begins. Point the line to the step after it.`);
+      if (n.flow === 'end') for (const e of outOf(n.id)) err(e.line, e.col, `nothing leaves an end: ${n.id} is where the flowchart stops. Start the line from the step before it.`);
+      const outs = outOf(n.id);
+      if (n.flow === 'decision') {
+        if (outs.length < 2) err(n.line, n.col, `the decision "${n.id}" needs two ways out or more, one for each answer: ${n.id} -> a : yes, then ${n.id} -> b : no`);
+        const seen = new Map();
+        for (const e of outs) {
+          if (!e.label) { err(e.line, e.col, `each way out of the decision "${n.id}" says its answer, after " : ": ${e.src} -> ${e.dst} : yes`); continue; }
+          if (seen.has(e.label)) err(e.line, e.col, `two ways out of "${n.id}" have the answer "${e.label}" (line ${seen.get(e.label)}): each answer leads one way.`);
+          else seen.set(e.label, e.line);
+        }
+      } else if (outs.length > 1 && !SPLITS.includes(n.flow) && !STORES.includes(n.flow)) warn(outs[1].line, outs[1].col, `"${n.id}" has ${outs.length} ways out, and it is not a decision: put a decision after it, to say which way to go (decision d "Question?").`);
+    }
+    // connectors: the flow goes out of one and comes in at another with the same text
+    const cons = boxList.filter((n) => n.flow === 'connector');
+    for (const n of cons) if (cons.filter((c) => c.label === n.label).length < 2) warn(n.line, n.col, `the connector "${n.id}" (${n.label}) has no partner: another connector with the text "${n.label}" continues the flow.`);
+    const starts = boxList.filter((n) => n.flow === 'start'), ends = boxList.filter((n) => n.flow === 'end');
+    if (starts.length > 1) warn(starts[1].line, starts[1].col, `a flowchart begins in one place, and this one has ${starts.length} starts (${starts.map((n) => n.id).join(', ')}).`);
+    const next = (id, back) => {
+      const n = byId.get(id), out = (back ? into(id).map((e) => e.src) : outOf(id).map((e) => e.dst));
+      if (n.flow === 'connector') for (const c of cons) if (c !== n && c.label === n.label) out.push(c.id);
+      return out;
+    };
+    const reach = (from, back) => { const seen = new Set(from); const todo = [...from]; while (todo.length) for (const x of next(todo.pop(), back)) if (!seen.has(x)) { seen.add(x); todo.push(x); } return seen; };
+    if (starts.length) {
+      const got = reach(starts.map((n) => n.id), false);
+      for (const n of steps) if (!got.has(n.id)) warn(n.line, n.col, `the start never reaches "${n.id}": draw a line into it.`);
+    }
+    if (ends.length) {
+      const got = reach(ends.map((n) => n.id), true);
+      for (const n of steps) if (!got.has(n.id) && (!starts.length || reach(starts.map((s) => s.id), false).has(n.id))) warn(n.line, n.col, `from "${n.id}", no way leads to an end: a loop with no way out, or a line missing.`);
+    }
+    if (lanes.length) {
+      for (const g of lanes) g.uml.lanes = lanes; // the lanes share one size of header
+      for (const n of m.nodes) if (!n.parent && n.flow) err(n.line, n.col, `${n.id} is outside the lanes: put it inside one of them (${lanes.map((g) => g.id).join(', ')}).`);
+      m.lanes = lanes.map((g) => g.id);
+    }
+    checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
+    m.styles = ctx.styles;
+  }
+
+  W.languages.flowchart = { build };
+})(globalThis.Wombat = globalThis.Wombat || {});

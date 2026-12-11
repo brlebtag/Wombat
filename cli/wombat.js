@@ -45,6 +45,8 @@ The first line of a file says the kind of diagram:
   diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,
                                     and db conceptual (Chen: entities, relationships, attributes in ovals,
                                     specialization Employee { Secretary; Engineer })
+  diagram flowchart "Title"         the steps of an algorithm: start, process p "Text", decision d "Question?",
+                                    data, document, display, end; lines a -> b, answers more -> add : yes
 
 Example:
   diagram free "Deploy"

@@ -1,0 +1,24 @@
+diagram flowchart "A grade from a score"
+
+start
+data read "Read the score"
+decision a "score >= 90?"
+decision b "score >= 70?"
+decision c "score >= 50?"
+display showA "Grade A"
+display showB "Grade B"
+display showC "Grade C"
+display fail "Failed"
+end done
+
+start -> read -> a
+a -> showA : yes
+a -> b : no
+b -> showB : yes
+b -> c : no
+c -> showC : yes
+c -> fail : no
+showA -> done
+showB -> done
+showC -> done
+fail -> done

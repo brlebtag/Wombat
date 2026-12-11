@@ -1,0 +1,16 @@
+diagram flowchart "Sum from 1 to n" direction=right
+
+start begin "Start"
+manual input readN "Read n"
+process init "sum = 0, i = 1"
+decision more "i <= n?"
+process add "sum = sum + i"
+process next "i = i + 1"
+display show "Show sum"
+end finish "End"
+
+begin -> readN -> init -> more
+more -> add : yes
+add -> next -> more
+more -> show : no
+show -> finish

@@ -1,0 +1,48 @@
+diagram flowchart "Mistakes"
+# expect: flowchart.wombat:23:1 error: "start" is already declared (line 22). Give each start its own
+# expect: flowchart.wombat:24:8 error: "manual" starts a symbol of two words: manual input, manual operation.
+# expect: flowchart.wombat:25:9 error: a process needs a name, for the lines to use: process step "Text"
+# expect: flowchart.wombat:34:1 error: "sequence" does not start a statement. In a flowchart, write a
+# expect: flowchart.wombat:45:3 error: a line of a flowchart is an arrow: a -> b. (For a comment, write:
+# expect: flowchart.wombat:47:7 error: "1": the answer of a decision goes after " : ", at the end: more
+# expect: flowchart.wombat:46:9 error: "twise" is not declared. Did you mean twice?
+# expect: flowchart.wombat:48:1 error: "x" is not declared. Declare it first, with its symbol: process
+# expect: flowchart.wombat:36:5 error: nothing goes into a start: start is where the flowchart begins.
+# expect: flowchart.wombat:39:5 error: each way out of the decision "big" says its answer, after " :
+# expect: flowchart.wombat:40:5 error: two ways out of "big" have the answer "yes" (line 38): each answer
+# expect: flowchart.wombat:27:10 error: the decision "lone" needs two ways out or more, one for each
+# expect: flowchart.wombat:36:5 error: nothing leaves an end: end is where the flowchart stops. Start
+# expect: flowchart.wombat:42:6 warning: "half" has 2 ways out, and it is not a decision: put a decision
+# expect: flowchart.wombat:31:11 warning: the connector "c1" (A) has no partner: another connector with
+# expect: flowchart.wombat:27:10 warning: the start never reaches "lone": draw a line into it.
+# expect: flowchart.wombat:33:10 warning: the start never reaches "le": draw a line into it.
+# expect: flowchart.wombat:29:9 warning: from "twice", no way leads to an end: a loop with no way out,
+# expect: flowchart.wombat:31:11 warning: from "c1", no way leads to an end: a loop with no way out,
+
+start
+start
+manual entry x "Read"
+process "No name"
+decision big "Big?"
+decision lone "Alone?"
+process half "x / 2"
+process twice "x * 2"
+data show "Show x"
+connector c1 "A"
+end
+loop end le "i"
+sequence s
+
+end -> start
+start -> big
+big -> half : yes
+big -> twice
+big -> show : yes
+half -> show
+half -> twice
+twice -> c1
+show -> end
+x -- half
+half -> twise
+start "1" -> show
+x -> lone : maybe
