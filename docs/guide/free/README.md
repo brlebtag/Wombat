@@ -3,7 +3,7 @@
 
 `diagram free` draws any diagram made of boxes and lines: the architecture of an app, the steps of a deploy, a plan, a map of ideas. It has no rules about what may connect to what. You say which boxes there are and how they connect; Wombat places them and draws the lines.
 
-**When to choose it:** when the picture is for people and no standard says how it must look. When a standard matters, use the strict kinds: [UML](../uml/README.md) for software, [the database diagrams](../09-databases.md) for data, and [the flowchart or BPMN](../10-flowcharts.md) for steps. They draw the same kind of boxes and lines, and they also check the rules of their standard.
+**When to choose it:** when the picture is for people and no standard says how it must look. When a standard matters, use the strict kinds: [UML](../uml/README.md) for software, [the database diagrams](../db/README.md) for data, and [the flowchart or BPMN](../10-flowcharts.md) for steps. They draw the same kind of boxes and lines, and they also check the rules of their standard.
 
 ## At a glance
 

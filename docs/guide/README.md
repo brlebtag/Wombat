@@ -25,7 +25,7 @@ The first line of a file says the kind: `diagram free`, `diagram uml class`, `di
 | **UML: structure** | what a system is made of | [class](uml/class.md), [object](uml/object.md), [package](uml/package.md), [component](uml/component.md), [deployment](uml/deployment.md), [composite structure](uml/composite.md), [profile](uml/profile.md) |
 | **UML: behavior** | what a system does | [use case](uml/usecase.md), [activity](uml/activity.md), [state machine](uml/state.md) |
 | **UML: interactions** | who talks to whom, and when | [sequence](uml/sequence.md), [communication](uml/communication.md), [interaction overview](uml/overview.md), [timing](uml/timing.md); [from PlantUML](uml/from-plantuml.md) |
-| **Databases** | the data of a system, at three levels | [physical](09-databases.md#a-physical-model), [logical](09-databases.md#a-logical-model), [conceptual (Chen)](09-databases.md#a-conceptual-model); [from SQL](09-databases.md#from-sql-and-back) |
+| **Databases** | the data of a system, at three levels | [physical](db/physical.md), [logical](db/logical.md), [conceptual (Chen)](db/conceptual.md); [from SQL](db/from-sql.md) |
 | **Processes** | the steps of a task or a business | [flowchart](10-flowcharts.md#a-first-flowchart), [BPMN](10-flowcharts.md#business-processes-in-bpmn) |
 
 ## To look things up

@@ -112,7 +112,7 @@ A foreign key holds the key of a row of the other table, so it points to that ta
 company.wombat:29:10 error: a line joins an entity and a relationship, and Employee and Department are both entities. Put a relationship between them: Employee -- WorksFor -- Department
 ```
 
-In Chen's notation, two entities are always joined through a relationship (a diamond): declare it, `relationship WorksFor`, and write the line through it. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
+In Chen's notation, two entities are always joined through a relationship (a diamond): declare it, `relationship WorksFor`, and write the line through it. The [database chapter](db/physical.md#what-wombat-checks) lists every check.
 
 ```
 wombat: "schema.wombat" is already there, and Wombat does not write over a diagram. Give the name: -o schema.wombat (to write over it) or -o another.wombat

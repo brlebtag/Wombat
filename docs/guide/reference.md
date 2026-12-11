@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.35.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.36.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -223,7 +223,7 @@ The two interaction diagrams ([the chapter](uml/README.md)).
 
 ## diagram db physical, logical
 
-The tables and the entities of a database ([the chapter](09-databases.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
+The tables and the entities of a database ([the chapter](db/README.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
 
 | Statement | Example |
 |---|---|
@@ -248,11 +248,11 @@ The tables and the entities of a database ([the chapter](09-databases.md)), in c
 
 **Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes, checks, views or schemas in logical; a short name that two schemas have needs the full one; a check names a column of its table (warning); a view has `from=` with tables or views that exist, and no `pk`, `fk=`, index or check; a foreign key points to a table, not a view; names that are SQL words (`order`, `user`, `group`, `select`, `from`, `where`, `table`, `index`, `key`, `check`, `default`, `limit`) get a warning.
 
-**From SQL and to SQL:** `--from-sql`, `--from-dbml` and `--to-sql` ([the chapter](09-databases.md#from-sql-and-back)).
+**From SQL and to SQL:** `--from-sql`, `--from-dbml` and `--to-sql` ([the chapter](db/from-sql.md)).
 
 ## diagram db conceptual
 
-The idea of a database, in Peter Chen's notation ([the chapter](09-databases.md#a-conceptual-model)). From left to right unless the first line says `direction=`; `attributes=inside` (or `attributes=ovals`, the default) on the first line.
+The idea of a database, in Peter Chen's notation ([the chapter](db/conceptual.md)). From left to right unless the first line says `direction=`; `attributes=inside` (or `attributes=ovals`, the default) on the first line.
 
 | Statement | Example |
 |---|---|

@@ -125,3 +125,10 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - **Found while writing:** a lifeline with a selector (`lifeline store[2] : Store`) is called `store` in the lines, not `store[2]`; the page says so.
 - All 15 UML kinds now have their statement words covered ("15 of 20").
 - `06-uml-interactions.md` is a pointer; every link to it goes to the new pages.
+
+### Stage 6: databases (0.36.0)
+
+- **`docs/guide/db/`**: a README (the three levels, the same shop drawn at each one), `physical.md`, `logical.md`, `conceptual.md` and `from-sql.md`, with 34 pictures: each column mark, keys of several columns and indexes, the ends of a foreign key (with `unique`, a whole primary key and an empty key), a table that points to itself, `direction=down`, schemas, checks and views on their own; attributes with and without types, many to many; every kind of attribute, weak entities, participation and `(min,max)`, three entities, `attributes=inside`, `overlapping` and `generalization`, unions and aggregations; and groups, notes, styles and hints on each model.
+- **`from-sql.md`** shows a real run of `--from-sql` (its output is the example, checked and drawn) and of `--to-sql postgres`.
+- The first draft of the conceptual hints example put hints that pulled against each other; the picture was redone with two entities that share a column.
+- `09-databases.md` is a pointer; every link to it goes to the new pages.
