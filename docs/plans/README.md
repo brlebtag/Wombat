@@ -4,6 +4,7 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
+- [A flowchart written like code](flowchart-as-code.md): `if`, `else`, `else if`, `while`, `repeat … until` and `for` in a flowchart; the steps in order, names optional, and the same picture, byte for byte, as the long form with boxes and lines. A prototype, then three stages. Written on 11/12/2026, waiting for the go-ahead.
 - [A Wombat diagram in a Weasel film](weasel-bridge.md): stage 12 of What is missing, the second bridge. Wombat's part: with `--json`, errors also answer in JSON, and the JSON names the picture written, so the Weasel can call Wombat as it calls the Ferret. The Weasel's part is a proposal for its own plan. Wombat's part done in 0.30.0; the Weasel's part is done in the Weasel, in its own thread; nothing more to do here unless it asks.
 
 ## Done
