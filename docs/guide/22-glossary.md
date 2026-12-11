@@ -7,6 +7,8 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **align** | a hint: `align a b c` puts these boxes on one line across the layers. [Free diagrams](02-free.md#layout-hints) |
 | **ask** | a question of Claude's, in the file: `ask "…" on a`. You answer with `answer="…"`. [Talking](08-talking.md#a-question-claude-to-you) |
 | **attribute** | a value an entity keeps: `price not null` in a logical model, an oval in a conceptual one. [Databases](09-databases.md#a-logical-model) |
+| **BPMN** | Business Process Model and Notation: the standard drawing of how a business works, with events, tasks, gateways, pools and messages: `diagram bpmn`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
+| **boundary event** | in BPMN, an event on the border of a task: `event late "48 hours" timer on=pack`. When it happens, the path leaves the task by the event's line. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **bend** | a corner of a line. `--check` counts them. [Checking](03-checking.md#the-numbers) |
 | **block** | the lines between `{` (at the end of a line) and `}` (alone on its line): the boxes of a group, the members of a class. [Free diagrams](02-free.md#groups) |
 | **box** | a part of the diagram, drawn as a shape: `node api "API"`. In UML, a class, a component, a state… [Your first diagram](01-first-diagram.md) |
@@ -41,11 +43,13 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](06-uml-interactions.md) |
 | **line** | a connection between two boxes: `a -> b`. [Free diagrams](02-free.md#lines) |
 | **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](08-talking.md#lock-what-you-approved) |
+| **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **name** | how the code calls a box: `api` in `node api "Public API"`. Letters, digits, `_`, `.` and `-`, starting with a letter. [Free diagrams](02-free.md#boxes) |
 | **node** | the statement that declares a box: `node api "API" shape=hexagon`. (In a UML deployment diagram, a node is also a computer or a device.) [Free diagrams](02-free.md#boxes) |
 | **note** | a box with a folded corner, part of the picture: `note "…" on prod`. Not a message to Claude: that is a remark. [Free diagrams](02-free.md#notes) |
 | **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](20-reference.md) |
 | **participation** | in a conceptual model, whether every one of an entity takes part in a relationship: total (`==`, a double line) or partial (`--`). [Databases](09-databases.md#a-conceptual-model) |
+| **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
 | **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](09-databases.md#a-physical-model) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |

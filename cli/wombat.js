@@ -57,6 +57,9 @@ The first line of a file says the kind of diagram:
                                     schema sales { … }, check (total >= 0), view v from=orders { … }
   diagram flowchart "Title"         the steps of an algorithm: start, process p "Text", decision d "Question?",
                                     data, document, display, end; lines a -> b, answers more -> add : yes
+  diagram bpmn "Title"              a business process in BPMN: start, task t "Text" user, gateway g "Ok?",
+                                    end, event e "48 hours" timer on=t, data, store; pool Shop { lane Sales
+                                    { … } }; lines a -> b [cond], a -> b default, messages A ..> b
 
 Example:
   diagram free "Deploy"

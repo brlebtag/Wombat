@@ -244,3 +244,23 @@ As the plan says, with the 25 words of the symbols, the lines `a -> b : answer`,
 - Lanes inside lanes give an error ("not drawn yet"): they come with the lanes inside a pool of BPMN.
 - The new chapter of the guide is "Flowcharts and business processes" (`docs/guide/10-flowcharts.md`); BPMN will be its second half.
 - The message for an unknown `shape=` now lists the new shapes too (one test reference changed for that). No picture of before changed.
+
+### Stage 2: BPMN, the core (0.18.0)
+
+Three diagrams first, in `.claude/prototypes/bpmn/`: the order of this plan going right and going down, and an insurance claim with the other parts (a condition and a default way, a sub-process with a loop, a call, two parallel gateways, an event-based gateway, a store, a group, an annotation).
+
+| Diagram | Size | Crossings | Bends | Overlaps, texts on things | Layout |
+|---|---|---|---|---|---|
+| the order (two pools, two lanes, a boundary timer) | 1126×548 | 2 | 23 | 0 | 11 ms |
+| the order, going down | 932×727 | 2 | 21 | 0 | 6 ms |
+| the claim (one process, no pool) | 1732×282 | 0 | 18 | 0 | 8 ms |
+
+The two crossings of the order are the messages: they go from the band of the customer up into the lane Sales, over the lane Warehouse. What the pictures decided:
+
+- **The name of a pool** is written across, in a strip at the left (at the top, when the flow goes down): the renderer has no turned text. The pools and their lanes are bands of the engine's lanes (the same as the partitions of an activity), stretched to the whole width. A pool with nothing inside keeps an empty band: the black box.
+- **A boundary event** is laid out under its task (beside it, going down), then moved onto the border: the bottom border, from the right (the right border, from the bottom, going down). Its line leaves straight down (or right). The check of overlaps leaves it out.
+- **The text of events, gateways and data** is under the shape. Going down, the lines leave from the bottom, so the text goes at the right side. The name of a gateway goes to the lower left, out of the way of the line that leaves its bottom corner.
+- **The condition diamond** only on a line that leaves a task: from a gateway, the condition is the text of the line, as BPMN says.
+- **The signs** (the clock, the gear, the pentagon of the event-based gateway) use points written out, not `Math.sin` and `Math.cos`, so every browser draws the same bytes.
+
+The language is `js/bpmn/bpmn.js`, the shapes and bands `js/bpmn/draw-bpmn.js`; two new line ends in `js/render/svg.js` (the slash of a default way, the small circle at the start of a message). Not done here: the lanes inside a pool do not yet give the activity diagram its partitions inside partitions (that comes with stage 3 or the lines at the border of a group).

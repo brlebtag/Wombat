@@ -11,10 +11,10 @@ shop.wombat:1:1 error: the first line must say the kind of diagram, for example:
 The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
 
 ```
-shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual, flowchart.
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual, flowchart, bpmn.
 ```
 
-Use one of the kinds of the list. For the steps of an algorithm, `diagram flowchart`; for any shapes, `diagram free`.
+Use one of the kinds of the list. For the steps of an algorithm, `diagram flowchart`; for a business process, `diagram bpmn`; for any shapes, `diagram free`.
 
 ## Texts, labels and blocks
 
@@ -138,7 +138,13 @@ A decision is a question, and each line that leaves it is one answer. Write the 
 sum.wombat:7:9 warning: from "next", no way leads to an end: a loop with no way out, or a line missing.
 ```
 
-The flow can go round and round but never reach `end`. Usually a decision in the loop has lost the line of its other answer: `more -> show : no`. The [flowchart chapter](10-flowcharts.md#what-wombat-checks) lists every check.
+The flow can go round and round but never reach `end`. Usually a decision in the loop has lost the line of its other answer: `more -> show : no`. The [flowchart chapter](10-flowcharts.md#what-wombat-checks-in-a-flowchart) lists every check.
+
+```
+order.wombat:24:7 error: a sequence flow stays in its pool, and check (Shop) and pay (Bank) are in two pools. Between pools, send a message: check ..> pay
+```
+
+In BPMN, each pool has its own process, and `->` only joins steps of the same pool. What goes from one pool to another is a message: write `..>`. The other way round, a `..>` between two steps of the same pool is an error too. The [BPMN checks](10-flowcharts.md#what-wombat-checks-in-bpmn) list them all.
 
 ## The picture is drawn, but…
 

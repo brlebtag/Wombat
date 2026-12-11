@@ -1,0 +1,30 @@
+diagram bpmn "An order" direction=down
+
+pool Shop {
+  lane Sales {
+    start received "Order received" message
+    data order "Order"
+    task check "Check stock" user
+    gateway inStock "In stock?"
+    task reject "Send rejection" send
+    end rejected "Rejected"
+  }
+  lane Warehouse {
+    task pack "Pack the goods" manual
+    event late "48 hours" timer on=pack
+    task ship "Ship" service
+    end shipped "Shipped"
+  }
+}
+pool Customer
+
+received -> check -> inStock
+inStock -> pack : yes
+inStock -> reject : no
+reject -> rejected
+pack -> ship -> shipped
+late -> reject
+
+Customer ..> received : order
+reject ..> Customer : rejection
+order ..> check

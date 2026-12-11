@@ -129,7 +129,7 @@ note "Read from the database." on check
 
 ![Two lanes, Customer and Shop. The order goes from the customer to the shop, which checks it against the Stock database and asks "In stock?"; yes makes the invoice, which goes back to the customer, no cancels the order](img/flow-lanes.svg)
 
-## What Wombat checks
+## What Wombat checks in a flowchart
 
 - Each box is declared with its symbol, once. A name used in a line and never declared is an error, with "did you mean…?".
 - Nothing goes into a start, and nothing leaves an end.
@@ -140,9 +140,127 @@ note "Read from the database." on check
   - a box the start never reaches, and a box from which no way leads to an end (a loop with no way out). The stores of data (`database`, `stored data`…) hold data, and are not checked;
   - a connector with no partner (no other connector with its text).
 
+## Business processes in BPMN
+
+**BPMN** (Business Process Model and Notation) is the standard way to draw how a business works: who does what, in which order, and what they send to each other. It has more symbols than a flowchart, and stricter rules. Write `diagram bpmn` on the first line. It goes right by default.
+
+<!-- file: examples/order-process.wombat -->
+<!-- picture: bpmn-order -->
+```wombat
+diagram bpmn "An order"
+# A shop and its customer in BPMN: two lanes in the pool Shop, the customer drawn closed.
+# Run: wombat examples/order-process.wombat
+
+pool Shop {
+  lane Sales {
+    start received "Order received" message
+    data order "Order"
+    task check "Check stock" user
+    gateway inStock "In stock?"
+    task reject "Send rejection" send
+    end rejected "Rejected"
+  }
+  lane Warehouse {
+    task pack "Pack the goods" manual
+    event late "48 hours" timer on=pack
+    task ship "Ship" service
+    end shipped "Shipped"
+  }
+}
+pool Customer
+
+received -> check -> inStock
+inStock -> pack : yes
+inStock -> reject : no
+reject -> rejected
+pack -> ship -> shipped
+late -> reject
+
+Customer ..> received : order
+reject ..> Customer : rejection
+order ..> check
+```
+
+![The pool Shop has two lanes, Sales and Warehouse. The order arrives from the pool Customer as a message; Sales checks the stock and asks "In stock?"; yes goes to Warehouse, which packs and ships; no sends a rejection back to the customer. A timer of 48 hours on the border of "Pack the goods" also leads to the rejection](img/bpmn-order.svg)
+
+The parts:
+
+- **Events** are circles. `start` (a thin circle) is where the process begins, `end` (a thick circle) where a path stops, and `event` (a double circle) something that happens in the middle. A word after the text says what the event waits for: `message`, `timer`, `signal`, `conditional`; an end can also be `error` or `terminate` (everything stops). `event … throw` sends instead of waiting (its sign is filled).
+- **Tasks** are rounded boxes: `task check "Check stock" user`. The kinds draw a small sign at the top left: `user`, `service`, `manual`, `script`, `send`, `receive`, `rule`. `loop` repeats the task, `multi` runs it many times at once, `multi sequential` many times one after another.
+- A **sub-process** (`subprocess`) is a task made of other steps, drawn closed with a `+`. A **call** (`call`) runs a process written somewhere else (a thick border).
+- **Gateways** are diamonds where the path splits or joins: `gateway ok "In stock?"` is exclusive (one way out is taken), and `parallel`, `inclusive`, `event-based` and `complex` are the others.
+- **Data:** `data order "Order"` (a page; `collection`, `input`, `output`) and `store stock "Stock"` (a cylinder, data that lasts).
+- **Pools and lanes:** a `pool` is a participant (a company, a customer), with its own process. Its `lane`s split it by who does each step. A pool with nothing inside is drawn closed, as a band: a "black box" whose inside we do not show.
+- **A boundary event** sits on the border of a task: `event late "48 hours" timer on=pack`. When it happens, the path leaves the task by the event's own line. `interrupting=no` draws it dashed: the task goes on.
+
+The lines:
+
+| Line | What it is |
+|---|---|
+| `a -> b` | a **sequence flow**: b comes after a, in the same pool |
+| `a -> b : yes` | with a name, as the answer of a gateway |
+| `a -> b [amount > 100]` | with a condition; from a task, a small diamond at the start |
+| `a -> b default` | the **default** way, taken when no other one holds (a slash at the start) |
+| `a ..> b` | a **message** from one pool to another (a small circle at the start, an open arrow at the end), or **data** in or out of a task |
+
+<!-- picture: bpmn-claim -->
+```wombat
+diagram bpmn "An insurance claim"
+
+start filed "Claim filed"
+task review "Review the claim" user
+gateway amount "Amount?"
+task auto "Pay at once" service
+subprocess assess "Assess the damage" loop
+call bill "Billing"
+gateway split parallel
+task inform "Tell the customer" send
+task archive "Archive" script multi
+gateway join parallel
+gateway wait event-based
+event answer "Answer" message
+event noAnswer "7 days" timer
+end closed "Closed"
+end dropped "Dropped" terminate
+store claims "Claims"
+
+group pay "Payment" {
+  task approve "Approve" rule
+}
+
+filed -> review -> amount
+amount -> auto [amount < 500]
+amount -> assess default
+assess -> approve -> bill -> split
+auto -> split
+split -> inform -> join
+split -> archive -> join
+join -> wait
+wait -> answer -> closed
+wait -> noAnswer -> dropped
+review ..> claims
+note "The customer has 7 days to answer." on wait
+```
+
+![A claim is reviewed (saved in the store Claims) and the gateway "Amount?" sends it to "Pay at once" when the amount is under 500, or by default to "Assess the damage", "Approve" in the group Payment and the call Billing. A parallel gateway tells the customer and archives at the same time; an event-based gateway then waits for an answer or 7 days](img/bpmn-claim.svg)
+
+## What Wombat checks in BPMN
+
+- A sequence flow (`->`) stays in its pool; between pools, the flow is a message (`..>`). A message goes from one pool to another, never inside one.
+- Nothing goes into a start event, nothing leaves an end event, and nothing goes into a boundary event, which needs a way out.
+- A boundary event is on a task, a sub-process or a call.
+- After an event-based gateway come the events it waits for, or `receive` tasks.
+- Data is joined with `..>` to a task or an event. A default way has no condition, and a step has one default way at most.
+- Once there is a pool, every step is in one.
+- Warnings:
+  - a gateway with one way in and one way out (it does nothing);
+  - a way out of an exclusive or inclusive gateway that does not say when it is taken;
+  - a step that no start event reaches;
+  - a pool with a process and no end event.
+
 ## Not drawn yet
 
-Lanes inside lanes, and a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves).
+In a flowchart: lanes inside lanes, and a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves). In BPMN: a sub-process drawn open with its steps inside, transactions, conversations and choreographies, and the names of pools turned sideways (Wombat writes them across, in a strip at the left).
 
 ## Next
 

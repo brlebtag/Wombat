@@ -1,0 +1,35 @@
+diagram bpmn "An insurance claim"
+
+start filed "Claim filed"
+task review "Review the claim" user
+gateway amount "Amount?"
+task auto "Pay at once" service
+subprocess assess "Assess the damage" loop
+call bill "Billing"
+gateway split parallel
+task inform "Tell the customer" send
+task archive "Archive" script multi
+gateway join parallel
+gateway wait event-based
+event answer "Answer" message
+event noAnswer "7 days" timer
+end closed "Closed"
+end dropped "Dropped" terminate
+store claims "Claims"
+
+group pay "Payment" {
+  task approve "Approve" rule
+}
+
+filed -> review -> amount
+amount -> auto [amount < 500]
+amount -> assess default
+assess -> approve -> bill -> split
+auto -> split
+split -> inform -> join
+split -> archive -> join
+join -> wait
+wait -> answer -> closed
+wait -> noAnswer -> dropped
+review ..> claims
+note "The customer has 7 days to answer." on wait

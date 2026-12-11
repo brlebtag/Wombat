@@ -49,9 +49,11 @@
       if (on) problems.push({ kind: 'lineOn', a: A.e, b: B.e, len: Math.round(on) });
     }
     const N = m.nodes.map((n) => ({ n, b: R.nodes[n.id] })).filter((x) => x.b);
-    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (boxesHit(shrink(N[i].b, 1), shrink(N[j].b, 1))) { overlaps++; problems.push({ kind: 'boxOn', a: N[i].n, b: N[j].n }); }
+    // a box drawn on the border of another on purpose (a boundary event of BPMN on its task) does not count
+    const onPurpose = (a, b) => a.onBorderOf === b.id || b.onBorderOf === a.id;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (!onPurpose(N[i].n, N[j].n) && boxesHit(shrink(N[i].b, 1), shrink(N[j].b, 1))) { overlaps++; problems.push({ kind: 'boxOn', a: N[i].n, b: N[j].n }); }
     for (const { pts, e } of E) for (const { n, b } of N) {
-      if (n.id === e.src || n.id === e.dst) continue;
+      if (n.id === e.src || n.id === e.dst || (n.onBorderOf && (n.onBorderOf === e.src || n.onBorderOf === e.dst))) continue;
       if (W.draw.solid(n, b).some((p) => segsOf(pts).some((s) => segHitsBox(s, shrink(p, 2))))) { throughBox++; problems.push({ kind: 'through', e, n }); }
     }
     // a box inside a group it does not belong to, or two groups that cross

@@ -1,0 +1,44 @@
+diagram bpmn "Mistakes"
+# expect: bpmn.wombat:27:3 error: a timer event waits; it cannot be thrown. Remove throw.
+# expect: bpmn.wombat:39:14 error: "bogus" is not a kind of task. A task is one of: user, service, manual,
+# expect: bpmn.wombat:40:1 error: "gatway" does not start a statement. Did you mean gateway? In BPMN,
+# expect: bpmn.wombat:43:6 error: "t" is already declared (line 23). Use another name.
+# expect: bpmn.wombat:35:3 error: a sequence flow stays in its pool, and g (A) and u (B) are in two pools.
+# expect: bpmn.wombat:36:3 error: t and e are both in the pool A: inside a pool, the flow is a sequence
+# expect: bpmn.wombat:38:1 error: "y" is not declared. Did you mean s?
+# expect: bpmn.wombat:42:3 error: data does not follow the sequence: join it with ..> (data into a task:
+# expect: bpmn.wombat:44:3 error: data goes in or out of a task or an event, and B is a pool.
+# expect: bpmn.wombat:26:24 error: a boundary event sits on the border of a task, a sub-process or a
+# expect: bpmn.wombat:41:3 error: nothing goes into a start event: s is where the process begins. Point
+# expect: bpmn.wombat:37:3 error: nothing leaves an end event: e is where the path stops. Start the line
+# expect: bpmn.wombat:39:6 error: t2 is outside the pools: put it inside one of them (A, B).
+# expect: bpmn.wombat:24:11 warning: the gateway g has one way in and one way out: it does nothing. Remove
+# expect: bpmn.wombat:27:9 warning: no start event reaches c: draw a sequence flow into it.
+# expect: bpmn.wombat:31:8 warning: no start event reaches u: draw a sequence flow into it.
+# expect: bpmn.wombat:39:6 warning: no start event reaches t2: draw a sequence flow into it.
+# expect: bpmn.wombat:30:6 warning: the pool B has a process and no end event: say where it stops (end
+
+pool A {
+  start s "Begin"
+  task t "T"
+  gateway g "G?"
+  end e "Done"
+  event b "Late" timer on=g
+  event c "Wait" throw timer
+  data d "D"
+}
+pool B {
+  task u "U"
+}
+s -> t -> g
+g -> e
+g -> u
+t ..> e
+e -> t
+y -> s
+task t2 "T2" bogus
+gatway z
+t -> s
+d -> t
+task t
+B ..> d

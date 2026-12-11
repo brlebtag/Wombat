@@ -39,6 +39,9 @@
         const cx = P[0] - dx * 7, cy = P[1] - dy * 7;
         return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="7" fill="${COLORS.fill}" ${sw}/><path d="M${f1(cx - 7)},${f1(cy)} H${f1(cx + 7)} M${f1(cx)},${f1(cy - 7)} V${f1(cy + 7)}" fill="none" ${sw}/>`;
       }
+      // BPMN: the slash of the default way, near the start; the small circle at the start of a message
+      case 'slash': return `<path d="M${at(8, -6)} L${at(14, 6)}" fill="none" ${sw}/>`;
+      case 'ringStart': return `<circle cx="${f1(P[0] - dx * 4.5)}" cy="${f1(P[1] - dy * 4.5)}" r="4.5" fill="${COLORS.fill}" ${sw}/>`;
       case 'circle': return `<circle cx="${f1(P[0] - dx * 6)}" cy="${f1(P[1] - dy * 6)}" r="6" fill="${COLORS.fill}" ${sw}/>`;
       // crow's foot (the database diagrams): a bar is one, a circle zero, the foot many. Next to the box: the most; farther: the least
       case 'one': return `<path d="M${at(6, 5)} L${at(6, -5)} M${at(11, 5)} L${at(11, -5)}" fill="none" ${sw}/>`;
