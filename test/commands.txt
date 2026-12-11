@@ -46,3 +46,5 @@ from-plantuml-act: --from-plantuml test/plantuml/act.puml -o test/out/plantuml-a
 from-plantuml-st: --from-plantuml test/plantuml/st.puml -o test/out/plantuml-st.wombat
 from-plantuml-cmp: --from-plantuml test/plantuml/cmp.puml -o test/out/plantuml-cmp.wombat
 from-plantuml-problems: --from-plantuml test/plantuml/problems.puml -o test/out/plantuml-problems.wombat
+json-error: test/cases/errors/shape.wombat --json -q
+json-picture: examples/deploy.wombat -o test/out/json-picture.svg --json -q

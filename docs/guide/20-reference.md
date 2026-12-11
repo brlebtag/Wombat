@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.29.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.30.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -98,7 +98,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--to-sql <database>` | prints the SQL that creates the tables of a physical diagram: `postgres`, `mysql` or `sqlite`; `-o shop.sql` writes it |
 | `--time` | with `--check`: how long reading, the layout and the drawing took, in ms (it changes from run to run, so it is never in a picture) |
 | `--info` | the boxes, groups and lines with their places (pixels of the SVG, 0,0 at the top left) and their lines in the code; the numbers; the warnings |
-| `--json` | the same as `--info`, as JSON (with `talk`, the conversation, when the file has one) |
+| `--json` | the same as `--info`, as JSON (with `talk`, the conversation, when the file has one). With `-o`, it also names the `picture` written; with errors, it answers `errors` and `warnings` in JSON (see "From another program") |
 | `--at <x,y>` | what is at that point: boxes, lines, labels, groups, each with its line in the code |
 | `--at <name>` | where a box or group is, its lines, what is close to it and what passes over it |
 | `--diff <old.wombat>` | boxes and lines added or removed, the boxes that moved (by their centers), and the numbers before and after; first, the locked lines that changed or went away |
@@ -111,6 +111,8 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `-v`, `--version` | the version |
 
 Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is well, 1 when a file has errors, 2 when the command is wrong.
+
+**From another program** (the Weasel, a script): `node cli/wombat.js diagram.wombat -o x.svg --json -q` writes the picture and prints one JSON answer on the standard output. When all is well: `{ "picture": "x.svg", "width": …, "height": …, "version": …, … }`. When the diagram has errors: `{ "file", "version", "errors": [{ "file", "line", "col", "text" }], "warnings": […] }`, and the exit code 1. The same text always gives the same picture, so a program can keep it, named by the text and the version.
 
 ## diagram uml …
 

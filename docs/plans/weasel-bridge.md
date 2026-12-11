@@ -37,3 +37,8 @@ A proposal, to be written in the Weasel's plans (in Portuguese, as the Weasel's 
 ## Recommendation
 
 Build Wombat's part now (a small version). The Weasel's part waits for your go-ahead in the Weasel, as it changes another project.
+
+## How it turned out (0.30.0)
+
+- **Wombat's part is built:** with `--json`, a diagram with errors answers `{ file, version, errors, warnings }` on the standard output (each error with `file`, `line`, `col`, `text`), exit code 1; with `-o`, the JSON starts with `picture`, the file written. Without `--json`, nothing changed. Tested in `test/commands.txt` (`json-error`, `json-picture`); the reference has "From another program".
+- **The Weasel's part** is the proposal above. It waits for a go-ahead in the Weasel.

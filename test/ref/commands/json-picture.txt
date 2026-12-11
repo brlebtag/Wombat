@@ -1,0 +1,352 @@
+$ wombat examples/deploy.wombat -o test/out/json-picture.svg --json -q
+{
+ "picture": "test/out/json-picture.svg",
+ "file": "examples/deploy.wombat",
+ "kind": "free",
+ "title": "Deploy",
+ "direction": "down",
+ "width": 357,
+ "height": 615,
+ "version": "<version>",
+ "numbers": {
+  "boxes": 6,
+  "lines": 7,
+  "groups": 1,
+  "crossings": 0,
+  "bends": 8,
+  "length": 922,
+  "overlaps": 0,
+  "throughBox": 0,
+  "lineOverlap": 0,
+  "labelHits": 0,
+  "width": 325,
+  "height": 555
+ },
+ "boxes": [
+  {
+   "id": "dev",
+   "label": "Developer",
+   "shape": "person",
+   "group": null,
+   "line": 5,
+   "x": 97,
+   "y": 44,
+   "w": 64,
+   "h": 64
+  },
+  {
+   "id": "repo",
+   "label": "Git",
+   "shape": "cylinder",
+   "group": null,
+   "line": 6,
+   "x": 87,
+   "y": 163,
+   "w": 56,
+   "h": 52
+  },
+  {
+   "id": "build",
+   "label": "Build",
+   "shape": "rounded",
+   "group": "ci",
+   "line": 8,
+   "x": 28,
+   "y": 285,
+   "w": 56,
+   "h": 36
+  },
+  {
+   "id": "test",
+   "label": "Test",
+   "shape": "diamond",
+   "group": "ci",
+   "line": 9,
+   "x": 111,
+   "y": 361,
+   "w": 84,
+   "h": 58
+  },
+  {
+   "id": "prod",
+   "label": "Production",
+   "shape": "cloud",
+   "group": null,
+   "line": 11,
+   "x": 107,
+   "y": 545,
+   "w": 120,
+   "h": 54
+  },
+  {
+   "id": "note1",
+   "label": "Under one hour.",
+   "shape": "note",
+   "group": null,
+   "line": 18,
+   "x": 211,
+   "y": 471,
+   "w": 130,
+   "h": 34
+  }
+ ],
+ "lines": [
+  {
+   "id": "e1",
+   "from": "dev",
+   "to": "repo",
+   "op": "->",
+   "kind": "line",
+   "label": "push",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 13,
+   "points": [
+    [
+     115,
+     108
+    ],
+    [
+     115,
+     163
+    ]
+   ],
+   "bends": 0,
+   "length": 55,
+   "labelBox": {
+    "x": 121,
+    "y": 128,
+    "w": 32,
+    "h": 15
+   }
+  },
+  {
+   "id": "e2",
+   "from": "repo",
+   "to": "build",
+   "op": "->",
+   "kind": "line",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 14,
+   "points": [
+    [
+     115,
+     215
+    ],
+    [
+     115,
+     235
+    ],
+    [
+     56,
+     235
+    ],
+    [
+     56,
+     285
+    ]
+   ],
+   "bends": 2,
+   "length": 129,
+   "labelBox": null
+  },
+  {
+   "id": "e3",
+   "from": "build",
+   "to": "test",
+   "op": "->",
+   "kind": "line",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 14,
+   "points": [
+    [
+     56,
+     321
+    ],
+    [
+     56,
+     341
+    ],
+    [
+     139,
+     341
+    ],
+    [
+     139,
+     370.7
+    ]
+   ],
+   "bends": 2,
+   "length": 133,
+   "labelBox": null
+  },
+  {
+   "id": "e4",
+   "from": "test",
+   "to": "prod",
+   "op": "->",
+   "kind": "line",
+   "label": "green",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 15,
+   "points": [
+    [
+     153,
+     419
+    ],
+    [
+     153,
+     545.8
+    ]
+   ],
+   "bends": 0,
+   "length": 127,
+   "labelBox": {
+    "x": 159,
+    "y": 480.5,
+    "w": 37,
+    "h": 15
+   }
+  },
+  {
+   "id": "e5",
+   "from": "test",
+   "to": "dev",
+   "op": "->",
+   "kind": "line",
+   "label": "red",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 16,
+   "points": [
+    [
+     167,
+     370.7
+    ],
+    [
+     167,
+     118
+    ],
+    [
+     143,
+     118
+    ],
+    [
+     143,
+     108
+    ]
+   ],
+   "bends": 2,
+   "length": 287,
+   "labelBox": {
+    "x": 173,
+    "y": 181.5,
+    "w": 23,
+    "h": 15
+   }
+  },
+  {
+   "id": "e6",
+   "from": "build",
+   "to": "build",
+   "op": "->",
+   "kind": "line",
+   "label": "retry",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 17,
+   "points": [
+    [
+     84,
+     293
+    ],
+    [
+     102,
+     293
+    ],
+    [
+     102,
+     313
+    ],
+    [
+     84,
+     313
+    ]
+   ],
+   "bends": 0,
+   "length": 56,
+   "labelBox": {
+    "x": 108,
+    "y": 295.5,
+    "w": 31,
+    "h": 15
+   }
+  },
+  {
+   "id": "e7",
+   "from": "note1",
+   "to": "prod",
+   "op": "..",
+   "kind": "anchor",
+   "label": "",
+   "ends": [
+    "",
+    ""
+   ],
+   "line": 18,
+   "points": [
+    [
+     276,
+     505
+    ],
+    [
+     276,
+     525
+    ],
+    [
+     181,
+     525
+    ],
+    [
+     181,
+     545.8
+    ]
+   ],
+   "bends": 2,
+   "length": 136,
+   "labelBox": null
+  }
+ ],
+ "groups": [
+  {
+   "id": "ci",
+   "label": "CI",
+   "parent": null,
+   "line": 7,
+   "x": 16,
+   "y": 255,
+   "w": 191,
+   "h": 176
+  }
+ ],
+ "endTexts": [],
+ "warnings": []
+}
+(exit 0)

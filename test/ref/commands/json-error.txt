@@ -1,0 +1,16 @@
+$ wombat test/cases/errors/shape.wombat --json -q
+test/cases/errors/shape.wombat:3:8 error: shape=box3 is not known. Did you mean shape=box? Use one of: box, rounded, pill, ellipse, circle, diamond, hexagon, cylinder, cloud, document, person, queue, folder, note, parallelogram, documents, slanted, trapezoid, display, subroutine, delay, stored, internal, drum, loopstart, loopend, offpage, triangle, orjunction, sumjunction, parallel, bracket.
+{
+ "file": "test/cases/errors/shape.wombat",
+ "version": "<version>",
+ "errors": [
+  {
+   "file": "test/cases/errors/shape.wombat",
+   "line": 3,
+   "col": 8,
+   "text": "shape=box3 is not known. Did you mean shape=box? Use one of: box, rounded, pill, ellipse, circle, diamond, hexagon, cylinder, cloud, document, person, queue, folder, note, parallelogram, documents, slanted, trapezoid, display, subroutine, delay, stored, internal, drum, loopstart, loopend, offpage, triangle, orjunction, sumjunction, parallel, bracket."
+  }
+ ],
+ "warnings": []
+}
+(exit 1)

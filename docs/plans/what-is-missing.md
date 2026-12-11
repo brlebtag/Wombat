@@ -226,3 +226,8 @@ No picture of before changed.
 ### Stage 11: the timing diagram (0.28.0)
 
 It has [its own plan](timing.md), with "How it turned out". `diagram uml timing`: bands, states, values, messages, durations, destruction and a time axis.
+
+### Stage 12: the bridges (0.29.0, 0.30.0)
+
+- **Reading PlantUML:** [its own plan](plantuml.md), done in 0.29.0.
+- **A Wombat diagram in a Weasel film:** [its own plan](weasel-bridge.md). Wombat's part (JSON answers for a program that calls it) is done in 0.30.0; the Weasel's part is a proposal that waits for a go-ahead in the Weasel.

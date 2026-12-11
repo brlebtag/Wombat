@@ -37,7 +37,8 @@ Options:
   --time                with --check: how long reading, the layout and the drawing took (it changes from
                         run to run)
   --info                the boxes, lines and groups with their places, the numbers and the warnings
-  --json                the same as --info, as JSON (for scripts)
+  --json                the same as --info, as JSON (for scripts); with -o, also the picture written;
+                        with errors, the errors as JSON (file, line, col, text)
   --at <x,y>            what is at that point of the picture, with the line of the code that drew it
   --at <name>           where a box or a group is, its lines, and what is close to it or passes over it
   --diff <old.wombat>   what changed from the old version: boxes and lines added or removed, what moved, the numbers;
@@ -157,10 +158,12 @@ function main(argv) {
     if (text === null) { bad++; continue; }
     const r = W.run(text, f, { use: o.use, time: o.time });
     for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
-    if (r.errors.length) { bad++; continue; }
+    // --json: a program that calls Wombat (the Weasel) gets its answer in JSON, the errors too
+    const said = (list) => list.map((d) => ({ file: d.file, line: d.line, col: d.col, text: d.msg }));
+    if (r.errors.length) { if (o.json) console.log(JSON.stringify({ file: f, version: W.version, errors: said(r.errors), warnings: said(r.warnings) }, null, 1)); bad++; continue; }
     const m = r.model;
     const what = `${many(m.nodes.length, 'box')}, ${many(m.edges.length, 'line')}${m.groups.length ? `, ${many(m.groups.length, 'group')}` : ''}`;
-    if (o.json) console.log(JSON.stringify(W.report.json(r), null, 1));
+    if (o.json && !(o.out && !o.check)) console.log(JSON.stringify(W.report.json(r), null, 1));
     if (o.info) console.log(W.report.info(r));
     if (o.notes) console.log(W.report.notes(r));
     if (o.at !== null) {
@@ -184,6 +187,8 @@ function main(argv) {
     const dest = o.out || f.replace(/\.wombat$/i, '') + '.svg';
     const { data, size } = picture(r.svg, r.width, r.height, ext, o);
     try { fs.writeFileSync(dest, data); } catch (e) { console.error(`wombat: cannot write "${dest}" (${e.code || e.message})`); bad++; continue; }
+    // --json with -o: the numbers, and the picture written
+    if (o.json) console.log(JSON.stringify(Object.assign({ picture: dest }, W.report.json(r)), null, 1));
     if (!o.quiet) console.log(`${f} -> ${dest} (${size}, ${what})`);
   }
   return bad ? 1 : 0;
