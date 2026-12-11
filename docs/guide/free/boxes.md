@@ -13,6 +13,8 @@ node api "Public API" shape=hexagon
 
 ![One hexagon with the text Public API](../img/free/node.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=S8lMTC9KzFVIK0pNVVDyz0tVSMqvUOLKy09JVUgsyFRQCihNyslMVnAM8FRSKM5ILEi1zUitSEzPz-MCAA&name=free-node)
+
 A `node` line has three parts:
 
 - `api` is the **name** of the box. The lines use it: `web -> api`. A name starts with a letter and has letters, digits, `_`, `.` or `-` (`api`, `db_main`, `web-2`).
@@ -29,6 +31,8 @@ browser -> server -> database
 
 ![Three rectangles, browser, server and database, joined by arrows](../img/free/implicit.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=S8lMTC9KzFVIK0pNVVDyy1fIy09JVcjJzEstVuJKKsovL04tUtC1UyhOLSqDsFISSxKTEotTuQA&name=free-implicit)
+
 A name that a line uses, and that no `node` line declares, becomes a plain box with its name as text. That is the quickest way to start. Add a `node` line later, when the box needs a text or a shape; it may come before or after the lines that use the name.
 
 ## Texts on several lines
@@ -42,6 +46,8 @@ api -> db
 ```
 
 ![A box with two lines of text, Public API and version 2, above a cylinder with Orders and (PostgreSQL)](../img/free/lines-of-text.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Lcy7CgJBDAXQfr7ikkoLG3sFS0FwRMttZjZxDYyZJfGBfy-C_eGwlsnLHVcXAV3eHU1NgpJ1FpRZQflZm47Y5f1gL_HQblj_AVfQ0Vk8BlvkHo_J5Xw6LAlxK7Nsxk9TY_H0m1ZbcE1f&name=free-lines-of-text)
 
 `\n` in a text starts a new line. The box grows to fit its text: you never give a width or a height.
 
@@ -74,6 +80,8 @@ k -> l -> m -> n
 ```
 
 ![Three rows of boxes, each with the name of its shape: box, rounded, pill, ellipse, circle; diamond, hexagon, cylinder, cloud, document; person, queue, folder, note](../img/free/shapes.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY9BcsMgDEX3nOKPum17g3TXG_QCBIRNgpGLcSe5fQcL026-ePOQBD7aqdgFoTCDvmbGNtuVN4KPhV2Nki8lTnM1L_j84fJUDwmw2uR1witCkQWJQ0UVHD3vJotnWNBVHqRwBRXZs2dPOurSUbUDrTGl07WzCg_ilOK68ek6qmaQi8WlYZVUBpCPdpE8dnZUPYFmfthJ8qk7qp5B7pli9lzG8M56IYJckn0MP0DVDeTF7QvnOlZ31gt30Mpl-1utpDKBvnfex58OULWAgqR_T1JSmUFZ6mhrZ2Px9oFrC9fCt2ATWplazC1ii5u5t5JaLC2y-QU&name=free-shapes)
 
 Some common uses:
 
@@ -121,6 +129,8 @@ m -> n -> o -> p -> q -> r
 
 ![Three rows of flowchart symbols, each with its name: parallelogram, documents, slanted, trapezoid, display, subroutine; delay, stored, internal, drum, loopstart, loopend; offpage, triangle, orjunction, sumjunction, parallel, bracket](../img/free/flow-shapes.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=XZJNcoMwDIX3nEKjfY-QLnsPgQU4MZYjm-m0p-8oAifN5pn39PlPOERalDaYlRnwK8n3tJI2qCsVrgghKk8tSr5oXNY2ZAkMBFhIKSVOYrPR8cu_0NERMMi0b5xbPbEeODIB1kS5cTiBw3o5ADalwr8SO9ADRxgwxFoS_fQt3Hp5Bqz7qLK3mLnv0ROHFsDArytwn78C1ib6cr6H82IEjLmxZkpn-fQOXAGD7r1H9u2FG2ASKbWRtrPaA0eSI5zDK8D52HsDlHkutPRbHdbL2ToXKS-Jn41z74AAil73_PjBfYmeOFSse9s79RI5dn--iffn4IACjkrTjftlDzsQfHzCaDKZBBM2mYfFhtUkmlxNbiZp2GzIJmJSTO4mOvwB&name=free-flow-shapes)
+
 What each symbol means is on [the flowchart page](../process/flowchart.md#input-and-output). For a real flowchart, `diagram flowchart` draws the same symbols with their own words (`decision`, `data`, `document`…) and checks the flow.
 
 ## The options of a box
@@ -148,6 +158,8 @@ a -> b -> c -> d -> e
 ```
 
 ![Five boxes: a light blue one, one with a thick red border, a dark one with white text, one with big text, and one in bold italic](../img/free/box-options.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NY1NCsIwEIX3PcVjuhZKq6CLeAXPkJ9JHYyJpBFLTy9pdPMxfO_xxomes37CZ2bQ7VUkxQXJQ8OkleAks61SZZnvpYvJMTTISwiEStXz2R-9b5EBLSWnB0NHhyCRCU2o3g7TZTS7VFOrW1DhtfyXRjvxaUBV6nOXwq3lQItsdUk2VuPQLINMCm5_JEUHsYQqVMlv_pn97jQOV5gKW-EquPsC&name=free-box-options)
 
 Colors and styles are explained on [groups, notes and styles](groups-notes-styles.md#styles).
 

@@ -25,6 +25,8 @@ shop ..> Orders <<manifest>>
 
 ![A phone node linked by HTTPS to the App server node, which holds the JVM, which holds the artifact shop.war; the App server is linked to the Database server, and shop.war manifests the component Orders](../img/uml/deployment-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NY9NS8QwEIbv8yte5ii04nVZAqIHFcTCFu9pM2uzNB8k2arI_ndJt3uZDwae5x1j9VfSDmc3w0icw68TX8CHKUQmMrLYURCn4AXc1cbY710Y7CxKkQ9GkCUtksCPMW4z448A8YtNwa_A0-LAb5_v1wugU7FHPRbkKURwre23ThUuPzKeix5WAXChy1VjBvCzLnrQ-eZkGoOLwVfDRzKSMtGW9Y7RNOAHvsXb4aXvuwNta9NU4A79U3f_2tEao23Vhqk_am-PkotS9A8&name=uml-deployment-glance)
+
 ## Your first one
 
 <!-- picture: uml/deployment-first -->
@@ -38,6 +40,8 @@ web -- db : TCP/IP
 ```
 
 ![Two 3D boxes: the Web server, holding the artifact site.zip, linked to the Database by a line named TCP/IP](../img/uml/deployment-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=JYyxCsJAEET7_Yph-5jeTmJjlyJgvedt5CCXhLs1EsV_D4vNwDzmTUzyLJLxyhOirtOyZ50NfMFbQ02mTPMS1Rv4rgFVy6aF8SVAiqVRHgYfgj1Pn7Qy_f5SDOCrmASpyuQXTePwjKHr21tPBw&name=uml-deployment-first)
 
 - `node web "Web server"` is a **node**: a 3D box, something that runs software.
 - `artifact site "site.zip"` is an **artifact**: a file, with the page icon. Inside a node's block, it is deployed there.
@@ -58,6 +62,8 @@ phone -- server
 ```
 
 ![A 3D box «device» Phone linked to the node Server, which holds the «executionEnvironment» Docker, which holds the «executionEnvironment» JVM](../img/uml/deployment-kinds.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY2xCsJQDEX3fMUlez_BzUkRBMG9NLGN9iXltT4o0n-Xti5OZziXc8XqNtcJ79RDdOhjTuoT-GwuI-IBD1GGWNZmsvBDtrabSLRYoxi6cAVfVzCtU4yai2bwbSPjQ4B6sRy-lSWa1-qPG3f_v3iWBD7dL0zAQgvtJ1X1S9MX&name=uml-deployment-kinds)
 
 | Written | What it is |
 |---|---|
@@ -81,6 +87,8 @@ conf ..> server <<deploy>>
 
 ![Two artifacts, app.jar «executable» and app.yml «file», each with a dashed arrow «deploy» to the node Server](../img/uml/deployment-artifacts.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY5LDsMgDET3nMLyATgBQuoZegIHTEXEx3JI1dy-amjVTVazeG9GEzM9lCrstUBkKf2o3AbgTUdOFMaGpvXIsLE-WQHvZ6KhLwcSASQRu5IiOMcvDvugpbD3fyv0lqZ21PLRUp6CCFjrf_POzQ_em7Nxjd4&name=uml-deployment-artifacts)
+
 An artifact goes on a node in one of two ways: inside its block, or outside it with `..>` and `<<deploy>>`. A keyword says what kind of file it is: `<<executable>>`, `<<library>>`, `<<file>>`, `<<script>>`, `<<document>>`.
 
 ## Manifestation
@@ -96,6 +104,8 @@ jar ..> Orders <<manifest>>
 ```
 
 ![The artifact orders.jar with a dashed arrow «manifest» to the component Orders, inside the package shop](../img/uml/deployment-manifest.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=LczBCcMwDEbhu6YQHsATBG9QOsOPraROI8vI7qGU7l5Scn18vFKxOZRfenCRfthbpU0ON7S6ypiY1VqgjvzEJjwe1vlDzNm0Wzvp3Yv4oC_BZ12RJ-9wDvbPcYcHOkOM6aK8LHrdU6If&name=uml-deployment-manifest)
 
 A component is not deployed directly: an artifact is its file, and the artifact is deployed. `jar ..> Orders <<manifest>>` says that `orders.jar` is the file of the component `Orders`.
 
@@ -113,6 +123,8 @@ lb -- s2
 
 ![A node lb : LoadBalancer linked to two nodes, s1 : Server and s2 : Server; all three names are underlined](../img/uml/deployment-instances.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=S8lMTC9KzFUozc1RSEktyMmvzE3NK1FQCinPVyhOLSpLLSpW4srLT0lVKDZUsFIIBgtBBYzQBHKSFKwUfPITU5wScxLzklOLuHKSFHR1FYoNYQwjLgA&name=uml-deployment-instances)
+
 `node s1 "…"` is a kind of node; `node s1 : Server` is one real machine, an **instance**, and its name is underlined.
 
 ## Communication paths
@@ -128,6 +140,8 @@ web -- db <<protocol>> : TCP/IP
 ```
 
 ![The device PC linked to the Web server with * and 1 at the ends and HTTPS; the Web server linked to the Database with «protocol» TCP/IP](../img/uml/deployment-paths.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=LYsxC8IwFAb3_IqPNwpBXEvpUgfdAgacX5KHFpKmJLHiv5eI23HchYUfhRNeKSLIFvMnydpAhtuzkgqyL16weZCZSa05CN7iQHdxqFJ2KX8bHOjMjR1XIdWHA0Fr0Il-x4CLteamOmvd83HcSm7Z5zhNGGBnc7wa9QU&name=uml-deployment-paths)
 
 A communication path takes multiplicities (`"*"` many PCs, `"1"` one server), a name and a keyword, like an association.
 
@@ -149,6 +163,8 @@ realtime -- data : SQL
 ```
 
 ![A Docker host with three execution environments, each holding one container: site, realtime-service and orders-db. The browser has a line to site and one to realtime-service; both of them have a line to orders-db](../img/uml/deployment-containers.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=hZAxa8NADIX3-xUP7Qdphw4mZEg7dAglwYHMZ5_qHrHvgk5NKCH_PdjGoWkLXYQkHt97kg-uEdfhs2vh-dCmr46jgp5TVBciSybj-RhqRiXplFlAy7EhE5NnfKSsoJdU71mGgXA2AMdjkBQH2okr0FsvfpwRznCi4d3VihyUQX0lzOf15LlY4PIDIfo3Qdi1GjoGTZ3NLH3e_4iHBrROWRvhcrPCw9Md1zt1oCSeJVtf_YZdzPQPa8c7Crxut-vy-_6WrsCOq7L_kZpBbO1oUaDcrMxNd7--Ag&name=uml-deployment-containers)
 
 A system of many containers has many environments with one artifact each. Two things keep the file short:
 
@@ -175,6 +191,8 @@ note "Copied every night." on backup
 ```
 
 ![The UML frame around Web, App and DB in a straight column, the first two light blue; Backup beside DB, with a note tied to it](../img/uml/deployment-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY67csMgEEV7vuLOupYrF25UREnhP3ANYlEYw8Ig5Iz-PgOyU6Xaxz17Zq3XS9ERWwywnEPaI0sF3bzUleCKjjwmUWvdA2MOabNwPoTxxFd3cU5JsowfNqA7G0Lnxs4dkc4Z9JHzP5E1oK-JjsHo-bFl0NQrqaYchnaummIYYM27O1hVtDyw6thNr10Oev6TFb98VyTXT4NfpD_aJNYoSZVBnyl7tuAnlx3S-DMhyVv3Cw&name=uml-deployment-hints)
 
 ## Everything on one table
 

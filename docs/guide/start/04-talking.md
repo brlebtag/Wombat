@@ -89,7 +89,11 @@ The two versions of the checkout, `a` and then `b` (the one the file draws):
 
 ![Version a of the checkout: the payments in a box and the bank as a cylinder](../img/start/talk-side-a.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=dZDBTgMxDETv-YpRuLZ8QKUWQU_cKlGJs7NxN1HSeJtkWSrUf0ebLgckOHrseWPbeuoznXHKzNB7x12QsWpYn7mrXtI2-95V9YAjxeBTj8lXh32k0TJ8QnWMk4-8QZ0EH5yLl1RWrYrShbICIfOZcgAlC8Jl5DKTVRLLmNhAv7NBcTLoZrk3aPDQz4dXrRYoire8IXwpoE0MdIU-0PXMqRb9oxpKAfqFUtAojgbedtfok-Wsbr9R5j_U4nP8Sb2kP8DqpjonUriBQDAYC2-Nmq9Z79ru8yXYQLLlXNSsrHctZ71rKLU8RR9dy5-j7zhf0GWZLNtHDUlzc3W3UAnQb07GaNvj20q9wHCUqSkLqDw1ZzN9Aw&name=start-talk-side-a)
+
 ![Version b of the checkout: the payments as a hexagon and the bank in a box](../img/start/talk-side-b.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=dZDBTgMxDETv-YpRuLZ8QKUWQU_cKlGJs7NxN1HSeJtkWSrUf0ebLgckOHrseWPbeuoznXHKzNB7x12QsWpYn7mrXtI2-95V9YAjxeBTj8lXh32k0TJ8QnWMk4-8QZ0EH5yLl1RWrYrShbICIfOZcgAlC8Jl5DKTVRLLmNhAv7NBcTLoZrk3aPDQz4dXrRYoire8IXwpoE0MdIU-0PXMqRb9oxpKAfqFUtAojgbedtfok-Wsbr9R5j_U4nP8Sb2kP8DqpjonUriBQDAYC2-Nmq9Z79ru8yXYQLLlXNSsrHctZ71rKLU8RR9dy5-j7zhf0GWZLNtHDUlzc3W3UAnQb07GaNvj20q9wHCUqSkLqDw1ZzN9Aw&name=start-talk-side-b)
 
 To see every version at once, side by side, with the name of each under it: `--use side=all --sheet -o versions.png` ([checking a diagram](02-checking.md#side-by-side---sheet)).
 

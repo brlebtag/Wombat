@@ -29,6 +29,8 @@ refund -> end
 
 ![A flowchart from Start to End: Check stock, the decision In stock?, then Ship for yes and Refund for no](../img/process/both-flowchart.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RY0xDkIhEER7TjHZngv8AgsTE1s9AQG-EJQlLMb82xv5qNXMvs3M-GRvzT6w3vnlom0ddPpaUtJt66o2dkEELgaXQcch0tllUj64JIkLOIPOZccH-mUkpgq6xlT_rIX1WTzoMpRUKH5fgjZzRBtwVjzMqFiwBZlg5hcUVuOpDT4dk8_rDQ&name=process-both-flowchart)
+
 <!-- picture: process/both-bpmn -->
 ```wombat
 diagram bpmn "BPMN"
@@ -46,5 +48,7 @@ refund -> e
 ```
 
 ![The same steps in BPMN, left to right: a thin circle, Check stock, a diamond, Ship and Refund, and a thick circle](../img/process/both-bpmn.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=LY1LCsMwEEP3cwoxe18gixTabrroh_QErj2Ng4kdPC4lty-4Xkk8Cckvdi52xWtbE_j4uN6YtNpSoeB78VKYqtUIF8RF8KmJ1uwi02yrfO2OHMGX9KeH3tewbOBnWLYOirw_yYOnpkySPAR8zkmYFGbsF2ZEjpSbaSMDdtEO-siAlKmFZoRQp83_AA&name=process-both-bpmn)
 
 Both are placed by Wombat, and take [notes](../free/groups-notes-styles.md#notes), [styles](../free/groups-notes-styles.md#styles) and the [layout hints](../free/layout.md#hints) as free diagrams do.

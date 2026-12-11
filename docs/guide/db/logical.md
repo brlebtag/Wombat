@@ -38,6 +38,8 @@ Product "0..*" -- "0..1" Category : is in
 
 ![Customer, Order, Product and Category from left to right: Order is joined to Customer by its foreign key, to Product by the line "contains", and Category to Product by the line "is in"](../img/db/logical-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=ZVHLTsMwELz7K0bpDbWhvUbi1A8AARLnbbxtVrXXwQ9KhPh3lFZpU-GTPTszO7u2QodIHnYHFw7SkkP11oUerFmycKrMAu8dI5FnpLESlOH4ix1K3yB3fOWC1I6ARBx5SEtoQB56TjVeizY4Bb-jDP4m3ztOj6PdahLXl6oxZ2DAtqQcPEf8GEAsxtMfDcCexAFF5bMwNGRocc4ASp7N76R_jvZePOktZb48Z9p26nYFsT8-TRlqsTfjlxhsafO_XGP7e9M-Sssz5GqxpcyHEIeZx8xixjcLfEjuQskg7ENkOei42yUITnT8liGhCyd40gHjcqntwGrNZf5qXdcPFVYrVJvzbUrfoA2aSTSZCZpx13W9qW4xG0iCqPkD&name=db-logical-glance)
+
 ## Your first one
 
 <!-- picture: db/logical-first -->
@@ -55,6 +57,8 @@ entity Loan {
 ```
 
 ![Two boxes, Member and Loan, joined by a line with two bars at Member and a crow's foot at Loan](../img/db/logical-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VcyxDYAgEEbh_qb4wwBu4AY6xOGhuQiHIVgY4-4WhIL-e0-Uj8IJ4hHzoRtHuEV94fI4Cla1PlhD8qHgJUAF10mAcQqwXGF3jPR1uWS2waWWdon9nNttUiFAuA6bHw&name=db-logical-first)
 
 - `entity Member { … }` is an **entity**: a box with its attributes.
 - An attribute is written like a column, but **the type is optional**: `name` or `name text`. The marks are the same: `pk`, `unique`, `not null`, `null`, `fk=Entity.attribute`, `default=`.
@@ -78,6 +82,8 @@ entity Tag
 
 ![The entity Product with its attributes, some with a type and some without; code marked PK, barcode UQ; beside it, Tag, a box with only its name](../img/db/logical-attributes.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TU5JCgIxELz3K4p5gR_w4A88-IFO0oZmsoyZDjiIfxdiBOtWKxWUY-OM4JBqVM8Jy8Wsqesm-0JSTO3AtdXQveFFgK9BMLCtBBTOk5o8DSjVUHpKBGxN_dfLtcjxbzluc6cXfXShUZxDM7Nb9esQgty5Jzuf6P17dONIHw&name=db-logical-attributes)
+
 An entity with no attributes needs no block: `entity Tag`.
 
 ## How many at each end
@@ -99,6 +105,8 @@ Person "1" -- "1..*" Address : has at least one
 
 ![Person on the left, joined to four entities: to Passport with a bar and a circle (zero or one), to Heart with two bars (exactly one), to Order with a foot and a circle (zero or more), and to Address with a foot and a bar (one or more)](../img/db/logical-ends.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY67CsJAEEX7fMVlSiFL0qazS6e_MGaHGNhH2FnR_XvBvEAtD5y5c-zEY2IPe4OL4zSwA_XxCc-hUFVJyFMuuErSGHZi1TmmvHEvfMAlWUkbnK1Nolot96CWUNegxpiW9hl0uLOCM3zUjBjk229p-bGa8uIhu_LPbIw50dKADrPjQRQcCsLD3yT9DH_0tfLocMJryBs&name=db-logical-ends)
+
 A **line written by hand** joins two entities that have no foreign key between them. The text at each end says how many of the entity at that end, and is drawn in crow's foot notation:
 
 | End | Means | Written |
@@ -119,6 +127,8 @@ Student "0..*" -- "1..*" Course : takes
 ```
 
 ![Student and Course joined by a line with a crow's foot at each end and the verb takes](../img/db/logical-many.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=S8lMTC9KzFVISVLIyU_PTE7MUVAKLilNSc0rKVbiSs0rySypVIAKKFQrZKYoFGQr1MIknPNLi4pTkcRhKpUM9PS0lBR0dRWUDMEsqEorhZLE7NRiLgA&name=db-logical-many)
 
 Read the line from each side: "a student takes one or more courses", and "a course is taken by zero or more students". The verb after ` : ` names the relationship. In the physical model, a line like this becomes a table of its own (`enrollments`, with two foreign keys).
 
@@ -148,6 +158,8 @@ note "One team per employee." on Employee
 ```
 
 ![A group People around Employee, in orange, and Team; Project and Client beside them; a note on Employee](../img/db/logical-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=ZZC7agMxEEX7-YqL0gVs7NbgKgTSxYV_QLsar5WdlcRIxizG_x72mZBUQveceUjO20ZtB1dBYuNrKzAfPpRsKJdeGFfFxYscXy6OK7ejRuMtIXFMwjCn8TR4EMCh-NLjvUsSe2aM9cerjhDwDqkl4Pmjntl2_-iTZnrS-MV1wWOCWMGbeA6_83Wk2W23rwabDczeTO0PuEdtM3yg8T6AgU_mMuMAvYVMc-fF2f9xojrWTGpDi2w7XtFUR0lszct6FUu8LwZZ8U2YNlqiEAvDfAZGGeLECp4fsjWIYf1J-gY&name=db-logical-hints)
 
 ## Everything on one table
 

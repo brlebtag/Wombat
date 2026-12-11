@@ -30,6 +30,8 @@ show -> end
 
 ![A column from Start to End: Read n, sum = 0 and i = 1, the decision "i <= n?". The answer yes goes down to sum = sum + i and i = i + 1, and back up to the decision; the answer no goes to the side, to Show sum and End](../img/process/flowchart-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=XY8xbsMwDEV3neJDGV2lTUejdtELdEhOwNpyLMCiDFFCkq2n6cF6kkJygABdCIKfn-9zdHSO5DEt4TLMFBP0KXtMMXgckAJYqx0-GLScQ3Rp9ggTCJOLkrDGUNze8RnDQiItoqUR_AQaRxzQ4BUNfr9_0JShzOGCNFtI9nu1wzFzi0vwX5Rgr-TXxcqzZG9SMLzfBKUkUUzKE2da4HjNqVI-oY8VptUaw2BF4NglaMkeHV6e4NDhoNVoBycuMHyIFtrhrQO_P1wl6t1UagP30NheU7F0cGjqMSfrQrftFX0qVbLXyvJ4TwrT3_OZfktk-opWlW_6Cmxxs6JKZ_qN8n-rElpwULUzPQrjDw&name=process-flowchart-glance)
+
 ## Your first one
 
 <!-- picture: process/flowchart-first -->
@@ -43,6 +45,8 @@ start -> boil -> pour -> end
 ```
 
 ![Two pills, Start and End, with two rectangles between them, Boil water and Pour on the tea, joined by arrows](../img/process/flowchart-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PYw5DoAwDAR7XrFyny-koEfiCwYMRBxGjhHfR1EQzTSzs1PixfjAvOszrmwO6ngTuDA12dm8uUxHyRmDph3UFj7sYvSbS28D9YV6wtcvl3OqFwix1iHWbYgo8gU&name=process-flowchart-first)
 
 - **Each box** is written with the word of its symbol, a name for the lines, and its text: `process boil "Boil water"`.
 - **`start` and `end`** may be written alone: their name is the word, and their text "Start" and "End".
@@ -68,6 +72,8 @@ no1 -> end
 ```
 
 ![Read n, then the diamond "n mod 2 = 0?": yes goes straight down to Even, no goes to the side to Odd; both go to End](../img/process/flowchart-decision.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RYxBCsJADEX3c4pP9gXrsmBduRa8QWhGHWgTmRksvb2kI7pJwvv5TxI_Mi-4z7ZOT84VdHlHhWWYCIVSOdcgXBk5soBuPpWCxCmVZIro76RYTHDECYczBUnlNfOGLZa-Cf9MrQdd3R1Vmh_d2OzduOvC7uzG1h98_ZDXB6iFPfOCSnD4PT8&name=process-flowchart-decision)
 
 `decision even "n mod 2 = 0?"` is a **diamond**: a question, with a way out for each answer. The answer goes after ` : `: `even -> yes1 : yes`. The **first** answer you write goes straight down; the others go to the side.
 
@@ -103,6 +109,8 @@ fail -> done
 
 ![Read the score, then three decisions one after the other, each with a grade to the side for yes; all the grades and "Failed" go to the one End](../img/process/flowchart-grade.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY9BCoMwEEX3OcUne6GbUirUokK77w3GZNSANSUJSG9fmphWNwnzXjJ_RhsaHD3RT3ZRI7kAWWNwpBm9s08QvLKOpRA-kAtCUyA4Jg35-J5h5PxCszLe2BkEGRGqC86H68Z0G3PaGbUxx2iMf030hh_tUkPe40j1njeZN3veZt7-eU9mgryRmVhLwbOGtjOva6Go0lJFBRL0vVJuiTf7BDqUmK3osmxWGYFKUmXZrjKCGB19alpUKTt12Vbtr4p_cvEB&name=process-flowchart-grade)
+
 A chain of decisions, each with its `no` straight down to the next. A chart with an end that has a name: `end done`.
 
 ## Loops
@@ -120,6 +128,8 @@ start -> read -> each -> print -> next -> end
 ```
 
 ![Read n, then a box with its top corners cut, "i from 1 to n", Print i, and a box with its bottom corners cut, "next i"](../img/process/flowchart-loop.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PY1BCsMwDATvesWiuw_9gN9Q-gMROY0hkYMqaJ9fYptc9jLMrFZ5uxxY9_ZdNvEAP71a4IFoMKZPiAephMCLKPh1rTHtrZ3oFEWWDVyxejtusStnb81knVIxhZVfgPtWpmI6jpDyuEl5VFOejZSHcwFT-gM&name=process-flowchart-loop)
 
 A loop can be drawn two ways: with a decision and a line back up (as in the example at a glance), or with the **loop limits** of ISO 5807: `loop start` (the top corners cut) and `loop end` (the bottom corners cut), with the steps between them.
 
@@ -139,6 +149,8 @@ start -> a -> b -> c -> d -> e -> end
 ```
 
 ![From left to right: a parallelogram, a box with a slanted top, a screen shape, a page with a wavy bottom, a stack of pages](../img/process/flowchart-io.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Tc5BakMxDIThvU8xaN8jJPvsStsLKJbynuBZNrackNsHpxS6-TY_DCPGW-eC21EfeeceoIu3GWAX1BltBkGsaw6rfuq27ZFGcI8kHAwGfSkLGDc7lFJhn3zA3htX0M-zKRjORSmJjXbwExn0vdcHGEXH4G2lmmdRDwjos5uvAzC_V8v_6oD-5a6t9hiU1OX3ED7O4MV1kRey0Dcu6QU&name=process-flowchart-io)
 
 | Written | Drawn | Means |
 |---|---|---|
@@ -162,6 +174,8 @@ start -> p -> s -> m -> w -> end
 ```
 
 ![From left to right: a hexagon, a rectangle with double sides, a trapezoid, a D shape](../img/process/flowchart-steps.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=LY05DsMwDAR7vWLBPoUf4HwgpYvUhEXZBHSBYmDk94GSNFMMZrFR-TAuSLld-8nmoIfWONAShksnRDXZXVtdTY_Tw3A2D92ks_H06CDFioWmjZK0SsQAbc0cfgqyDqdQuL44o3X57wpo06N-k9SsUIiS-Y0L9GR1LIj8piA1_k5xu6NPjIkycU3M4AM&name=process-flowchart-steps)
 
 | Written | Drawn | Means |
 |---|---|---|
@@ -192,6 +206,8 @@ disk -> save
 
 ![Save the order with arrows from four stores: a cylinder Orders, a box round on one side Backup, a box with two lines Cache, and a cylinder on its side Disk](../img/process/flowchart-stores.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PY47DsNACET7PcWIPldwkaRP4RPghcQrf9YCklw_WltOg4YHDCOFX8YLnnP95pEtQH1UU6fkwRZps5rVHc4fBfWtxqioJmqUhIMHdoUMoEdj-2E1FbQZXEBXztN7o1TWUFt5Rlvgl2LRBXTjPColKaY5wHn_JsUn0L34RElXObLg0h0xLh0alOEkyeUvm-mpd5uz-QE&name=process-flowchart-stores)
+
 `database`, `stored data`, `internal storage` and `direct access` are where data is kept. They hold data, so Wombat does not ask for a way from them to the end.
 
 ## Connectors and pages
@@ -210,6 +226,8 @@ in -> b -> more
 ```
 
 ![First half goes into a small circle A; another circle A starts Second half, which ends in a pentagon pointing down, 2](../img/process/flowchart-connectors.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY1RCoNADET_9xRD_v3pAQql4AV6ghijLuhGspFev6wo9OcxDPOYMfPsvGFa7SsLe4DeVopKmFdKNdgj7W6itYJBffYaWHidKMk9hB0Bev03uZzFbQ6gj4qV8VJ3nhWbuYIe1wu6J7jBjki5tDQ0tFX6AQ&name=process-flowchart-connectors)
 
 - `connector c "A"` is a **small circle**: the flow goes on at another connector with the same text. It cuts a long line.
 - `page p "2"` is a **pentagon pointing down**: the flow goes on on another page.
@@ -244,6 +262,8 @@ o -> j -> end
 ```
 
 ![The two payments meet at a triangle; two lines across start Mail the receipt and Log the sale at the same time; they meet at a circle with a plus, then a circle with an X, then End](../img/process/flowchart-joins.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY5BbsQwCEX3nAJ5nwvMIl10V7VSr0Bt6jjCJsKuqty-MtHMdPM_ny_QS4WyUcVv0d-4kQ0Mb1paD9AH2YDEsfSiDROGV7L0EuAwjdw7RrKE4ZNO_Do9_K_6dlWleQhQ2TJjhYOMRFiwH1LG46JSEQwfU8fGaBy5HOP5UTRjeNfsbSfhAGqosP-0OCbfDtzSBY3LignSNGe84cn9nvuGN2wK3iwrVvCdT3XaxeXqWyryTKIZHHVZUWFC-aDT9ikT4g8&name=process-flowchart-joins)
 
 | Written | Drawn | Means |
 |---|---|---|
@@ -285,6 +305,8 @@ note "Read from the database." on check
 
 ![Two lanes, Customer and Shop. The order goes from the customer to the shop, which checks it against the Stock database and asks "In stock?"; yes makes the invoice, which goes back to the customer, no cancels the order](../img/process/flowchart-lanes.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VVBNS8QwEL3nVzzmXn_AHiqyIHgQxD3seTaZ2tA0U5LUZRH_uzRtV71kwpvkfTnPH4lHdEGvtudUQE8RPn6qt0LGBI6C45yLjpLwZYBcOBUDjBxnDvBxmgs0OUmgZx8WBKWXFSIDOLXzKLHsrKCXnR6Q6DCxd6A39o7M96p46nWqalNSKznD9mIH0LGO__RiffYaocPCjFzUDo91w4UvnGWFQKdlUCUVJ52P4nBZHNMrD1JZ_a8zJ4FvuLIvoPNydprqm4lvSxz6646jlQA61rnnWtEgbl8EqQlNrRBNu9XWtFu8BRnM6nYHjdZ79XnATfIGbJIHRDXb_Y4GcaZ-aNp76U27Zmna2reJWgT0LuzQJR1rsr2wB4LGTf4H&name=process-flowchart-lanes)
+
 A flowchart of several people (a "cross-functional" flowchart) puts the steps of each one in a **lane**: `lane Customer { … }`. The lanes are side by side, in the order of the code, and every box is in one of them. A lane can hold lanes: its name goes across them. A **note** is an open bracket, joined by a dashed line.
 
 ## Groups, styles and hints
@@ -310,6 +332,8 @@ align read sum avg
 ```
 
 ![Read a, b and Show m in light blue; a frame Calculation around the two calculations; the database Past results beside the sum, with an arrow into it](../img/process/flowchart-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY-xbsMwDER3fcWBGVujQNGhi7106Ri0X0DLkixUsgxRThAU_fdCUoYsB5BHviMXzy5zhA3pqlfOBfTptyKkpNyCgU-wPoTxZN7tm7VKCueiFi6MbHgBfVXlZ8yEtjH6pFxOxw7NQYM-OOgjcPFpI_wqYM9JGxHIEUGCEYwnzPTg8MWBIkYIXvBK6q_nyZquoO-q8SGsejOLwc5SQOeq2cgR6hNmW_rJGKZ-8DC15GFqMbWqwGFCHW2IPqEybz8Qjndwbe2B9b3M3q0FybY-B--2jq9svjj1Dw&name=process-flowchart-hints)
 
 ## Everything on one table
 

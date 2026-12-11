@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.45.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.46.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -393,7 +393,7 @@ Wombat measures text with the widths of the Inter font, carried inside it (`js/t
 | Command | What it does |
 |---|---|
 | `npm test` | the version, the examples file, the shortcuts in the guide, the guide (its examples, pictures, links, and the options in this reference) and the regression tests (the SVG byte for byte, the md5 of the PNG, the numbers, the messages, and the outputs of `test/commands.txt`) |
-| `npm run guide` | draws the pictures of the guide again, from its examples (`docs/guide/img/`) |
+| `npm run guide` | draws the pictures of the guide again, from its examples (`docs/guide/img/`), and writes the link "▶ Open in the studio" under each one |
 | `npm run web`, then `http://localhost:5321/test/page.html` | the checks of the page: the buttons that write in the code (the list Talk with Claude, dragging a box, the right click) pressed one by one in the studio, with the code after each one compared. Not in `npm test` (it needs a browser). Your diagrams of that address are kept aside while it runs; with `--dir`, it does not run |
 | `npm run test:expect -- test/cases/errors/x.wombat` | writes the lines `# expect:` of a test case from what Wombat says now, and prints each message (`+` new, `-` gone): read them before the commit |
 | `npm run test:update` | writes the test references again (after looking at the pictures that changed, in `test/out/`) |

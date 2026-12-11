@@ -26,6 +26,8 @@ dev3 -> chat
 
 ![Three developers, each with lines to the same three tools: the lines cross nine times](../img/start/check-team.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VcoxCoAwDEDRvacI3R1sdk_hBaKJVbBUgnh-acEQx8f_fFBWKrCpCMRZqMRwCjEME7A8o0fywNByg8pVG5IHevRtqaRsnwl_6ue6023jBzS8&name=start-check-team)
+
 ```
 team.wombat:1:1 warning: 9 crossings. Try another direction (direction=right), or rank same and place for the boxes that belong together.
 ```
@@ -43,6 +45,8 @@ team -> chat
 ```
 
 ![One box for the three developers, with a line to each tool: no crossings](../img/start/check-team-fixed.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PYs7CoAwEAX7nGLZSkELtbfyCJY2q_v8gElklZxfSJFmYGBGLzlMPO0GEM8Qzy5EBX0QTzwh4Y4P7F1CpUhdQ4rUZw41uxui1I65dnlpRzI8scgaxbTYdsrnfg&name=start-check-team-fixed)
 
 Wombat warns about:
 

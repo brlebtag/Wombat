@@ -51,6 +51,8 @@ table orders {
 
 ![The tables customers and orders, joined from customers.id to orders.customer_id; under the columns of orders, its index and its check](../img/db/from-sql.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=dY5JTsQwEEX3PsVXs7ElEoVIvQxLrhGVh3SseEh7ACLUd0cBQrNhV_X1673Sli6JPLTEOm_ZKnI45TmuJ_aAlxQ99qXNVwe54S16SQVNM6Xomz3kPQpJZ7JoGfuaoGou0ZuU8cEAqyHtxYaCdWGA8WQdXimpmRLvz2eBGuy1GoRYEKpz7HaAYtL_UA7FeM-Pc0zL8PtBazUDSizkEKo3ySr-1D324l7XZqLqytDtlqDN-492lNt4cMD_CMXun41awL_BzwM6wW7sEw&name=db-from-sql)
+
 - It reads PostgreSQL (also what `pg_dump` writes), MySQL (also `mysqldump`) and SQLite: `CREATE TABLE` with its columns, keys, `unique`, `REFERENCES` and `CHECK`; `ALTER TABLE … ADD CONSTRAINT`; `CREATE INDEX`; `CREATE SCHEMA`; and `CREATE VIEW`, with the columns of its `SELECT` and the tables of its `FROM` and `JOIN`.
 - What does not change the picture (functions, triggers, sequences, `INSERT`, `SET`…) is skipped, and one line says how many of each. What it cannot draw (an index on `lower(email)`, a view with `*`) gets a warning with the line and the column in the SQL file.
 - The default schema (`public`, `dbo`, `main`) is left out, `integer DEFAULT nextval(…)` is written `serial`, the partitions of a table are left out, and a name with a space becomes `Order_Details`, with a warning.

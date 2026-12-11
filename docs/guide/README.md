@@ -1,6 +1,6 @@
 # The Wombat guide
 
-Wombat draws diagrams from text. You write the parts and how they connect; Wombat places them and draws the lines. This guide teaches it from the start, for someone who has never written a diagram in code. Every step has an example and, under it, the picture it makes.
+Wombat draws diagrams from text. You write the parts and how they connect; Wombat places them and draws the lines. This guide teaches it from the start, for someone who has never written a diagram in code. Every step has an example and, under it, the picture it makes, and a link **▶ Open in the studio** that opens the example on the page, to change it and see the picture change.
 
 ![A deploy flow drawn by Wombat: a developer pushes to Git, then build, test and production](img/start/first-right.svg)
 
@@ -45,4 +45,4 @@ Both run the same code, and give the same picture, byte for byte.
 
 ## For people changing the guide
 
-The pictures of the guide are made by Wombat from the examples in the pages: `npm run guide` draws them again (into `img/` and its folders, with the letters as curves), and `npm test` checks that every example gives no message it does not expect, that every picture is up to date, that every link leads somewhere, and that the reference names every option of the command line. An example gets its picture with `<!-- picture: uml/class-members -->` on the line before it, and `![what it shows](../img/uml/class-members.svg)` after it (the path from the page). A page about one kind of diagram starts with `<!-- diagram: uml class -->`, and then `npm test` checks that every statement of that kind has an example on it; [`tools/guide.js`](../../tools/guide.js) explains the other marks.
+The pictures of the guide are made by Wombat from the examples in the pages: `npm run guide` draws them again (into `img/` and its folders, with the letters as curves) and writes the link "▶ Open in the studio" under each one, with the code of the example in it, and `npm test` checks that every example gives no message it does not expect, that every picture and every link "▶ Open in the studio" is up to date, that every link leads somewhere, and that the reference names every option of the command line. An example gets its picture with `<!-- picture: uml/class-members -->` on the line before it, and `![what it shows](../img/uml/class-members.svg)` after it (the path from the page). A page about one kind of diagram starts with `<!-- diagram: uml class -->`, and then `npm test` checks that every statement of that kind has an example on it; [`tools/guide.js`](../../tools/guide.js) explains the other marks.

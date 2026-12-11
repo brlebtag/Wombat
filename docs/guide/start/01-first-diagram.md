@@ -23,6 +23,8 @@ test -> prod : green
 
 ![Five boxes, dev, repo, build, test and prod, one under the other, joined by arrows down](../img/start/first.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=HccxDoAgDEbhvaf4w84FGJi8CKYVSVCaAibe3uDy8j0uKVu6cJgI3CZa2-uI5YGPMNGGAJ39pN8-Yp-l8sKQPmhljVpjBGQTuekD&name=start-first)
+
 - The **first line** says the kind of diagram (`free`) and its title, in quotes.
 - Each other line connects boxes. `dev -> repo` draws a box `dev`, a box `repo` and an arrow from one to the other. A name you use in a line becomes a box: there is nothing else to declare.
 - The text after ` : ` (a colon with a space on each side) is the **label** of the line.
@@ -55,6 +57,8 @@ test -> prod : green
 
 ![The same diagram: a person for the developer, a cylinder for Git, a cloud for production](../img/start/first-shapes.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PYxNCsMgEIX3nmJwnwsEmlWh217BZl4TwTrDqIHcvhhpN4_3x8cxbBY-9DaA_B2a5PQuC4MYR28OJFGYp7IHxU1hRfJ4GFTIP2L9jeuZYmbYmNWEyT9NuK01Sv6_kjR2HT8tgzGTtrK7y08LvVpM3E1Fqa5LDxdups2A7L4&name=start-first-shapes)
+
 `dev` is the name you use in the lines; `"Developer"` is what the picture shows. `shape=person` is an **option**: a name, `=`, and a value, with no spaces around the `=`.
 
 ## Left to right
@@ -73,6 +77,8 @@ test -> prod : green
 ```
 
 ![The same diagram, from left to right](../img/start/first-right.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PYxBCsMwDATvfoXwPR8IpKdCr_1CGm0TgWsJ2Q7k98UJ7WXZZYdhmVefP_R2gOIdlvSIxOJYqmieXNathqwMYuyd2JHU4JHKNhsmgxfNF-EwpfiQ-juXI0lm-HWbK1N8unI75X8qaePQ9cPtcoxkrWzh7MONXk0S91JRaujRx6kbaXUghy8&name=start-first-right)
 
 The other directions are `down` (the default), `up` and `left`.
 

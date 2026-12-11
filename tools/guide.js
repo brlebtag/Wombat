@@ -15,10 +15,11 @@
 
    The other checks:
    - every picture is up to date, and img/ has no picture that no chapter draws;
+   - under each picture, the link "▶ Open in the studio" carries the code of its example (js/studio/link.js);
    - every link from a chapter to a file leads to a file that exists, and to a heading that exists in it;
    - the reference (reference.md) names every option of the command line and every kind of diagram.
 
-     npm run guide                    writes the pictures again
+     npm run guide                    writes the pictures and the links "▶ Open in the studio" again
      node tools/guide.js --check      checks everything and writes nothing (npm test uses it) */
 'use strict';
 const fs = require('fs');
@@ -30,6 +31,8 @@ const GUIDE = path.join(ROOT, 'docs', 'guide');
 const IMG = path.join(GUIDE, 'img');
 const check = process.argv.includes('--check');
 const problems = [];
+const OPEN = '▶ Open in the studio';
+const LINK_RE = /^\[▶ Open in the studio\]\((\S+)\)$/;
 const say = (file, line, msg) => problems.push(`docs/guide/${file}:${line}: ${msg}`);
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 // the pages of the guide, in its folders too (start/, uml/…): paths from docs/guide, with /
@@ -93,6 +96,7 @@ for (const ch of chapters) {
   for (const name of shown) shownAll.push([ch, name]);
 
   // the examples
+  const links = []; // { name, code }: a link "Open in the studio" goes under each picture made here
   for (const b of blocks(text)) {
     const whole = /^(\s*#.*\n|\s*\n)*diagram\s/.test(b.code);
     if (b.lang !== 'wombat') {
@@ -121,6 +125,7 @@ for (const ch of chapters) {
       if (!/^([\w-]+\/)*[\w-]+$/.test(name)) { say(ch, pic.line, `"${name}" is not a good picture name: use letters, digits and - (and / for a folder: uml/class-members)`); continue; }
       if (pictures.has(name)) { say(ch, pic.line, `the picture ${name} is already made in ${pictures.get(name)}: give this one another name`); continue; }
       pictures.set(name, ch);
+      links.push({ name, code: b.code, line: pic.line });
       if (!shown.has(name)) say(ch, pic.line, `show the picture below the example: ![what it shows](${up}img/${name}.svg)`);
       const rp = uses.length ? W.run(b.code, ch, { use }) : r;
       if (uses.length) for (const d of rp.errors) say(ch, pic.line, `with ${uses.join(' ')}: ${d.msg}`);
@@ -144,6 +149,24 @@ for (const ch of chapters) {
       if (anchor && p.endsWith('.md') && !anchorsOf(p).has(anchor)) say(ch, i + 1, `the link ${target}: ${path.basename(p)} has no heading "#${anchor}"`);
     }
   });
+
+  // the link "Open in the studio" under each picture made here: it carries the code of the example (js/studio/link.js)
+  const lines = text.split('\n');
+  let changed = false;
+  for (const k of links) {
+    const at = lines.findIndex((l) => l.includes(`(${up}img/${k.name}.svg)`) && /^!\[/.test(l.trim()));
+    if (at < 0) continue; // "show the picture below the example" is said above
+    const want = `[${OPEN}](${W.link.encodeSync(k.code, k.name.replace(/\//g, '-'))})`;
+    const next = lines[at + 1] === '' ? at + 2 : -1;
+    const have = next > 0 ? LINK_RE.exec(lines[next] || '') : null;
+    let good = false;
+    if (have) { const l = W.link.parse(have[1].slice(have[1].indexOf('#'))); try { good = !!l && l.name === k.name.replace(/\//g, '-') && W.link.decodeSync(l.data) === k.code; } catch (e) { good = false; } }
+    if (good) continue;
+    if (check) { say(ch, at + 1, `the link "${OPEN}" under img/${k.name}.svg is ${have ? 'old' : 'missing'}: run npm run guide`); continue; }
+    if (have) lines[next] = want; else lines.splice(at + 1, 0, '', want);
+    changed = true;
+  }
+  if (changed) { fs.writeFileSync(path.join(GUIDE, ch), lines.join('\n')); console.log(`docs/guide/${ch}: the links "${OPEN}"`); }
 }
 
 // a picture shown must be made by an example (here or in another chapter)

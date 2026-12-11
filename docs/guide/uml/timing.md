@@ -28,6 +28,8 @@ until 50
 
 ![Three bands. The virus steps down from Dormant at 0 to Propagation at 10, Triggering at 25 and Execution at 35, and ends with an X at 45; a measure from 10 to 25 says 5..20. At 25 an arrow "attack" goes down to the system, which goes from Idle to Infected at 30; a dashed arrow "done" goes back from 38 to 42. The load is a row of hexagons, 10% then 95%. The axis at the bottom has a number at each time](../img/uml/timing-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VZBLa8MwEITv-hWLoTdbyE4ErQ-GQnsI9FBo6V1EilgqS0WP0GDy34v87mnFfMvMrCQK7UUPqTcQsUeroXiGK_oUCkIMXpRBqyYBWvga5wAvzvfCxhLevfsRWkR0toRPj1orj1aX8PqrzinLcN9swi1E1UMLH9NjgJM0qoSTvahzVHK_a5yQ0MJbHldhkgqEiAhsAhigZg9ZqNncDsO-TUYN39DW7R-pum5rJWIU5-_MD2xRMaztZrDkP_Ex_7ALWY8ewSOlx2bxqapu_UXprCIy-bHorNaM0oZDMXBKG3YvssORg1QheneblkiyEQ1wRv4A&name=uml-timing-glance)
+
 ## Your first one
 
 <!-- picture: uml/timing-first -->
@@ -40,6 +42,8 @@ until 15
 ```
 
 ![One band, Lamp, with the states Off and On at its side; the line starts at Off, steps down to On at 5 and back up to Off at 12; the axis shows 0, 5, 12 and 15](../img/uml/timing-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RYmxCoAwDAX3fsWjs0uFLm7uQr-hYCOBJIi2k_jvUh2cjrtbOW9HVjQVVFa2DX6GZN29E6YibOVVTFg6LiSiAclwu1wRv8knknUP4x-IXLPKghDdAw&name=uml-timing-first)
 
 - `lifeline lamp : Lamp { Off, On }` is a **band** with its states, from top to bottom. It starts in its **first** state at time 0.
 - `at 5 lamp is On`: from time 5, the lamp is On. A time is a number, and the lines may come in any order.
@@ -62,6 +66,8 @@ until 14
 
 ![A row of hexagons along the time axis, with 0, 30, 50 and 0 inside them](../img/uml/timing-values.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TctbCoAgFIThd1cxuALtAtE2WoHgSQ4cJVJbfyiBPf7fMJ5duF1EjYLCkVOAPi4ir5XwScKJkFtjR3c8Tipl5QrMt3CGaT2PnjtsA9YOdvpfaiossIt6AQ&name=uml-timing-values)
+
 `lifeline speed : Speed values` has **values** instead of a list of states: it is drawn as a row of hexagons, each with its value inside. Any text is a value.
 
 ## Messages
@@ -82,6 +88,8 @@ until 9
 
 ![At 2, an arrow request goes from the client band to the server band; the server is Busy from 2 to 6; a dashed arrow reply goes back, leaving at 6 and arriving at 7](../img/uml/timing-messages.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY49C8JAEET7_IohtUlhYTBFCq1stbA-zBoW9g69D0Ek_10u53GxW97OPGZkNVmlEbTAs2YzoT7TM5DzdSV8J2FDuAmT8ehxTMcHp1Fog6tiHytziTqyL7LocUlHjh6Ce2OulMc269hlwR9uhiKxaUr6_yi7RRbZrm27jJtmKDstPSQlVq04JLJuNWBhwXgW7Ksv&name=uml-timing-messages)
+
 - `at 2 client -> server : request` is a message at that time. `->` is a call, `->>` a signal, `-->` a reply.
 - `at 6..7` makes a message **take time**: it leaves at 6 and arrives at 7, so the arrow is slanted.
 
@@ -99,6 +107,8 @@ until 12
 
 ![The connection goes to Waiting at 4 and to Closed at 10; under its band, a measure from 4 to 10 says max 6 s](../img/uml/timing-duration.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PcxNCoMwEAXgfU7xyFrEFOmiWw_QTaHrYKZhIJkUMwFBvHup0m6_9xPYx8VntJygnFki7IMzlabWJH5RYiHMRQQ3TEWEZuUi2HB_k3R4elaW2GFKpVLAbrxiPAdcf_EX3fDXs2tCW_xxdvjY926A3bJfcUXdrWminOAu5gM&name=uml-timing-duration)
+
 `duration conn 4..10 "{max 6 s}"` is a **duration constraint**: a measure under the band, from one time to another, with its text.
 
 ## The end of a lifeline
@@ -114,6 +124,8 @@ until 14
 ```
 
 ![The job goes from Queued to Running at 3 and to Done at 9; at 11 its line ends with an X](../img/uml/timing-destroy.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NYq9CoMwEMf3PMUfZ5dgl7oJnbrVN4jkDFeSC2huKOK7yxUcfx-RQ9pCgZaMxoUloZvwrUvnMq-UWcgII951wYGPklLsMasIS-rxqkI4XWgY_iPvdzP3vJ1tJrxHpL1t9WfFqTTO8A93AQ&name=uml-timing-destroy)
 
 `at 11 destroy job` ends the lifeline with an X. Nothing can happen to it after that.
 
@@ -143,6 +155,8 @@ until 10
 ```
 
 ![The band of the lamp without the frame around it](../img/uml/timing-frame.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=JckxCoAwDAXQvaf4dHbQwUVwcBd6hoCNBJIo2k7i3UWd3vAWofUgQzVFERNfESco2R7BB1keN-agwlnF8xcYML9cSMwNkuMOVND_KSeSh-pFFF0bHg&name=uml-timing-frame)
 
 Like a sequence diagram, a timing diagram is drawn in the UML frame `sd` with its name; `frame=off` leaves it out.
 

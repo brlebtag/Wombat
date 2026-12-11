@@ -32,6 +32,8 @@ shop ..> Persistence <<apply>>
 
 ![The profile Persistence holds the stereotypes Entity, Id and Column; Entity extends the metaclass Class, marked {required}, and Id and Column extend Property, each with a line ending in a filled triangle. The package shop, whose class Order is an «Entity», applies the profile with a dashed arrow «apply»](../img/uml/profile-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VZC9bsMwDIR3PcUhezIUyGI4XoIOnhqgT6BajCJUf6XowQj87oV_AkQLAX68Iw80TlvWAWPwyJzuzhMON-LiilAc6KDUC79RPBVQhJiSTJnwGcXJtFJA9I8nNPgWdtEqYK7Fvan7a_JjiLs56lB5AU_RygMN-ihkiXHBx_m8rw0kevC6FFyXWpEbp0wsk8Ir3_HYbTo0eDL9jY7JLGt6s87eHHuois4q6-FXW0J5pLwG3i59sSFG225nuk7NalWcTl31tbbVOftF8A8&name=uml-profile-glance)
+
 ## Your first one
 
 <!-- picture: uml/profile-first -->
@@ -45,6 +47,8 @@ profile Web {
 ```
 
 ![The profile Web holding the stereotype Screen with a line ending in a filled triangle to the metaclass Class](../img/uml/profile-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NYlBCoAgFAX3_xQP916hTUdo4VrtFYKmqC0iunsEthmYmTXYvdqEM0WUmrcQCWXolPxm6HAL0Dorc78KsfhKHgIkduujbQ3zR8FY0Hoa6ZEX&name=uml-profile-first)
 
 - `profile Web { … }` is a package with «profile».
 - `stereotype Screen` is a class with «stereotype»: a new kind of element.
@@ -69,6 +73,8 @@ profile Data {
 
 ![The stereotype Column with three tagged values, name, length = 255 and nullable = false, extending the metaclass Property](../img/uml/profile-tags.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Rc2xCsJAEATQ_r5iSJ9GSBOIhdrYCfoDq27Og727sLdXBMm_i5FgOY8Z5hnIK0XUKJg0j0EYzY18adwWT2SEtwOKsXK2eWIcs9SYVgUSRUaPq2lIfhXh5O2FHudk7FkxYNd1v3IVobt8B4echSlhwEhS2AGLAyIbPYRKwUXzxGqzw_bXtvu_Lu4D&name=uml-profile-tags)
+
 The block of a stereotype holds its **tagged values**, written as attributes: each element with `<<Column>>` gets a name, a length and a nullable.
 
 ## Required extensions
@@ -84,6 +90,8 @@ profile Audit {
 ```
 
 ![The stereotype Tracked extending the metaclass Class, with {required} on the line](../img/uml/profile-required.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NYwxCoAwEAT7e8Vinw9YCOIPxA8cySnBBOMlKUT8u4jaTDED4zwvyhE1BiTdZh8EzSh79SquoV_11fmCk4BcRGUrRxJMynYVR0CUwjZwzhgeEv4GY7rXocWp3_eii24&name=uml-profile-required)
 
 `: {required}` on the extension says every element of that metaclass must have the stereotype: in a model with this profile, every class is `<<Tracked>>`.
 
@@ -106,6 +114,8 @@ shop ..> Web <<apply>>
 
 ![The model Shop holding the classes Login and Cart, both «Screen», with a dashed arrow «apply» to the profile Web](../img/uml/profile-apply.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY6xCoMwGIT3_ymO7PoE4Yfi2s2hc6p_NZCYkKSDiO9ejLZ0Obj7uONGa6ZkPN7eIabwsk6gbjG6VdHXP-SJjYBcJEkoaxT0QxJZCPBSzOBMzugOJVwITcNXtJMPozjkOUSofg5R1bmzdg-TXaD1WWP-gc6k8p_vVAfalushrc3xkpk-&name=uml-profile-apply)
+
 A package or a model uses a profile with `..>` and `<<apply>>`. Its elements carry the stereotypes as keywords.
 
 ## What else a profile holds
@@ -127,6 +137,8 @@ profile Money {
 ```
 
 ![The profile Money holding the stereotype Priced, which extends Class, and the types its tagged values use: the data type Amount, the primitive Cents and the enumeration Currency](../img/uml/profile-types.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PY1NCsIwEIX3OcXDdXuBLgSt7hSk2gOEdJRA88NkIoTSu0uL7eYx72P43mD1h7VDdiMih7cdCYdXiZQOauv34KlgUkASYgpSIuHB1tCwUiAuBQ1OLmQvKzKZmbwpaND-TwXMCnAk2ow6JbRLKmyuuj7uaNCi151dGdk6K_ZLaMnL8kM-u12OCde-q9A_LxXO3Q2zmtUP&name=uml-profile-types)
 
 The types of the tagged values can be declared in the profile: `datatype`, `primitive` and `enum`.
 
@@ -151,6 +163,8 @@ note "Version 2 of the profile." on Screen
 ```
 
 ![The UML frame around the profile UI: two green stereotypes, Screen above Class and Widget above Component, and a note tied to Screen](../img/uml/profile-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VZC9TgQxDIT7PMVoqQ8J-qWhgRpx1NbeZC8isVeJ0emEeHd0PznYxpJnvhlL3iWZqxR8lYylWkyZGF6SehsQqxSOpqH5MRPKA2LKebyjRIkPofPvr_gOQHNWmh8X4m2qpOKcG5WHtfuRdjN95Ra6TFlaw_NprhUriynVA3rxZvN0A69tZ-lG_oQq-okmhRfwn7dkmfi3o6Z577B4bZScZu2HLpKaE8OWtSVTPJ5Y37P_636A9UD4BQ&name=uml-profile-hints)
 
 A line to a group is laid out to the first box declared inside it: declare the boxes at the top of the group first (here the stereotypes), or a text on the line may fall inside the group.
 

@@ -28,6 +28,8 @@ note "Backed up every night." on db
 
 ![A person "User" on the left, an arrow labeled HTTPS to a frame "Cloud" with a rounded web server, an API, and two yellow cylinders, Database and Cache; the line to the cache is dashed; a note with a folded corner is tied to the database](../img/free/glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=fZBBSwMxEIXv-RWP9LylJy0Lu1Dbg4popRXPyWa2G7omYZKtFPG_S4KLN0_zZniP-WaMVSdWH-iZCHKDT9JQIUgYy9Ql613D9jQkEdN1JMTkmdDbcWwWfd_f0goxsT9Ts9Dr9c1KC-G8IUyRGPItEkvEQQVqAnH0TpzYTwHd6CcDuc1F4ksAJZWXy3fSiMSXvyj7yRkys0sFC7nZP8h5YDTkTiWlVaQ5011H6wwxCndTuGd_p7qBILe5_Ov_FuWOqi1kNe6Px_1BZF21BaPG4-HlWWRZtZmjxuH1qfTLZfu7qAaTMhG95ZiE84kg71R3JoMpgC7EV7j846WEdzBa_AA&name=free-glance)
+
 Every word of this example has its own page:
 
 | Page | What it teaches |
@@ -46,6 +48,8 @@ push -> build -> test -> production
 ```
 
 ![Four boxes one under the other, push, build, test and production, joined by arrows](../img/free/first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=S8lMTC9KzFVIK0pNVVBySS3Iya9U4iooLc5Q0LVTSCrNzEkBMUpSi0tAdEFRfkppcklmfh4XAA&name=free-first)
 
 - The **first line** says the kind of diagram, `diagram free`, and then, both optional, the **title** in quotes and the **direction** (see [layout](layout.md#the-direction)).
 - The second line is a **chain of lines**. Each name in it becomes a box, with the name as its text.

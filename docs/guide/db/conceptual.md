@@ -50,6 +50,8 @@ Product "N" -- IsIn -- "1" Category
 
 ![The shop in Chen's notation, from left to right: Customer, the diamond Places, Order, the double diamond Has, the double rectangle Line, the diamond Contains, Product, the diamond IsIn and Category, each entity with its attributes in ovals around it](../img/db/conceptual-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=XVBBbtwwDLzzFQP3WqfINcCe9pIARRuk_QDXYlbEypIr0dkuiv17IdneNNWJGg5nyHHKx8wj3AFDioNMNnNA98OnaQNKR5_w0wtKBdlgXvCquRiCvEl4wNmzQQ0nkanAsTH4kGb7DI4OPp1hPhWBeY3HAs6CLIFN3B1e5viAcxoPbJDfPE5Bypfq1G_2d0uXSKKpXbCfi6VRMv4QoA71neRCQORRGoplv1YFbsWVABlZAwGTT1GAcQ6mdN10v2e3isZ5PEjeVB2bEGDJOABwkvVNHF3pLHzCOvxV42I9paKmKQITZ1Oufr9mbqx3r-ec3DxYmxiSk38vqCJZB3ln79nkmPJlWa4e2ehXailqisXrhOfAgxRSV6deLxqP-NB_5PJxYJ-iscb_0KfyFIluIXf3Hfp-Fcduh-5bt0RFS2Ar4ZFv3ZoFtUDqb7e7GVVepa_X05ZCpfV9c94o28n0Fw&name=db-conceptual-glance)
+
 ## Your first one
 
 <!-- picture: db/conceptual-first -->
@@ -62,6 +64,8 @@ Member "1" -- Borrows -- "N" Book
 ```
 
 ![The rectangle Member, the diamond Borrows and the rectangle Book in a row, with 1 near Member and N near Book; each entity has its attributes in ovals, the key underlined](../img/db/conceptual-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NcwxDsIwDIXhPaewvHdgZusM3MFpLLCaxJVjhCLUu6MA3Z7eJ_1J6G5UIEVYtC68-ZMy4EWikXUMXF28w5VLZIM3SIKV-xkqFYb94Fl1Hdhi_bGL5-HGmVy0todsMKuZvlr4x_CEME3HOybe8JsKHw&name=db-conceptual-first)
 
 - `entity Member { … }` is a **rectangle**: a thing you keep data about.
 - `relationship Borrows` is a **diamond**: how entities are related.
@@ -87,6 +91,8 @@ entity Person {
 
 ![The rectangle Person with ovals around it: id underlined, name with its parts first and last one step further out, phone in a double oval, age in a dashed oval, and email](../img/db/conceptual-attributes.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=HYpLCsMwDAX3OsUjN-kNegUlek1F_Qm2XAgldy_xrIZhzHVvmmErtlo2HjE0YXlENF9HsC_CEh4nnmy9FvwEcMPNh6cARTNnBV7eekxLOuUS4HjXQiCPFC6A7rwHY_MvTQBm9SSX_AE&name=db-conceptual-attributes)
+
 | Written | Drawn | Means |
 |---|---|---|
 | `id key` | the name underlined | the **key**: it tells the persons apart |
@@ -110,6 +116,8 @@ Order "1" -- Has == "N" Line
 
 ![Order, the double diamond Has and the double rectangle Line; the line from Has to Line is double; position is underlined with a dashed line](../img/db/conceptual-weak.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Lc0xDoMwEETRfk8xck-RA9CniJIy9YI3ZAXYzmKELMTdI5O0o6f5XnkwnuE79DH0kvLKE9xTeHQkIWsueJgXw46wzp0YRik4aBMe8Qc3DYKdgBQXzRoDEltWngj4rHwiOkh99a-iYYDJxFUub0248kK_iLs4NE0d0LZwd3d-0xc&name=db-conceptual-weak)
+
 - `weak entity Line` is a **double rectangle**: a thing that exists only inside another one, as a line of an order.
 - `identifying relationship Has` is a **double diamond**: the relationship that ties it to the entity it depends on.
 - `position partial` is its **partial key**, underlined with a dashed line: it tells apart the lines of one order.
@@ -129,6 +137,8 @@ Customer "(0,N)" -- LivesIn -- "(1,1)" Country
 ```
 
 ![Customer joined to Places by a single line and Places to Order by a double line; Customer joined through LivesIn to Country, with (0,N) and (1,1)](../img/db/conceptual-participation.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY7BCoMwDIbvPkXISUFhPoAnT4PhfIXahi1MW2nTQZG9-5jTMW_h_77kj2F182oCM4B2VtMsUY2AvfLCmmcl7CxmZIUlQRuDuIk8LMAGHpTgtaOrN2tu4zSQP7LWRSs-wQLaGdqYp3E9Hu48Qz8qTeGYXfhJ4WyzXynWCFW1udA0gB1-e_-c_FR2xept-58R87qsC9wfyd4&name=db-conceptual-participation)
 
 - `--` is a single line: **partial** participation. Some customers place no order.
 - `==` is a double line: **total** participation. Every order is placed by a customer.
@@ -152,6 +162,8 @@ Employee "(0,1)" -- Manages : report
 
 ![Employee with two lines to the diamond Manages: "(0,N) manager" on one, "(0,1) report" on the other](../img/db/conceptual-recursive.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=XYuxCgIxEAX7_YpHKgUPtLW31MYvWC9752KyCbm1COK_C4KCdgMzE5XnxhnxgrHYKNXvnBDOztMUiMRcveOQaypdBA8CNAI36QQYZ6EnNUnsWmy5asWRjWdZiL5PWG03p3XAMHwk9shvar_V7r9qUktzegE&name=db-conceptual-recursive)
+
 A relationship of an entity with itself has two lines, each with a **role** after ` : `: as a manager, an employee manages 0 to N others; as a report, they have 0 or 1 manager.
 
 ## Three entities, and attributes of a relationship
@@ -168,6 +180,8 @@ Teaches -- "1" Room
 ```
 
 ![The diamond Teaches with three lines, to Teacher, Course and Room, arriving along its sides; the oval hours on the diamond](../img/db/conceptual-ternary.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY07DsIwEAV7n-JpexecITUUiAts7BW28CeynSKycvcI5CBo3zzNWM_PwhF2hsnJyNJWDqApcK1SSUlqvm14CBsnBR3e4iUb9pNMeS1V0GGylX90zzmiI61xljJQkcDN51SdX4a1osO9LdjV2aEbQevvQWvQlUZL_a4X-mTUAQ&name=db-conceptual-ternary)
 
 - A relationship of three entities (a teacher teaches a course in a room) has three lines, which arrive along the sides of its diamond.
 - A relationship can have attributes: `relationship Teaches { hours }`.
@@ -191,6 +205,8 @@ Customer "1" -- Places == "N" Order
 ```
 
 ![Customer and Order as boxes with their attributes listed inside, joined through the diamond Places](../img/db/conceptual-inside.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Pc7BCoMwEITh-z7FkLuHnsVT721fYTVbXZpESTYFEd-9SGuvw8_HeOUxc4TvMcxpkMUqB7hrLTZHycWBzbL21aR0mop6IZJkaivOCBsB6oGXrAQkjoINT83FWgQuhp2AZZqTALEGUwJ4FADwkvUtnvYTvWd_iEg19pIPsoVnE-yUJbDpnMqkCx6BBylE_xPu4tA0vx1dB3dzX40-&name=db-conceptual-inside)
 
 With many attributes the ovals take room. `attributes=inside` on the first line lists them in the box of the entity: the key underlined, `{phone}` for many values, `/age` for a derived one, and the parts of a composite indented. The attributes of a relationship stay in ovals.
 
@@ -233,6 +249,8 @@ Manager "1" -- Manages == "N" Project
 
 ![Employee at the top. Below it, a circle with d and the text job_type, with lines to Secretary, Technician and Engineer; a second circle with d, joined to Employee by a double line, with lines to Salaried and Hourly; and one line from Employee to Manager. Each line to a kind has a small arc across it](../img/db/conceptual-kinds.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=fVFBaiMxELzrFYVyXSfkGvAxsJddQuy76ZHaYyWalpA0JMrgvy8az9hhYffWRXV1qUrWUZ9ogO1gghiOZSQPvSt0POLdic0a1iU2xQXZ2vAh6g77E184hCNIwEP0oTI_gZAjG0fefVFToKttgUpJrhsL_wChhEIeQRoQC5pPgXwQvld3eB3lCR9h6KiAP2mInvNDbu_ZzJ73F04pluJKxfNijkkBOQvwzlUBQgMr4C10h1Ijq_Mq2LFJXChVTCg1OukPOTJbXDf2bE7ijCPBhD6R5Rv3LL0T5oQJLP18-kbuyFNybDEht7HeqJ9hTL5ZRqqHbMh_k_0ioZ7TCl9SeGNTMEHGoePUAuGsEvu503xycZFkpf7q-9pGV7dr9LmZW2pA5xVohe9pocsVNOoatol4AVqd_-l6-dvZb6lCYYn-H9W0NoCzUuuoHzU2mzUotlvo33rtRv0B&name=db-conceptual-kinds)
+
 Some entities are kinds of another one: a secretary, a technician and an engineer are all employees. Each kind has the attributes of an employee (it **inherits** them), and its own. The general entity is the **superclass**; the kinds in the block are its **subclasses**, declared with `entity`.
 
 | Written | Drawn | Means |
@@ -265,6 +283,8 @@ specialization Person overlapping { Student; Teacher }
 
 ![Vehicle above a circle d with Car and Truck; Person above a circle o with Student and Teacher](../img/db/conceptual-generalization.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY5BagMxEATv-4rG3zA5-QOBhNzHo2Y9sSIJaZRgi_17sFlnnWt3U9XBZK7yhXCE5qQs3iVi98GTaWTbIViluuX0EvJPmpjc_IK1x0CJ4sSZFyyP8iAVA43ibQvfa9czBmKWsKWvrC0nDFj4z3jzHpgcA5p7bXwCUfTEu6EfP6mOZZqZWCXaVW5Pn94dpO5X9TK1QrVttbrzN2uUUizNGA_v_k-zTL8&name=db-conceptual-generalization)
+
 - **Specialization** starts from the general entity and finds its kinds; **generalization** starts from the kinds and finds what they share. The picture is the same, so Wombat has one statement with two names: `generalization Vehicle { … }` is the same as `specialization Vehicle { … }`.
 - `overlapping` (an `o` in the circle): a person can be both a student and a teacher.
 
@@ -286,6 +306,8 @@ Owner "1" -- Owns -- "N" Vehicle
 ```
 
 ![Person, Bank and Company at the top, their lines joining at a circle with the sign ∪; a double line goes from the circle to Owner, with the subset sign; Owner owns N vehicles](../img/db/conceptual-union.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY6xDsIwDET3fMUpOwNzxQI7MLGbxEAgtaMkgKqq_47aUiYmy7p39vOBrpla-DOciuNUnxRhD2_hXKAXvPgWXORi4UNmV4PKxutbjGGpoXY4ci4q6FGK4MFdA6GWMSz5luSBHk49_4t32iaSbiQk3f8Rk8uynGYd9EiR6nQRg8kcaTQrt5BGvhjzlKAyd1G1UkT_VW0mpeb3eTAzZdcWq9VUH6fd2-Wb-QA&name=db-conceptual-union)
 
 A **union type** (also called a category) is an entity that is one of several others that have nothing in common: the owner of a vehicle is a person, a bank or a company.
 
@@ -312,6 +334,8 @@ Assignment "N" -- Uses -- "1" Machine
 
 ![The box Assignment holds Employee, WorksOn and Project; a line from the border of the box goes to the relationship Uses, and on to Machine](../img/db/conceptual-aggregation.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY4xb4MwEEZ3_4pP3hkyM3XImLZL1fmAk3HBZ-QzA0L894gUkwxZT---9zpPLlFA16CN0vKUZxphv1P84zYrSDoEansvrNYYluzzgmuYxrgwY4WqYOClhlBgbIU4BrBC5tBw2hlsJvFI2UfR3k_4jWnQL8GKPs5Jn8-3f-G-zsnT-O75R1mNIecSu8cVH6reSWDZraWwLpb6TNrMmW8_LarqDKkq2JstoHkZPMBd-qAutkSaOw&name=db-conceptual-aggregation)
+
 **Aggregation** lets a relationship take part in another relationship, as if it were an entity: an employee works on a project, and that work uses a machine. The block lists one relationship and all its entities; the box joins other relationships with its name, and its lines end on its border.
 
 ## Groups, notes, styles and hints
@@ -336,6 +360,8 @@ note "Every employee has a department." on Employee
 ```
 
 ![A group People around Employee, in orange, with a note; Employee, WorksIn and Dept on one line, and Laptop, through Uses, below Dept](../img/db/conceptual-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY9Ba8MwDIXv_hUP79yx_oDeVthgjF7GzkqsJiaOLWx1I4T-99HEWbeThN4nvSfnqcs0wjVoU2xZ9EIB9sVHLdYUnQKjzzj7EA4PZ8eNezJdTheBcJLAsKelWswG4KheJxxHCWlixrJ_6DNmeIeBJ1zN1VTqmUUxo02Oq1SFNxJNghmFs6dQxcyB1KdYei_4THkor_H_8KNwMb_e9t1it9vIW2v3djH9w-wX5ra4Aau5yRQHFBp5jVmnEqjlLV_DIX2vByn4Lt7f3jwXLSZl2OMX5wm8ET0VEBwLZR056qNFuh8wPw&name=db-conceptual-hints)
 
 An entity takes the options `style`, `fill` (the color of its rectangle), `stroke`, `text` and `line`.
 

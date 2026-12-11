@@ -30,6 +30,8 @@ web -- mail
 
 ![The objects of the checkout joined by links, with numbered messages beside the links: 1 checkout, 1.1 place, 1.1.1 charge, 1.2 confirm, 1.3 showReceipt](../img/uml/communication-glance.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TZCxTsQwDIb3PIV1U2_ISYWtQ5cbmBCIGxgQg-sz19CmrhKX6t4epUoom5XP9vc7V4e3gB4WPwKJ98vkCNXJBIdzzzTIouA5RrxxPBiDpBKAlqjiOUAD51wa6b6ZFFbuoIF37i69zOVRwpVDhAZeUnHh8OOIC-xwGqCBV7x7nvQJlVe8F-jRjdDAM7qxjJk_u7VJZ5LS2iwx2WXttrjAtMeYek9u2xyV8pUVYdCjqU_1Bmy7p55HJN75qS7ItiU99RhuXKkojqnpAT5k-Myb2nIGyfTlgq-28dT2WFz_fjT2sr4xsZu1Oppf&name=uml-communication-glance)
+
 ## Your first one
 
 <!-- picture: uml/communication-first -->
@@ -45,6 +47,8 @@ app -- db
 ```
 
 ![The stick figure user linked to app, linked to db; beside the first link, a small arrow 1: login(); beside the second, 1.1: findUser()](../img/uml/communication-first.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NY07CsMwEAX7PcXDlV1sQK0KQyBl2hxg9YlRsD7I0v2D7KR9zMxzQbYqET3usDnGnoKVFnLC9MxbSBOJbbmiH75C43X4Stl8vG2QUqBxL-U_OAONhzQxcng6DeaB0UCZ4Qypq8TrT9_HybyQuqlz4fXKvENy42xe6As&name=uml-communication-first)
 
 - `object app : App` is an object (its name underlined); `actor user : User` is a stick figure.
 - `user -- app` is a **link**: the two can send each other messages.
@@ -69,6 +73,8 @@ b -- d
 ```
 
 ![Four objects; the messages are numbered 1 save, 1.1 write, 1.2 saved and 2 close](../img/uml/communication-numbers.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Rcy9CoQwEATgPk8xWGnhgZYpbK49rrkn2CSL5MgPxKivf6wSrhr4mBnnaS0UsccAm2Pck7dUfU7o3ns0XLZOZfNlW0HQeAbPqTYx0PhwObg0sSI1F27goPHKqyKMI4wyEvYOpyYQxuW62ejgflDTY4IRk6Oz-HrjfOFyvUnT9YOa_2Mb8ibFHw&name=uml-communication-numbers)
 
 The numbers say the order and the nesting:
 
@@ -96,6 +102,8 @@ shop -- item
 
 ![Messages 1a and 1b beside two links, sent at the same time; 2 with the guard paid, receipt(); 3 with a star and i=1..n, pack()](../img/uml/communication-guards.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RY6xDoMwDET3fIXFBJVAot2Qylp1YGJEHUxIi1ucRCQM_fsKaMJm373zeSB8zciw8ATSMC-aJHoyGpLbgvPgEmH6t5Ie3GgsVNCOxgaJkSaooEGaIsVuhZo2COQVQwV3r1hsJ_J8y8XFsYvzCosS9668rkODNp6e3zQTZX94e1W0ztBZpOERgJCdlVRkfZqJC5w6upZFoQ_o_55F-Ukz8QM&name=uml-communication-guards)
+
 - `1a` and `1b`: two messages sent **at the same time**.
 - `2 [paid]`: a **guard** after the number: the message is sent only when it is true.
 - `3 *[i=1..n]`: a **repeat**: the message is sent again for each i.
@@ -118,6 +126,8 @@ cart -- cart
 ```
 
 ![The link from cart to itself is a small loop on its side, with 1.1 total() beside it](../img/uml/communication-self.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RYsxDoQwDAR7v8KigiJIaSmu4Qm8wJhwyV2CUXD-jxQUUe7M7BbomylhSRFZUipHYNIgB3aLi3sHsv4cK15eTpxw8XI2xJQVJ5wpK1RtTGVQRRv2uZpP69k7_kvRfgA72oe-VkUp9gPc&name=uml-communication-self)
 
 A link of an object to itself (`cart -- cart`) is a small loop on its side, for the messages it sends itself.
 
@@ -154,6 +164,8 @@ note "Hits 90% of the time." on c
 ```
 
 ![The UML frame, left to right: Client, Server and Cache in one row; DB under Cache; the link to the cache is red; a note on the cache](../img/uml/communication-hints.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NdBNasNADAXg_Zzi4VJIFg5xuorBXbRddN8TaDSyPcn8tGO5Jbcv45CV4NPjCeQ8TYUi1hjAOcY1eSb1OaH59EmXBmOhKENOcL4I19VQ_DSrWfQWBHNWLFryVYYnPr6cT9ZkexFWEHq8By9JH2LR40vKr5SHcM0Qz_IAhx4fb4bQtrDG1sHYLg1z1js404HQvm59k-hub7pDB1upFo4-uc1Od6udP6uU225vCqUrFooChjPfgVjgYCXkP7Ch4KcEggWblFXqE3TB-fiMPEJngfoohwY5gc0_&name=uml-communication-hints)
 
 The objects are placed like a free diagram, so `direction=`, `rank`, `place` and `align` work.
 

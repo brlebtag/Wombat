@@ -48,6 +48,8 @@ note "One customer, many orders." on Order
 
 ![The UML frame "class Shop" around two classes, Customer and Order, with «entity» above Order's name, the association places, and a note tied to Order](../img/uml/common.svg)
 
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=NcsxDoMwDIXhPad4ygw9QAVZegCGnsAKbouU2MgOA7evKtLt6df31o3eRhVHLciF3BGfH90jXkaVZ5Vw1cVWNkwTS9vamVLPj8ObVrbwHxjHbu_YC2V2pCDaGHERRu5sQCU5oT_ptwiV6xW-&name=uml-common)
+
 - **Every name is declared.** `class Order`, `actor Customer`, `node db`: a line can only join names declared somewhere in the file (before or after the line). A name that is not declared is an error, with "Did you mean…?".
 - **`<<keyword>>`** (or `«keyword»`) after a name or a line adds a **stereotype**: `class Order <<entity>>`, `A ..> B <<use>>`.
 - **`frame=on`** on the first line draws the UML frame around the diagram, with its kind and name in the tab at the top left.
