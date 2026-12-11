@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.25.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.26.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -32,6 +32,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml state` | states, transitions, pseudostates, regions |
 | `uml sequence` | lifelines, messages in the order of time, fragments (its own layout; always down; in the frame `sd` unless `frame=off`) |
 | `uml communication` | objects, links, numbered messages along the links |
+| `uml overview` | an interaction overview: the flow of an activity whose steps are `ref` frames and small sequence diagrams |
 | `db conceptual` | entities, weak entities, relationships (diamonds), attributes in ovals, in Chen's notation (goes right by default; `attributes=inside` lists the attributes in the box) |
 | `db physical` | the tables of a database: columns with types, keys, defaults, indexes; a line for each foreign key (goes right by default) |
 | `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
@@ -205,6 +206,8 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 | `1.2 [guard] a -> b : text`, `2a a ->> b : text`, `3*[i=1..n] a -> b : text` | a numbered message along the link of a and b |
 
 **Checks:** sequence: `return` in the block of a call, once, last (or once in each part of an `alt`); a gate needs the frame; `delay=` only on a message between two lifelines with no block; nothing after a `destroy` or before a `create`; `else` only in `alt`, `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses; no `direction`, `rank`, `place` or `align`. Communication: every message has a number (`1`, `2.1`, `2a`), used once; it runs along a link.
+
+**Interaction overview** (`diagram uml overview`): `ref login "Log in"` (a frame with ref), `interaction browse "Browse" { … }` (a sequence diagram written in place, its own frame sd), and the nodes and lines of an activity: `initial`, `final`, `flowfinal`, `decision`, `merge`, `fork`, `join`, `a -> b [guard]`.
 
 **Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints.
 

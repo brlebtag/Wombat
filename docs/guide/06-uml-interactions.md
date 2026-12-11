@@ -153,6 +153,48 @@ The objects and their **links** (`a -- b`) are placed like a free diagram (`dire
 
 `wombat checkout.wombat --to-communication -o checkout-links.wombat` writes the communication diagram of a sequence diagram: an object for each lifeline, one link for each pair of lifelines that talk, and the messages numbered as they nest. The messages in the block of message 1 are 1.1, 1.2…; the guard of an `alt` or an `opt` goes before the message (`1.2 [ok]`), and a loop adds `*` (`1.1.2 *[not charged]`). Returns are left out (a communication diagram does not draw them), and so are gates, lost and found messages, with a warning. Without `-o`, it prints the diagram.
 
+## Interaction overview diagrams
+
+An interaction overview diagram is the flow of an activity whose steps are interactions: the big picture of a use, with a small sequence diagram for each step.
+
+<!-- picture: uml-overview -->
+```wombat
+diagram uml overview "Shopping"
+
+initial
+ref login "Log in"
+interaction browse "Browse" {
+  actor user : User
+  lifeline shop : Shop
+  user -> shop : search(text) {
+    return products
+  }
+}
+decision more
+interaction buy "Buy" {
+  actor user : User
+  lifeline shop : Shop
+  lifeline bank : Bank
+  user -> shop : checkout() {
+    shop -> bank : charge(total)
+  }
+}
+final
+
+initial -> login -> browse -> more
+more -> browse [keep looking]
+more -> buy [found]
+buy -> final
+```
+
+![The flow starts at a black dot and goes to a frame "ref Log in", then to the frame "sd Browse", a small sequence diagram where the user searches the shop and gets products. A decision goes back to Browse when the user keeps looking, or on to "sd Buy", where the user checks out and the shop charges the bank; then the flow ends](img/uml-overview.svg)
+
+- `ref login "Log in"` is a step drawn as a frame with `ref`: an interaction drawn somewhere else.
+- `interaction browse "Browse" { … }` is a small sequence diagram written in place, with the words of a sequence diagram (`lifeline`, `actor`, messages, `return`, fragments). It is drawn in its own frame `sd`, and its mistakes are shown at their lines in this file.
+- The flow between the steps is the one of an activity diagram: `initial`, `final`, `decision` (with guards), `merge`, `fork` and `join`, and lines `->`.
+
+**What Wombat checks:** the rules of the flow of an activity diagram, and in each interaction the rules of a sequence diagram; an interaction has a block.
+
 ## Not drawn yet
 
 In a sequence diagram: a lifeline drawn with its own parts inside (a decomposition is only named, with `ref`), and the duration and time constraints written beside the messages (`{0..2s}`). Wombat turns a sequence diagram into a communication diagram, not the other way.

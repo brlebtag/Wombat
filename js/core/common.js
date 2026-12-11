@@ -174,6 +174,7 @@
       return model;
     }
     model.lang = lang;
+    Object.defineProperty(model, 'source', { value: text, enumerable: false }); // (an interaction overview reads its blocks again)
     const L = W.languages[lang];
     // UML reads "#name" as a protected member, not as a comment: the text is read again that way
     if (L.hashWords) { ({ statements, errors } = W.read(text, file, { hash: true })); model.errors = errors.slice(); }

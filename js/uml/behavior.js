@@ -30,16 +30,25 @@
       history: { shape: 'history', pseudo: true }, deephistory: { shape: 'history', pseudo: true, deep: true },
       entrypoint: { shape: 'point', pseudo: true }, exitpoint: { shape: 'point', pseudo: true, exit: true },
     },
+    // the interaction overview: the flow of an activity whose steps are interactions, a reference (ref) or a small
+    // sequence diagram written in place
+    overview: {
+      ref: { shape: 'interactionRef' }, interaction: { shape: 'interaction', block: 'sequence' },
+      initial: { shape: 'initial', pseudo: true }, final: { shape: 'final', pseudo: true }, flowfinal: { shape: 'flowfinal', pseudo: true },
+      decision: { shape: 'decision', pseudo: true }, merge: { shape: 'decision', pseudo: true },
+      fork: { shape: 'bar', pseudo: true }, join: { shape: 'bar', pseudo: true },
+    },
   };
   const WORDS = { usecase: 'use case', flowfinal: 'flow final node', deephistory: 'deep history', entrypoint: 'entry point', exitpoint: 'exit point', objectnode: 'object node' };
   const say = (k) => an(WORDS[k] || k).replace(/^an (use|uni)/, 'a $1'); // "a use case", "an actor"
   const plural = (k) => (WORDS[k] || k) + 's';
   const BLOCK_WORDS = ['initial', 'final', 'terminate', 'history', 'deephistory'];
-  const FRAME = { usecase: 'uc', activity: 'act', state: 'stm' };
-  const EXAMPLE = { usecase: 'usecase', activity: 'action', state: 'state' };
+  const FRAME = { usecase: 'uc', activity: 'act', state: 'stm', overview: 'sd' };
+  const EXAMPLE = { usecase: 'usecase', activity: 'action', state: 'state', overview: 'interaction' };
 
   function build(dk, statements, ctx) {
     const m = ctx.model, K = KINDS[dk];
+    const flowish = dk === 'activity' || dk === 'overview'; // the flow of an activity, and its rules
     const err = ctx.error, warn = ctx.warn;
     const byId = new Map();
     const lines = [], notes = [];
@@ -71,7 +80,7 @@
         else if (dk === 'state' && ['entry', 'exit', 'do'].includes(w)) err(st.line, st.col, `"${w}" goes inside a state, with "/": state Open { ${w} / doSomething() }`);
         else {
           const near = W.closest(w || '', words);
-          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In ${an(dk === 'usecase' ? 'use case' : dk === 'state' ? 'state machine' : 'activity')} diagram, write: ${Object.keys(K).slice(0, 5).join(', ')}…, note, style, or a line such as A ${dk === 'usecase' ? '--' : '->'} B.`);
+          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In ${an(dk === 'usecase' ? 'use case' : dk === 'state' ? 'state machine' : dk === 'overview' ? 'interaction overview' : 'activity')} diagram, write: ${Object.keys(K).slice(0, 5).join(', ')}…, note, style, or a line such as A ${dk === 'usecase' ? '--' : '->'} B.`);
         }
         if ((st.block || st.inline) && (line || !(w && K[w] && K[w].block))) err(st.line, st.col, `only ${dk === 'state' ? 'a state, a region' : dk === 'usecase' ? 'a subject or a use case' : 'a partition'} has a { } block.`);
       }
@@ -148,7 +157,8 @@
         return;
       }
       if (st.inline) { err(st.line, st.inline.col, `write the inside of ${say(kind)} on the lines below "{", one per line.`); return; }
-      if (!st.block) { if (E.group && kind !== 'state') err(st.line, st.col, `${say(kind)} needs a block: ${kind} ${id} { … }`); return; }
+      if (!st.block) { if ((E.group && kind !== 'state') || E.block === 'sequence') err(st.line, st.col, E.block === 'sequence' ? `an interaction lists its messages in a block, as a sequence diagram: interaction ${id} "${shown}" { user -> shop : login() }` : `${say(kind)} needs a block: ${kind} ${id} { … }`); if (E.block === 'sequence') el.inner = { body: '', w: 120, h: 60 }; return; }
+      if (E.block === 'sequence') { inPlace(el, st, shown); return; }
       if (E.block === 'points') {
         for (const s of st.block) {
           const t = s.toks;
@@ -165,6 +175,20 @@
         u.regions = regions;
       }
     }
+    // an interaction written in place: its block is read again as a sequence diagram of its own (at the same lines,
+    // so its messages point at this file), drawn, and the picture becomes the box of this step
+    function inPlace(el, st, shown) {
+      const src = (m.source || '').split('\n');
+      const end = st.endLine || st.line;
+      const lines = src.slice(0, end - 1).map((l, i) => (i < st.line - 1 ? '' : i === st.line - 1 ? `diagram uml sequence "${String(shown).replace(/"/g, "'")}" frame=on` : l));
+      const r = W.run(lines.join('\n'), m.file);
+      m.errors.push(...r.errors.filter((d) => d.line > st.line));
+      m.warnings.push(...r.warnings.filter((d) => d.line > st.line));
+      if (!r.svg) { el.inner = { body: '', w: 120, h: 60 }; return; }
+      const body = r.svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<style>[\s\S]*?<\/style>/, '').replace(/<rect width="[\d.]+" height="[\d.]+" fill="[^"]*"\/>/, '');
+      el.inner = { body, w: r.width, h: r.height };
+    }
+
     // the lines of a state's block that are its internal activities (entry / x, do / y, event / z)
     function isActs(s) {
       const w = s.toks[0] && s.toks[0].v;
@@ -227,7 +251,7 @@
         if (t.t === 'stereo') stereo.push(...stereos(t.v));
         else if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Put the options at the end, and the label after " : ".`);
       }
-      const accepts = dk === 'usecase' ? Object.assign({ at: 'text', if: 'text' }, LINE_LOOK) : dk === 'activity' ? Object.assign({ weight: 'text' }, LINE_LOOK) : LINE_LOOK;
+      const accepts = dk === 'usecase' ? Object.assign({ at: 'text', if: 'text' }, LINE_LOOK) : flowish ? Object.assign({ weight: 'text' }, LINE_LOOK) : LINE_LOOK;
       const o = readOptions(st, toks.slice(i).filter((t) => t.t === 'option'), accepts, ctx, 'a line');
       lines.push({ st, items, stereo, o, parent });
     }
@@ -245,7 +269,7 @@
       if (byId.has(v)) return byId.get(v);
       // a pin of an action: pay.card
       const dot = v.lastIndexOf('.');
-      if (dk === 'activity' && dot > 0 && byId.has(v.slice(0, dot))) {
+      if (flowish && dot > 0 && byId.has(v.slice(0, dot))) {
         const owner = byId.get(v.slice(0, dot)), pn = v.slice(dot + 1);
         const p = owner.uml && owner.uml.ports && owner.uml.ports.find((q) => q.name === pn);
         if (p) { pinOf.set(tok, p); return owner; }
@@ -281,10 +305,10 @@
         }
         let label = last && st.label ? st.label.v : '';
         if (dk === 'usecase') return useCaseLine(a, b, op, st, col, x, stereo, o, label);
-        if (!(op.right === 'arrow' && !op.left && !op.dashed)) { err(st.line, col, `"${op.text}": ${dk === 'activity' ? 'a flow' : 'a transition'} is an arrow, ->`); return; }
-        if (stereo.length) { err(st.line, col, `<<${stereo[0]}>> is not used on ${dk === 'activity' ? 'flows' : 'transitions'}. Write the text after " : ".`); return; }
+        if (!(op.right === 'arrow' && !op.left && !op.dashed)) { err(st.line, col, `"${op.text}": ${flowish ? 'a flow' : 'a transition'} is an arrow, ->`); return; }
+        if (stereo.length) { err(st.line, col, `<<${stereo[0]}>> is not used on ${flowish ? 'flows' : 'transitions'}. Write the text after " : ".`); return; }
         const guard = x.guard ? x.guard.v : '';
-        if (dk === 'activity') {
+        if (flowish) {
           if (guard && label) { err(st.line, col, `write the guard once: ${a.id} -> ${b.id} [${guard.slice(1, -1)}]`); return; }
           label = guard || label;
           if (o.weight !== undefined) {
@@ -295,7 +319,7 @@
           if (guard) label = [label, guard].filter(Boolean).join(' ');
           if (!transitionOK(a, b, label, st, col)) return;
         }
-        const e = edgeOf(a, b, op, st, col, { label, look: lookOf(o, ctx), guard: !!guard || /\[.*\]/.test(label), rel: dk === 'activity' ? 'flow' : 'transition' });
+        const e = edgeOf(a, b, op, st, col, { label, look: lookOf(o, ctx), guard: !!guard || /\[.*\]/.test(label), rel: flowish ? 'flow' : 'transition' });
         if (ancestors(b).includes(a.id)) e.src = borderPoint(a, 'first', st).id;
         else if (ancestors(a).includes(b.id)) e.dst = borderPoint(b, 'last', st).id;
         const pin = (el, dirn) => el.uml && el.uml.ports && el.uml.ports.find((q) => q.dir === dirn);
@@ -420,7 +444,7 @@
     const nIn = (id) => (ins.get(id) || []).length, nOut = (id) => (outs.get(id) || []).length;
     for (const n of m.nodes) {
       const k = n.umlKind, at = (msg) => err(n.line, n.col, msg);
-      if (dk === 'activity') {
+      if (flowish) {
         if (k === 'initial' && nIn(n.id)) at(`the initial node ${n.id} has a line in: it is where the activity starts. Start the line from it instead.`);
         if ((k === 'final' || k === 'flowfinal') && nOut(n.id)) at(`the ${k === 'final' ? 'final' : 'flow final'} node ${n.id} has a line out: it is where ${k === 'final' ? 'the activity ends' : 'a flow ends'}.`);
         if (k === 'decision') {

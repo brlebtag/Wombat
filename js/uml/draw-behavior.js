@@ -211,6 +211,24 @@
     junction: small(12, junctionDraw, 5),
     history: small(24, historyDraw, 11),
     point: small(16, pointDraw, 7),
+    // an interaction use: a frame with the tab "ref" and the name of the interaction in the middle
+    interactionRef: {
+      box: (n) => { const w = T.width(String(n.label), { size: 13 }); return { w: Math.max(110, Math.ceil(w + 48)), h: 58, lines: [] }; },
+      render(n, b, p0) {
+        const p = lookOf(n), tw = T.width('ref', { size: 12, bold: true }) + 12;
+        return `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" ${st(p)}/>` +
+          `<path d="M${f1(b.x)},${f1(b.y + 18)} H${f1(b.x + tw)} L${f1(b.x + tw + 6)},${f1(b.y + 12)} V${f1(b.y)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>` +
+          text(b.x + 6, b.y + 13, 'ref', { size: 12, bold: true, fill: p.text }) + text(b.x + b.w / 2, b.y + b.h / 2 + 12, String(n.label), { size: 13, anchor: 'middle', fill: p.text });
+      },
+    },
+    // a small sequence diagram written in place: its picture (js/uml/behavior.js draws it), moved to this box; the
+    // lines stop at its frame, 8 pixels inside the box
+    interaction: {
+      box: (n) => ({ w: n.inner.w, h: n.inner.h, lines: [] }),
+      render: (n, b) => `<g transform="translate(${f1(b.x)},${f1(b.y)})">${n.inner.body}</g>`,
+      inside: (b, x, y) => x >= b.x + 8 && x <= b.x + b.w - 8 && y >= b.y + 8 && y <= b.y + b.h - 8,
+      solid: (n, b) => [{ x: b.x + 8, y: b.y + 8, w: b.w - 16, h: b.h - 16 }],
+    },
   });
 
   // ---- the groups ----

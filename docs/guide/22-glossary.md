@@ -45,6 +45,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](02-free.md#groups) |
 | **head** | the end of a line: an arrow `>`, a triangle `\|>`, a diamond `*` or `o`, a cross `x`. [Free diagrams](02-free.md#lines) |
 | **hint** | a line that says where you want a box, without coordinates: `rank same`, `place`, `align`, `weight=`. [Free diagrams](02-free.md#layout-hints) |
+| **interaction overview** | a diagram whose steps are interactions, joined by the flow of an activity: `diagram uml overview`, with `ref` frames and small sequence diagrams written in place. [UML interactions](06-uml-interactions.md#interaction-overview-diagrams) |
 | **label** | the text of a line, after ` : `: `a -> b : push`. [Your first diagram](01-first-diagram.md#five-lines) |
 | **layer** | a row of boxes (a column, with `direction=right`). Lines go from one layer to the next. [Free diagrams](02-free.md#layout-hints) |
 | **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](06-uml-interactions.md) |

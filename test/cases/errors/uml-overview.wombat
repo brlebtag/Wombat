@@ -1,0 +1,19 @@
+diagram uml overview "Wrong"
+# expect: uml-overview.wombat:10:8 error: "y" is not declared. Did you mean x? Declare it at the top:
+# expect: uml-overview.wombat:11:5 error: "-->>" is not a message of a sequence diagram. Write a -> b
+# expect: uml-overview.wombat:13:1 error: an interaction lists its messages in a block, as a sequence
+# expect: uml-overview.wombat:14:1 error: "action" does not start a statement. In an interaction overview
+# expect: uml-overview.wombat:15:1 error: every line out of the decision d has a guard: d -> target [condition]
+initial
+interaction a "A" {
+  lifeline x : X
+  x -> y : go()
+  x -->> x : bad
+}
+interaction b "B"
+action c "C"
+decision d
+final
+initial -> a -> d
+d -> b
+d -> final [else]

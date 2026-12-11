@@ -1,0 +1,24 @@
+diagram uml overview "Shopping" direction=right
+initial
+ref login "Log in"
+interaction browse "Browse" {
+  actor user : User
+  lifeline shop : Shop
+  user -> shop : search(text) {
+    return products
+  }
+}
+decision more
+interaction buy "Buy" {
+  actor user : User
+  lifeline shop : Shop
+  lifeline bank : Bank
+  user -> shop : checkout() {
+    shop -> bank : charge(total)
+  }
+}
+final
+initial -> login -> browse -> more
+more -> browse [keep looking]
+more -> buy [found]
+buy -> final

@@ -214,3 +214,11 @@ No picture of before changed.
 - **Found on the way:** a line to a group is laid out to the first box declared inside it. When that box is deep in the group (in the first try, the metaclass Class, at the bottom), the text of the line falls inside the group. The guide says to declare the boxes of the top first. A real fix would end such lines on the border with the points of stage 6, which moves old pictures: it needs its own plan.
 
 No picture of before changed.
+
+### Stage 10: the interaction overview diagram (0.26.0)
+
+- **`diagram uml overview`** is read by the reader of the activity diagram, with its flow and its rules (`initial`, `final`, `flowfinal`, `decision`, `merge`, `fork`, `join`, guards), and two kinds of step: `ref login "Log in"` (a frame with ref) and `interaction browse "Browse" { … }`.
+- **An interaction written in place** is read again as a `diagram uml sequence` of its own: the model keeps its source text, and the block is copied at the same lines, under a diagram line `frame=on` put on the line of `interaction`. So its errors and warnings point at the right lines of the file. Wombat draws it with the sequence layout, and its picture (moved with a `translate`, which the PNG renderer already knew from `--sheet`) is the box of the step; the lines stop at its frame, 8 pixels inside.
+- **Not done:** a `ref` that names an interaction of the same file and checks it exists; gates of an inner interaction joined to the flow.
+
+No picture of before changed.
