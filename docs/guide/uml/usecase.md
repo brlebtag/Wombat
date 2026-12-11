@@ -80,7 +80,19 @@ The actors who start use cases go on the left; the systems the use cases call go
 
 ## Multiplicities
 
-The ends of an association take multiplicities, as in the example [at a glance](#at-a-glance): `Customer "1" -- "0..*" checkout` says that one customer checks out any number of times.
+<!-- picture: uml/usecase-multiplicities -->
+```wombat
+diagram uml usecase "Multiplicities"
+actor Customer
+usecase buy "Buy a ticket"
+usecase refund "Refund a ticket"
+Customer "1" -- "0..*" buy
+Customer "1" -- "0..1" refund
+```
+
+![The actor Customer with two lines: to Buy a ticket, with 1 at the actor and 0..* at the use case; to Refund a ticket, with 1 and 0..1](../img/uml/usecase-multiplicities.svg)
+
+The ends of an association take multiplicities: `Customer "1" -- "0..*" buy` says that one customer buys any number of times, and `"0..1" refund` that a customer asks for a refund once at most.
 
 ## Include
 

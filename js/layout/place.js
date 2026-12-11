@@ -480,18 +480,33 @@
         if (!texts.length) continue;
         const dx = Math.sign(Math.round(P[0] - Q[0])), dy = Math.sign(Math.round(P[1] - Q[1])); // into the box
         const side = head === 'diamond' || head === 'diamondFilled' || head === 'triangle' || head === 'plus' ? 10 : 5; // beside the head, not on it
-        const boxesOf = (t) => {
+        // along: how far from the box, along the last piece; out: how far from the line, beside it
+        const boxesOf = (t, along = 0, out = 0) => {
           const w = Math.ceil(T.width(t, { size: END_SIZE })) + 2, h = 14;
           const c = dx === 0
-            ? [[P[0] + side + w / 2, P[1] - dy * (h / 2 + 3)], [P[0] - side - w / 2, P[1] - dy * (h / 2 + 3)]]
-            : [[P[0] - dx * (w / 2 + 5), P[1] - (h / 2 + 3)], [P[0] - dx * (w / 2 + 5), P[1] + (h / 2 + 3)]];
+            ? [[P[0] + side + out + w / 2, P[1] - dy * (h / 2 + 3 + along)], [P[0] - side - out - w / 2, P[1] - dy * (h / 2 + 3 + along)]]
+            : [[P[0] - dx * (w / 2 + 5 + along), P[1] - (h / 2 + 3 + out)], [P[0] - dx * (w / 2 + 5 + along), P[1] + (h / 2 + 3 + out)]];
           return c.map(([cx, cy]) => ({ x: cx - w / 2, y: cy - h / 2, w, h }));
         };
-        const first = boxesOf(texts[0]);
+        let first = boxesOf(texts[0]), along = 0, outBy = 0;
         let bi = 0, bk = Infinity;
         first.forEach((b, i) => { const k = hits(b); if (k < bk) { bk = k; bi = i; } });
+        // both places hit something: a little further along the last piece (not past its other end), or further out
+        if (bk > 0) {
+          const room = Math.abs(Q[0] - P[0]) + Math.abs(Q[1] - P[1]) - (dx === 0 ? 14 + 6 : Math.ceil(T.width(texts[0], { size: END_SIZE })) + 2 + 10);
+          const tries = [];
+          for (let a = 4; a <= room && a <= 40; a += 4) tries.push([a, 0]);
+          for (let o = 4; o <= 12; o += 4) for (let a = 0; a <= Math.min(room, 40); a += 4) tries.push([a, o]);
+          for (const [ta, to] of tries) {
+            const c = boxesOf(texts[0], ta, to);
+            let ci = 0, ck = Infinity;
+            c.forEach((b, i) => { const k = hits(b) + (texts[1] ? hits(boxesOf(texts[1], ta, to)[1 - i]) : 0); if (k < ck) { ck = k; ci = i; } });
+            const was = bk + (texts[1] ? hits(boxesOf(texts[1], along, outBy)[1 - bi]) : 0);
+            if (ck < was) { first = c; bi = ci; bk = hits(c[ci]); along = ta; outBy = to; if (!ck) break; }
+          }
+        }
         out.push(Object.assign({ edge: e.id, txt: texts[0] }, first[bi]));
-        if (texts[1]) out.push(Object.assign({ edge: e.id, txt: texts[1] }, boxesOf(texts[1])[1 - bi]));
+        if (texts[1]) out.push(Object.assign({ edge: e.id, txt: texts[1] }, boxesOf(texts[1], along, outBy)[1 - bi]));
       }
     }
     return out.slice(seed.length);

@@ -57,3 +57,11 @@ Stage 1 first: it is small, changes no picture, and catches a real mistake. Then
 - Now each event is far enough from the one before it for its text: `boundaryStep` in `js/bpmn/bpmn.js`. Across, the first one written is at the right; going down, at the bottom of the right border.
 - **The task grows** to hold them (`growBpmn`, through a new hook of the layout, `grow`, called in `js/layout/place.js` right after the boxes are measured). A task with one boundary event keeps its size: no picture in `test/ref` or the guide changed.
 - The guide shows both timers on one task again (`process/bpmn.md`, "Boundary events").
+
+### Stage 2: end texts that fall on a box (0.41.0)
+
+- **The prototype** (`.claude/prototypes/end-texts/`: two use case diagrams, a class, a deployment and a free diagram, all with end texts on short lines) counted the texts on things before and after: use cases 4 → 1 and 4 → 2; class, deployment and free 0 → 0.
+- **The change,** in `endLabels` of `js/layout/place.js`: only when both usual places of an end text hit something, it tries places further along the last piece of the line (up to 40 points, never past its other end), then a little further out from the line (4 to 12 points). It keeps the first place that hits less. A text that hit nothing stays where it was.
+- **No picture changed:** the 182 reference diagrams and the 236 pictures of the guide are the same, as none of them had a text on a box.
+- The small use case example the guide had to drop now draws with no warning, and is back on `uml/usecase.md` ("Multiplicities").
+- **Still a limit:** when two lines end close together on an ellipse in a cramped diagram, a text can still touch its corner (the second prototype keeps 2). More room between the layers would fix it, but would move existing pictures; left for later.
