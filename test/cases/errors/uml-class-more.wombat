@@ -1,0 +1,21 @@
+diagram uml class "Bad"
+# expect: uml-class-more.wombat:14:6 error: write the qualifier inside the brackets: Bank [account : Number] -- Per
+# expect: uml-class-more.wombat:15:17 error: a line with a qualifier joins two elements: Bank [account : Number] --
+# expect: uml-class-more.wombat:17:16 error: a qualifier goes right after the element it belongs to: Bank [b]
+# expect: uml-class-more.wombat:18:33 error: "total" is not a constraint of a generalization set. Write complete or
+# expect: uml-class-more.wombat:19:33 error: disjoint and overlapping cannot both hold: keep one.
+# expect: uml-class-more.wombat:16:6 error: a qualifier is on an association (--, o--, *--, -->), and this line is 
+# expect: uml-class-more.wombat:20:23 error: Party cannot be a kind of itself.
+# expect: uml-class-more.wombat:21:23 error: Bank implements the interface Named: that is a realization, a dashed l
+class Bank
+class Person
+class Party
+interface Named
+Bank [] -- Person
+Bank [a] -- [b] -- Person
+Bank [a] ..> Person
+Bank -- Person [b]
+generalization Party {disjoint, total} { Person; Bank }
+generalization Party {disjoint, overlapping} { Person }
+generalization Party { Party }
+generalization Named { Bank }

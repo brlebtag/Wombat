@@ -75,6 +75,14 @@
     const gById = new Map(model.groups.map((g) => [g.id, g]));
     // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
     for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
+    // a class with qualifiers (UML) is wide enough for them side by side (tall enough, across)
+    for (const n of model.nodes) {
+      const qs = [];
+      for (const e of model.edges) { if (e.src === e.dst) continue; if (e.srcQual && e.src === n.id) qs.push(e.srcQual); if (e.dstQual && e.dst === n.id) qs.push(e.dstQual); }
+      if (!qs.length) continue;
+      if (dir === 'down' || dir === 'up') n.box.w = Math.max(n.box.w, qs.reduce((s, q) => s + Math.ceil(T.width(q.text, { size: END_SIZE })) + 12, 0) + 16 * (qs.length - 1));
+      else n.box.h = Math.max(n.box.h, qs.length * 20 + 16 * (qs.length - 1));
+    }
     for (const g of model.groups) g.layoutDir = dir;
     const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(n.onePort || (W.shapes[n.shape] && W.shapes[n.shape].onePort)), portW: n.portW || 0 }));
     const clusters = model.groups.map((g) => {
@@ -112,6 +120,19 @@
         weight: w * (HEAD_WEIGHT[head] || 1), label: lab, bus: head === 'triangle', portAt: e.portAt || null,
       };
     });
+    // a qualifier (UML) is a box of its own in the layout, between its class and the line, so it gets its room;
+    // after the layout it moves onto the border of the class (qualify, below)
+    const qualOf = [];
+    for (const e of model.edges) for (const [q, side] of [[e.srcQual, 'src'], [e.dstQual, 'dst']]) {
+      if (!q || e.src === e.dst) continue;
+      const E = edges.find((x) => x.id === e.id), cls = side === 'src' ? E.u === (e.srcRep || repOf(e.src)) && !e.flipped ? 'u' : e.flipped ? 'v' : 'u' : e.flipped ? 'u' : 'v';
+      const c = E[cls], id = `${e.id}:q${side}`;
+      const w = Math.ceil(T.width(q.text, { size: END_SIZE })) + 12, h = 20;
+      nodes.push({ id, w, h, parent: byId.get(c) ? byId.get(c).parent || null : null, onePort: true, portW: 0 });
+      E[cls] = id;
+      edges.push(cls === 'u' ? { id: `${id}:link`, u: c, v: id, kind: 'line', weight: 8, label: null, bus: false, portAt: null } : { id: `${id}:link`, u: id, v: c, kind: 'line', weight: 8, label: null, bus: false, portAt: null });
+      qualOf.push({ e, q, side, id, c, cls, w, h });
+    }
     const G = { dir: G0.dir, nodes, clusters, edges, hints: hintsOf(model), lanes: model.lanes || [] };
     const R = W.layered(G, opt);
     for (const w of R.warnings) {
@@ -128,6 +149,7 @@
         if (r.label) r.label = m(r.label);
       }
     }
+    qualify(qualOf, R, G0.dir === 'right');
     // the points in the order of the code, cut at the outline of the two boxes (or at the border of a group)
     for (const e of model.edges) {
       const r = R.edges[e.id]; if (!r) continue;
@@ -135,19 +157,23 @@
       if (e.flipped && !r.loop) pts.reverse();
       if (pts.length >= 2) {
         if (groupIds.has(e.src)) pts = cutAt(pts, R.clusters[e.src], true);
-        else pts[0] = D.clip(byId.get(e.src), R.nodes[e.src], pts[0], pts[1]);
+        else if (r.qualAt && r.qualAt.src) { /* the line starts at the outer side of the qualifier */ } else pts[0] = D.clip(byId.get(e.src), R.nodes[e.src], pts[0], pts[1]);
         const n = pts.length;
         if (groupIds.has(e.dst)) pts = cutAt(pts, R.clusters[e.dst], false);
-        else pts[n - 1] = D.clip(byId.get(e.dst), R.nodes[e.dst], pts[n - 1], pts[n - 2]);
+        else if (r.qualAt && r.qualAt.dst) { /* the same at the other end */ } else pts[n - 1] = D.clip(byId.get(e.dst), R.nodes[e.dst], pts[n - 1], pts[n - 2]);
       }
       r.points = pts.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
     }
     assocClasses(model, R);
     R.ports = [];
+    for (const Q of qualOf) if (R.quals && R.quals[Q.id]) R.ports.push(R.quals[Q.id]);
+    delete R.quals;
     const named = ports(model, R, byId);
     sockets(model, R, byId);
     R.ends = named.concat(endLabels(model, R, named, opt.textOnText));
+    setTexts(model, R);
     groupNames(model, R);
+    flowMarks(model, R);
     R.bounds = bounds(R);
     return R;
   }
@@ -239,9 +265,15 @@
         pts[i] = [P[0] + dx * 5, P[1] + dy * 5];
         const txt = port.label, tw = Math.ceil(T.width(txt, { size: END_SIZE })) + 2;
         const b = dx === 0 ? { x: P[0] + 8, y: P[1] + dy * 13 - 7, w: tw, h: 14 } : { x: dx > 0 ? P[0] + 8 : P[0] - 8 - tw, y: P[1] - 21, w: tw, h: 14 };
-        named.push(Object.assign({ edge: e.id, txt, port: true, line: port.line }, b));
+        named.push(Object.assign({ edge: e.id, txt, port: true, line: port.line, px: P[0], vert: dx === 0 }, b));
       }
     }
+    // two names of pins side by side on one border (in=order,card): the left one goes to the left of its pin
+    for (const a of named) for (const c of named) {
+      if (a === c || !a.vert || !c.vert || Math.abs(a.y - c.y) > 1 || a.px >= c.px) continue;
+      if (a.x < c.x + c.w && c.x < a.x + a.w) a.x = a.px - 8 - a.w;
+    }
+    for (const x of named) { delete x.px; delete x.vert; }
     for (const el of m.nodes.concat(m.groups)) {
       const list = (el.uml && el.uml.ports || []).filter((p) => !used.has(`${el.id}.${p.name}`));
       const b = R.nodes[el.id] || R.clusters[el.id];
@@ -271,6 +303,96 @@
       });
     }
     return named;
+  }
+
+  // UML's qualifier: a small box on the border of a class, where its association leaves (Bank [account] -- Person).
+  // Laid out as a box of its own next to the class; here it moves onto the border of the class, on the side that
+  // faces it, and the line starts at its outer side (the multiplicity goes beyond it)
+  function qualify(list, R, across) {
+    R.quals = {};
+    const near = (a, b) => Math.abs(a - b) < 0.05;
+    for (const Q of list) {
+      const qb = R.nodes[Q.id], cb = R.nodes[Q.c], r = R.edges[Q.e.id];
+      delete R.nodes[Q.id]; delete R.edges[`${Q.id}:link`];
+      if (!qb || !cb || !r) continue;
+      const qx = qb.x + qb.w / 2, qy = qb.y + qb.h / 2, { w, h } = Q;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      let b, E, out;
+      const below = !across && qy >= cb.y + cb.h / 2, above = !across && !below, right = across && qx >= cb.x + cb.w / 2;
+      if (below) { const x = clamp(qx, cb.x + w / 2, cb.x + cb.w - w / 2); b = { x: x - w / 2, y: cb.y + cb.h }; E = [x, b.y + h]; out = [0, 1]; }
+      else if (above) { const x = clamp(qx, cb.x + w / 2, cb.x + cb.w - w / 2); b = { x: x - w / 2, y: cb.y - h }; E = [x, b.y]; out = [0, -1]; }
+      else if (right) { const y = clamp(qy, cb.y + h / 2, cb.y + cb.h - h / 2); b = { x: cb.x + cb.w, y: y - h / 2 }; E = [b.x + w, y]; out = [1, 0]; }
+      else { const y = clamp(qy, cb.y + h / 2, cb.y + cb.h - h / 2); b = { x: cb.x - w, y: y - h / 2 }; E = [b.x, y]; out = [-1, 0]; }
+      // the line: from E, as it went from the old box; a bend when the box moved across the line
+      const atU = Q.cls === 'u';
+      const pts = atU ? r.points.slice() : r.points.slice().reverse();
+      const rest = pts.slice(1), r1 = rest[0] || pts[0];
+      const path = [E];
+      if (out[0] === 0 ? !near(E[0], r1[0]) : !near(E[1], r1[1])) {
+        const m = out[0] === 0 ? E[1] + out[1] * 10 : E[0] + out[0] * 10;
+        if (out[0] === 0) path.push([E[0], m], [r1[0], m]); else path.push([m, E[1]], [m, r1[1]]);
+      }
+      const all = path.concat(rest);
+      const clean = [];
+      for (const p of all) { const l = clean[clean.length - 1]; if (!l || !near(l[0], p[0]) || !near(l[1], p[1])) clean.push(p); }
+      for (let k = clean.length - 2; k > 0; k--) { const a = clean[k - 1], c = clean[k + 1], p = clean[k]; if ((near(a[0], p[0]) && near(c[0], p[0])) || (near(a[1], p[1]) && near(c[1], p[1]))) clean.splice(k, 1); }
+      r.points = atU ? clean : clean.reverse();
+      // which end of the line, in the order of the code, starts at a qualifier (not cut at the class)
+      r.qualAt = Object.assign(r.qualAt || {}, { [Q.side]: true });
+      R.quals[Q.id] = { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, w, h, node: Q.c, name: '', line: Q.q.line, qual: Q.q.text };
+    }
+  }
+
+  // the constraints of a generalization set (UML), {disjoint, complete}: beside the triangle its lines share
+  function setTexts(m, R) {
+    for (const e of m.edges) {
+      const r = R.edges[e.id];
+      if (!e.genSet || !r || r.points.length < 2) continue;
+      const P = r.points[r.points.length - 1], Q = r.points[r.points.length - 2];
+      const dx = Math.sign(Math.round(Q[0] - P[0])), dy = Math.sign(Math.round(Q[1] - P[1]));
+      const w = Math.ceil(T.width(e.genSet, { size: END_SIZE })) + 2, h = 14;
+      // beside the triangle: the first place that touches no box, line or text (right, left, then farther out)
+      const near = dx === 0
+        ? [[P[0] + 12, dy > 0 ? P[1] + 1 : P[1] - 15], [P[0] - 12 - w, dy > 0 ? P[1] + 1 : P[1] - 15], [P[0] + 12, dy > 0 ? P[1] + 18 : P[1] - 32], [P[0] - 12 - w, dy > 0 ? P[1] + 18 : P[1] - 32]]
+        : [[dx > 0 ? P[0] + 2 : P[0] - 2 - w, P[1] + 10], [dx > 0 ? P[0] + 2 : P[0] - 2 - w, P[1] - 24]];
+      const hits = (x, y) => {
+        const box = { x, y, w, h };
+        const on = (o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h;
+        if (Object.values(R.nodes).some(on) || R.ends.some(on)) return true;
+        for (const q of Object.values(R.edges)) {
+          if (q.label && on(q.label)) return true;
+          for (let i = 0; i + 1 < q.points.length; i++) {
+            const [a, c] = [q.points[i], q.points[i + 1]];
+            if (on({ x: Math.min(a[0], c[0]) - 1, y: Math.min(a[1], c[1]) - 1, w: Math.abs(c[0] - a[0]) + 2, h: Math.abs(c[1] - a[1]) + 2 })) return true;
+          }
+        }
+        return false;
+      };
+      const pick = near.find(([x, y]) => !hits(x, y)) || near[0];
+      const b = { x: pick[0], y: pick[1] };
+      R.ends.push({ edge: e.id, txt: e.genSet, line: e.line, x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, w, h });
+    }
+  }
+
+  // UML's information flow (<<flow>>): a small black triangle in the middle of the line, pointing where it goes
+  function flowMarks(m, R) {
+    for (const e of m.edges) {
+      const r = R.edges[e.id];
+      if (!e.flowMark || !r || r.points.length < 2) continue;
+      const pts = e.right ? r.points : r.points.slice().reverse(); // toward the arrowhead
+      let total = 0;
+      for (let i = 0; i + 1 < pts.length; i++) total += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      let left = total / 2;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (left > l && i + 2 < pts.length) { left -= l; continue; }
+        const ux = (b[0] - a[0]) / (l || 1), uy = (b[1] - a[1]) / (l || 1), cx = a[0] + ux * Math.min(left, l), cy = a[1] + uy * Math.min(left, l);
+        const f1 = D.f1, tip = [cx + ux * 6, cy + uy * 6], b1 = [cx - ux * 6 - uy * 6, cy - uy * 6 + ux * 6], b2 = [cx - ux * 6 + uy * 6, cy - uy * 6 - ux * 6];
+        R.marks = R.marks || [];
+        R.marks.push(`<polygon points="${f1(tip[0])},${f1(tip[1])} ${f1(b1[0])},${f1(b1[1])} ${f1(b2[0])},${f1(b2[1])}" fill="${D.COLORS.ink}"/>`);
+        break;
+      }
+    }
   }
 
   // the cup of a required interface (UML) opens away from the box that requires it: which way it faces

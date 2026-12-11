@@ -1,0 +1,8 @@
+diagram uml class "Parties"
+abstract class Party
+class Person
+class Company
+class Shop
+class Customer
+generalization Party {disjoint, complete} { Person; Company }
+Customer ..> Shop <<flow>> : Order, Payment

@@ -1,0 +1,8 @@
+diagram uml activity "Bad pins"
+# expect: uml-pins.wombat:5:1 error: out=x,x: the pin "x" is named twice. Give each pin its own name.
+# expect: uml-pins.wombat:7:6 error: b has no pin "z". Did you mean b.y?
+# expect: uml-pins.wombat:8:1 error: "b.y" is an input pin: a flow leaves from an output pin.
+action a "A" out=x,x
+action b "B" in=y
+a -> b.z
+b.y -> a

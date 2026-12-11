@@ -122,8 +122,12 @@
         u.ports = [];
         for (const k of ['in', 'out']) {
           if (o[k] === undefined) continue;
-          if (!isId(o[k])) { err(st.line, st.col, `${k}=${o[k]}: a pin has a name, for example ${k}=order`); continue; }
-          u.ports.push({ name: o[k], label: o[k], line: st.line, dir: k });
+          // several pins on one side: in=order,card
+          for (const pn of String(o[k]).split(',').map((x) => x.trim())) {
+            if (!isId(pn)) { err(st.line, st.col, `${k}=${o[k]}: a pin has a name, for example ${k}=order (several: ${k}=order,card)`); continue; }
+            if (u.ports.some((q) => q.name === pn)) { err(st.line, st.col, `${k}=${o[k]}: the pin "${pn}" is named twice. Give each pin its own name.`); continue; }
+            u.ports.push({ name: pn, label: pn, line: st.line, dir: k });
+          }
         }
       }
       if (kind === 'actor' && o.icon === 'off') u.kws = ['actor'].concat(stereo);
@@ -227,6 +231,7 @@
       lines.push({ st, items, stereo, o, parent });
     }
 
+    const pinOf = new Map(); // a name of a line that names a pin (pay.card) -> the pin
     // a name in a line ("initial" and "final" in a state machine: the ones of this block)
     function resolve(tok, st, parent) {
       const v = tok.v;
@@ -237,6 +242,16 @@
         return byId.get(id);
       }
       if (byId.has(v)) return byId.get(v);
+      // a pin of an action: pay.card
+      const dot = v.lastIndexOf('.');
+      if (dk === 'activity' && dot > 0 && byId.has(v.slice(0, dot))) {
+        const owner = byId.get(v.slice(0, dot)), pn = v.slice(dot + 1);
+        const p = owner.uml && owner.uml.ports && owner.uml.ports.find((q) => q.name === pn);
+        if (p) { pinOf.set(tok, p); return owner; }
+        const near = W.closest(pn, ((owner.uml && owner.uml.ports) || []).map((q) => q.name));
+        err(st.line, tok.col, `${owner.id} has no pin "${pn}".${near ? ` Did you mean ${owner.id}.${near}?` : ` Declare it: action ${owner.id} "…" in=${pn}`}`);
+        return null;
+      }
       const near = W.closest(v, [...byId.keys()]);
       err(st.line, tok.col, `"${v}" is not declared.${near ? ` Did you mean ${near}?` : ''} Declare it first, for example: ${EXAMPLE[dk]} ${v}`);
       return null;
@@ -281,8 +296,13 @@
         }
         const e = edgeOf(a, b, op, st, col, { label, look: lookOf(o, ctx), guard: !!guard || /\[.*\]/.test(label), rel: dk === 'activity' ? 'flow' : 'transition' });
         const pin = (el, dirn) => el.uml && el.uml.ports && el.uml.ports.find((q) => q.dir === dirn);
-        if (pin(a, 'out')) e.srcPort = pin(a, 'out');
-        if (pin(b, 'in')) e.dstPort = pin(b, 'in');
+        const named = (t, dirn) => { const p = pinOf.get(t); if (p && p.dir !== dirn) { err(st.line, t.col, `"${t.v}" is an ${p.dir === 'in' ? 'input' : 'output'} pin: a flow ${dirn === 'in' ? 'comes into an input pin' : 'leaves from an output pin'}.`); return null; } return p; };
+        const ta = items.filter((y) => !y.op)[k].tok, tb = items.filter((y) => !y.op)[k + 1].tok;
+        const pa = named(ta, 'out'), pb = named(tb, 'in');
+        if (pinOf.has(ta) && !pa) return;
+        if (pinOf.has(tb) && !pb) return;
+        if (pa || pin(a, 'out')) e.srcPort = pa || pin(a, 'out');
+        if (pb || pin(b, 'in')) e.dstPort = pb || pin(b, 'in');
         m.edges.push(e);
       });
     }

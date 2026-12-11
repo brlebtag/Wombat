@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.19.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.20.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -140,10 +140,13 @@ The five structure diagrams share one language ([the chapter](04-uml-structure.m
 | `Web.http -- X` | a line from a port | components |
 | `A "1" -- "0..* +role {ordered}" B` | multiplicity and role at the ends | associations |
 | `A -- B class=C` | association class | classes |
+| `Bank [account : Number] -- Person`, `A -- [id] Bank` | a qualifier: a box on the side of the class, where the line leaves | associations |
+| `A ..> B <<flow>> : Order, Payment` | an information flow: a black triangle in the middle, the items beside it | all |
+| `generalization Party {disjoint, complete} { Person; Company }` | a generalization set: the lines `--|>` share the triangle, the constraints beside it (`complete`/`incomplete`, `disjoint`/`overlapping`) | classes |
 
 **Checks:** one diamond per line; the whole of a composition is `1` or `0..1`; no generalization in a circle; a realization points to an interface or a component; a class implements an interface with `..|>`; a multiplicity is well formed (`1`, `*`, `0..1`, `1..*`, `2..5`); an enumeration lists names; the directions of parameters are `in`, `out`, `inout`, `return`; a dependency keyword is on a dashed line; `<<import>>` and `<<access>>` go from a package, `<<merge>>` joins packages, `<<deploy>>` goes from an artifact to a node, `<<manifest>>` from an artifact; packages are not joined by associations; links between objects have no multiplicity; a node holds nodes and artifacts, not components; an assembly joins a component that requires the interface to one that provides it. An element that belongs to another kind of diagram is a warning; a class with an abstract operation that is not `abstract class` is a warning.
 
-**Not drawn yet:** qualifiers, the lines of an association class, delegation into a component, a line from an element to the group that holds it.
+**Not drawn yet:** the lines of an association class, delegation into a component, a line from an element to the group that holds it.
 
 ## diagram uml usecase, activity, state
 
@@ -152,7 +155,7 @@ The three behavior diagrams ([the chapter](05-uml-behavior.md)). Every name is d
 | Diagram | Elements | Block |
 |---|---|---|
 | use case | `actor A` (`icon=off`: a box), `usecase u "Text"`, `subject S` | use case: `point p "Text"`; subject: use cases |
-| activity | `initial`, `final`, `flowfinal f`, `action a "Text"` (`in=pin`, `out=pin`), `call a "Text"`, `object o "Order [paid]"`, `decision d`, `merge m`, `fork f`, `join j`, `send s "Text"`, `accept a "Text"`, `wait w "3 minutes"`, `partition P` | partition: nodes |
+| activity | `initial`, `final`, `flowfinal f`, `action a "Text"` (`in=pin`, `out=pin`; several: `in=order,card`, and a flow to one of them: `a -> pay.card`), `call a "Text"`, `object o "Order [paid]"`, `decision d`, `merge m`, `fork f`, `join j`, `send s "Text"`, `accept a "Text"`, `wait w "3 minutes"`, `partition P` | partition: nodes |
 | state | `state S`, `state S : Machine` (submachine), `region r`, `initial`, `final`, `terminate`, `choice c`, `junction j`, `fork f`, `join j`, `history`, `deephistory`, `entrypoint e`, `exitpoint x` | state: `entry / a()`, `do / b()`, `exit / c()`, `event [guard] / effect`, states, regions; `{ do / a(); exit / b() }` on one line |
 
 | Line | Diagram | Means |

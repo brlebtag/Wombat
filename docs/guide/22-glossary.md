@@ -36,6 +36,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **frame** | the UML frame around a whole diagram, with its kind and name in a tab: `frame=on`. [UML structure](04-uml-structure.md) |
 | **gate** | in a sequence diagram, a message from outside the frame or out of it: `[ -> web : start()`, `web ->> ] : done`. [UML interactions](06-uml-interactions.md#time-gates-and-parts) |
 | **generalization** | in a conceptual model, finding what some entities share: Car and Truck are kinds of Vehicle. Drawn as a specialization. (In UML, the line `--|>`.) [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
+| **generalization set** | in a class diagram, the subclasses of one class, and whether they cover it (`complete`) and can overlap (`overlapping`): `generalization Party {disjoint, complete} { Person; Company }`. [UML structure](04-uml-structure.md#class-diagrams) |
 | **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](02-free.md#groups) |
 | **head** | the end of a line: an arrow `>`, a triangle `\|>`, a diamond `*` or `o`, a cross `x`. [Free diagrams](02-free.md#lines) |
 | **hint** | a line that says where you want a box, without coordinates: `rank same`, `place`, `align`, `weight=`. [Free diagrams](02-free.md#layout-hints) |
@@ -53,6 +54,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
 | **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](09-databases.md#a-physical-model) |
+| **qualifier** | in a class diagram, a key on the side of a class that picks the other end of an association: `Bank [account : Number] -- Person`. [UML structure](04-uml-structure.md#class-diagrams) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
 | **relationship** | in a conceptual model, how entities are related, drawn as a diamond: `relationship Places`. [Databases](09-databases.md#a-conceptual-model) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |

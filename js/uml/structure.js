@@ -44,7 +44,7 @@
     node: NODES, device: NODES, environment: NODES,
   };
   // the keywords of a dependency (dashed arrow), and the ones whose ends are checked
-  const DEP_KEYWORDS = ['use', 'create', 'call', 'send', 'instantiate', 'derive', 'refine', 'trace', 'abstraction', 'substitute', 'import', 'access', 'merge', 'deploy', 'manifest'];
+  const DEP_KEYWORDS = ['flow', 'use', 'create', 'call', 'send', 'instantiate', 'derive', 'refine', 'trace', 'abstraction', 'substitute', 'import', 'access', 'merge', 'deploy', 'manifest'];
   const IS_CLASSIFIER = ['class', 'interface', 'datatype', 'primitive', 'enum', 'component', 'artifact', 'node', 'device', 'environment'];
 
   // a multiplicity of UML: 1, *, 0..1, 1..*, 2..5; returns what is wrong, or null
@@ -147,8 +147,57 @@
       return { toks: guillemets(toks.slice(0, open)), inline };
     }
 
+    // a qualifier: Bank [account : Number] -- Person. The brackets hold " : ", which would cut the line: they are
+    // taken out (with spaces, so the columns stay), and the line is read again
+    function unqualify(st) {
+      const raw = st.raw, out = [];
+      if (!raw || raw.indexOf('[') < 0) return null;
+      let q = false, spaced = raw;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw[i];
+        if (c === '"') q = !q;
+        else if (c === '#' && !q) break;
+        else if (c === '[' && !q) {
+          const j = raw.indexOf(']', i);
+          if (j < 0) return null;
+          out.push({ text: raw.slice(i + 1, j).trim(), at: i, col: st.col + i });
+          spaced = spaced.slice(0, i) + ' '.repeat(j - i + 1) + spaced.slice(j + 1);
+          i = j;
+        }
+      }
+      if (!out.length) return null;
+      const r = W.read(spaced, st.file);
+      const ns = r.statements[0];
+      if (!ns || !isLine(ns)) return null;
+      const shift = st.col - 1;
+      ns.line = st.line; ns.col = st.col; ns.raw = st.raw; ns.file = st.file;
+      for (const t of ns.toks) t.col += shift;
+      if (ns.label) ns.label.col += shift;
+      return { st: ns, quals: out };
+    }
+
     function readBlock(list, parent, owner) {
-      for (const st of list) {
+      for (let st of list) {
+        const uq = unqualify(st);
+        if (uq) {
+          const ops = uq.st.toks.filter((t) => t.t === 'word' && parseOp(t.v));
+          if (ops.length !== 1) { err(st.line, (ops[1] || st).col, 'a line with a qualifier joins two elements: Bank [account : Number] -- Person'); continue; }
+          for (const x of uq.quals) {
+            if (!x.text) { err(st.line, x.col, 'write the qualifier inside the brackets: Bank [account : Number] -- Person'); }
+            x.side = x.at < ops[0].at ? 'src' : 'dst';
+          }
+          if (uq.quals.filter((x) => x.side === 'src').length > 1 || uq.quals.filter((x) => x.side === 'dst').length > 1) { err(st.line, st.col, 'an end of a line has one qualifier box: put the keys in it, [bank : Bank, account : Number].'); continue; }
+          const first = uq.st.toks[0], end = uq.st.toks[uq.st.toks.length - 1];
+          for (const x of uq.quals) {
+            const next = uq.st.toks.find((t) => t.at > x.at);
+            const prev = uq.st.toks.filter((t) => t.at < x.at).pop();
+            // the box sits next to its element: Bank [..] -- …   or   … -- [..] Person
+            const ok = x.side === 'src' ? prev === first && next && next.at > x.at : next === end;
+            if (!ok) err(st.line, x.col, `a qualifier goes right after the element it belongs to: ${first.v} [${x.text}] -- …, or … -- [${x.text}] ${end.v}`);
+          }
+          st = uq.st;
+          st.quals = uq.quals;
+        }
         const t0 = st.toks[0];
         if (st.elseOf) err(st.line, st.col, '"} …" continues a block only in diagrams that have "else"; put "}" on its own line.');
         if (!t0) { err(st.line, st.col, `a line cannot start with " : ". Write the line first: A --> B : ${st.label ? st.label.v : 'label'}`); continue; }
@@ -159,6 +208,7 @@
           else err(st.line, t0.col, '"abstract" goes before "class": abstract class Shape');
         } else if (w && KINDS[w] && !line) readElement(st, parent, owner, w, 1, false);
         else if (w === 'association' && !line) readNary(st, parent);
+        else if (w === 'generalization' && !line) readGenSet(st, parent);
         else if (w === 'note' && !line) readNote(st, parent);
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the blocks.'); else readStyle(st, ctx); }
         else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
@@ -167,13 +217,12 @@
           else err(st.line, t0.col, `"${w}" goes inside a component: component Web { ${w} ${w === 'port' ? 'http' : 'IOrders'} }`);
         } else if (line) readLine(st, parent);
         else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
-        else if (/^\S+\s+\[[^\]]*\]/.test(st.raw.trim())) err(st.line, st.col, 'qualifiers ([account : Number]) are not drawn yet. Write the line without it for now.');
         else if (t0.t === 'word' && /^[+\-#~/]/.test(t0.v)) err(st.line, st.col, `"${t0.v}" looks like a member: members go inside the block of a class: class Order { ${noComment(st.raw).trim()} }`);
         else {
-          const near = W.closest(w || '', Object.keys(KINDS).concat(['abstract', 'association', 'note', 'style', 'rank', 'place', 'align', 'provides', 'requires', 'port']));
+          const near = W.closest(w || '', Object.keys(KINDS).concat(['abstract', 'association', 'generalization', 'note', 'style', 'rank', 'place', 'align', 'provides', 'requires', 'port']));
           err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In ${an(dk)} diagram, write an element (${D.kinds.slice(0, 4).join(', ')}…), a note, a style, or a line such as A --> B.`);
         }
-        if ((st.block || st.inline) && (line || !(w && (KINDS[w] || w === 'abstract')))) err(st.line, st.col, 'only an element has a { } block.');
+        if ((st.block || st.inline) && (line || !(w && (KINDS[w] || w === 'abstract' || w === 'generalization')))) err(st.line, st.col, 'only an element has a { } block.');
       }
     }
 
@@ -387,6 +436,57 @@
       if (target) notes.push({ n, target, st });
     }
 
+    // a generalization set: generalization Party {disjoint, complete} { Person; Company } — the lines --|> to Party,
+    // which share their trunk, and the constraints beside it
+    const genSets = [];
+    const SET_WORDS = { complete: 'complete', incomplete: 'complete', disjoint: 'disjoint', overlapping: 'disjoint' };
+    function readGenSet(st, parent) {
+      const ex = 'generalization Party {disjoint, complete} { Person; Company }';
+      const [, gen, ...rest] = st.toks;
+      if (dk !== 'class') { err(st.line, st.col, 'a generalization set is drawn in a class diagram. Here, write the lines one by one: Person --|> Party'); return; }
+      if (!gen || gen.t !== 'word' || gen.v.startsWith('{')) { err(st.line, st.col, `name the general class: ${ex}`); return; }
+      const words = rest.filter((t) => t.t === 'word').map((t) => ({ v: t.v.replace(/[{},]/g, ''), col: t.col })).filter((x) => x.v);
+      for (const t of rest) if (t.t !== 'word') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`);
+      const seen = {}, cons = [];
+      for (const x of words) {
+        const k = SET_WORDS[x.v];
+        if (!k) { const near = W.closest(x.v, Object.keys(SET_WORDS)); err(st.line, x.col, `"${x.v}" is not a constraint of a generalization set.${near ? ` Did you mean ${near}?` : ''} Write complete or incomplete, disjoint or overlapping: ${ex}`); continue; }
+        if (seen[k]) { err(st.line, x.col, seen[k] === x.v ? `${x.v} is written twice: keep one.` : `${seen[k]} and ${x.v} cannot both hold: keep one.`); continue; }
+        seen[k] = x.v; cons.push(x.v);
+      }
+      if (rest.length && !rest[0].v.startsWith('{')) err(st.line, rest[0].col, `the constraints go in braces: ${ex}`);
+      // the classes: { Person; Company } on one line, or one per line in the block
+      const names = [];
+      if (st.inline) {
+        let at = 0;
+        for (const part of st.inline.text.split(';')) {
+          const v = part.trim();
+          if (v) names.push({ v, col: st.inline.col + at + part.indexOf(v) });
+          at += part.length + 1;
+        }
+      } else if (st.block) for (const s of st.block) { if (s.toks.length !== 1 || s.toks[0].t !== 'word') err(s.line, s.col, `one class per line, by its name: ${ex}`); else names.push({ v: s.toks[0].v, col: s.toks[0].col, line: s.line }); }
+      else { err(st.line, st.col, `list the specific classes in the block: ${ex}`); return; }
+      if (names.length < 1) { err(st.line, st.col, `list the specific classes in the block: ${ex}`); return; }
+      for (const x of names) if (!isId(x.v)) err(x.line || st.line, x.col, W.lang.notName(x.v));
+      genSets.push({ st, gen, names: names.filter((x) => isId(x.v)), text: cons.length ? `{${cons.join(', ')}}` : '' });
+    }
+    function makeGenSets() {
+      const op = parseOp('--|>');
+      for (const S of genSets) {
+        const G = resolve(S.gen, S.st);
+        if (!G) continue;
+        S.names.forEach((x, k) => {
+          const A = resolve({ v: x.v, col: x.col }, { line: x.line || S.st.line });
+          if (!A) return;
+          if (A.el === G.el) { err(x.line || S.st.line, x.col, `${x.v} cannot be a kind of itself.`); return; }
+          const st = { line: x.line || S.st.line, col: x.col };
+          if (!check('generalization', op, A.el, G.el, { mult: '' }, { mult: '' }, [], st, x.col, '', {})) return;
+          // the lines share the trunk to the general class; the constraints go beside its triangle (js/layout/place.js)
+          m.edges.push({ id: `e${m.edges.length + 1}`, src: A.el.id, dst: G.el.id, left: op.left, right: op.right, dashed: false, op: op.text, label: '', srcLabel: '', dstLabel: '', srcLabel2: '', dstLabel2: '', stereo: '', look: {}, weight: 1, kind: 'line', rel: 'generalization', line: st.line, col: x.col, genSet: k === 0 ? S.text : '' });
+        });
+      }
+    }
+
     // A "1" --> "0..* +orders" B <<stereo>> options : label   (read now, joined to the elements at the end)
     function readLine(st, parent) {
       const toks = guillemets(st.toks);
@@ -399,7 +499,6 @@
           if (!items.length || items[items.length - 1].op) { err(st.line, t.col, `"${t.v}" needs an element on each side: A ${t.v} B`); return; }
           items.push({ op: parseOp(t.v), tok: t, before: pend }); pend = null; i++; continue;
         }
-        if (t.t === 'word' && t.v.startsWith('[')) { err(st.line, t.col, 'qualifiers ([account : Number]) are not drawn yet. Write the line without it for now.'); return; }
         const prev = items[items.length - 1];
         if (t.t === 'string') {
           if (prev && !prev.op && toks[i + 1] && toks[i + 1].t === 'word' && parseOp(toks[i + 1].v)) { pend = { v: t.v, col: t.col }; i++; continue; }
@@ -416,7 +515,7 @@
         else if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Put the options at the end, and the label after " : ".`);
       }
       const o = readOptions(st, toks.slice(i).filter((t) => t.t === 'option'), LINE_OPTS, ctx, 'a line');
-      lines.push({ st, items, stereo, o, parent });
+      lines.push({ st, items, stereo, o, parent, quals: st.quals || [] });
     }
 
     // a name in a line: an element, a port (Web.http), or an instance without a name (:Order)
@@ -514,6 +613,12 @@
         const asm = rel === 'association' && !op.left && !op.right && label && assembly(a, b, label);
         if (asm) { makeAssembly(e, asm, st, col); return; }
         if (o.class !== undefined) { if (!assocClass(e, o.class, st, col)) return; }
+        // an information flow: the items it carries beside a small black triangle in the middle of the line
+        if (rel === 'dependency' && kws.includes('flow')) e.flowMark = true;
+        for (const q of L.quals || []) {
+          if (rel !== 'association') { err(st.line, q.col, `a qualifier is on an association (--, o--, *--, -->), and this line is ${an(rel)}.`); return; }
+          if (q.text) e[q.side === 'src' ? 'srcQual' : 'dstQual'] = { text: q.text, line: st.line };
+        }
         m.edges.push(e);
       });
     }
@@ -596,6 +701,7 @@
 
     readBlock(statements, null, null);
     for (const L of lines) makeEdges(L);
+    makeGenSets();
     for (const { n, st, ends } of nary) {
       for (const x of ends) {
         const r = resolve({ v: x.v, col: x.col }, st);

@@ -132,7 +132,12 @@
       const b = R.nodes[n.id]; if (!b) continue;
       s += `<g${attrs(n.id, n.line)}>${D.drawNode(n, b)}</g>`;
     }
-    for (const q of R.ports || []) heads += `<rect${attrs(q.node, q.line)} x="${f1(q.x)}" y="${f1(q.y)}" width="10" height="10" fill="${COLORS.fill}" stroke="${COLORS.ink}" stroke-width="1.3"/>`;
+    for (const q of R.ports || []) {
+      if (q.qual) { // a qualifier: a box with its keys
+        heads += `<rect${attrs(q.node, q.line)} x="${f1(q.x)}" y="${f1(q.y)}" width="${f1(q.w)}" height="${f1(q.h)}" fill="${COLORS.fill}" stroke="${COLORS.ink}" stroke-width="1.3"/>` +
+          text(q.x + q.w / 2, q.y + q.h / 2 + 4, q.qual, { anchor: 'middle', size: 11, fill: COLORS.text });
+      } else heads += `<rect${attrs(q.node, q.line)} x="${f1(q.x)}" y="${f1(q.y)}" width="10" height="10" fill="${COLORS.fill}" stroke="${COLORS.ink}" stroke-width="1.3"/>`;
+    }
     for (const l of R.ends) labels += text(l.x + l.w / 2, l.y + l.h / 2 + 4, l.txt, { anchor: 'middle', size: W.place.END_SIZE });
     labels += (R.marks || []).join(''); // what a sub-language draws on top
     s += heads + labels + '</g></svg>\n';

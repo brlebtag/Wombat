@@ -108,6 +108,26 @@ after -> done
 
 An action can have **pins**, small squares for what goes in and what comes out: `action boil "Boil water" out=water` and `call brew "Brew tea" in=water`. The flows into an action with `in=` end at its pin; the flows out of an action with `out=` start at its pin.
 
+**Several pins on one side:** `in=order,card`. A flow names the pin it goes to after a dot, `card -> pay.card` (or leaves from, `pay.receipt -> …`); a flow that names no pin uses the first one.
+
+<!-- picture: uml-activity-pins -->
+```wombat
+diagram uml activity "Pay"
+initial
+action order "Take the order" out=order
+action card "Read the card" out=card
+action pay "Pay" in=order,card out=receipt
+action mail "Send the receipt" in=receipt
+final
+initial -> order
+initial -> card
+order -> pay.order
+card -> pay.card
+pay -> mail -> final
+```
+
+![Two actions, "Take the order" and "Read the card", each with an output pin; their flows go to the two input pins order and card on the top of "Pay", whose output pin receipt goes to "Send the receipt"](img/uml-activity-pins.svg)
+
 **The lines** are arrows, `->`. A **guard** goes after the target, in brackets: `stock -> charge [in stock]`. `[else]` is the flow taken when no other guard is true. `weight=3` says how many tokens the flow takes at once.
 
 **Partitions** are lanes: `partition Bank { … }`. They run the whole height of the picture (rows, with `direction=right`), side by side, in the order of the code. When there are partitions, every node is in one.
@@ -182,7 +202,7 @@ state Active {
 
 ## Not drawn yet
 
-Entry and exit points on the border of their state (they are drawn as small circles, inside), a line from a state to a state inside it, partitions inside partitions, and an action with several pins on one side.
+Entry and exit points on the border of their state (they are drawn as small circles, inside), a line from a state to a state inside it, and partitions inside partitions.
 
 
 Next: [UML: who talks to whom](06-uml-interactions.md), the sequence and communication diagrams.

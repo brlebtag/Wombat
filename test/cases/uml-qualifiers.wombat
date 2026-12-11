@@ -1,0 +1,6 @@
+diagram uml class "Bank accounts"
+class Bank
+class Person
+class Account
+Bank [account : Number] "*" -- "0..1" Person : holder
+Bank [id] -- "1" Account

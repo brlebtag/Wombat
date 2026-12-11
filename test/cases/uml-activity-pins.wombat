@@ -1,0 +1,12 @@
+diagram uml activity "Pay"
+initial
+action order "Take the order" out=order
+action card "Read the card" out=card
+action pay "Pay" in=order,card out=receipt
+action mail "Send the receipt" in=receipt
+final
+initial -> order
+initial -> card
+order -> pay.order
+card -> pay.card
+pay -> mail -> final

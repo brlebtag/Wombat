@@ -79,7 +79,41 @@ The attributes go in the first compartment, the operations in the second. An enu
 
 **An association of three or more classes** is a diamond with a line to each: `association Booking : Room, Guest, Period`.
 
-**What Wombat checks:** only one end of a line has a diamond; the whole of a composition is `1` or `0..1`; a generalization does not go in a circle; a realization points to an interface; a class that implements an interface uses `..|>`, not `--|>`; a multiplicity is well formed; an enumeration lists names; a dependency keyword (`<<use>>`) is on a dashed line. A class with an abstract operation gets a warning until it is written `abstract class`.
+**A qualifier** is a key that picks the other end: a bank and an account number give one person. It is a small box on the side of the class, and the line leaves from that box:
+
+<!-- picture: uml-qualifiers -->
+```wombat
+diagram uml class "Bank accounts"
+class Bank
+class Person
+class Account
+Bank [account : Number] "*" -- "0..1" Person : holder
+Bank [id] -- "1" Account
+```
+
+![The class Bank with two small boxes on its bottom border, "account : Number" and "id". From the first, a line goes to Person, with * near the box and 0..1 near Person; from the second, a line to Account](img/uml-qualifiers.svg)
+
+The brackets go right after the class they belong to (`Bank [account : Number] -- …`), or right before it at the other end (`… -- [id] Bank`). A class with qualifiers grows to hold them side by side.
+
+**A generalization set** groups the subclasses of one class and says two things about them: `complete` (every Party is a Person or a Company) or `incomplete`, and `disjoint` (never both) or `overlapping`. **An information flow** is a dependency with `<<flow>>`: the text names what goes from one to the other, beside a small black triangle in the middle of the line.
+
+<!-- picture: uml-generalization-set -->
+```wombat
+diagram uml class "Parties"
+abstract class Party
+class Person
+class Company
+class Shop
+class Customer
+generalization Party {disjoint, complete} { Person; Company }
+Customer ..> Shop <<flow>> : Order, Payment
+```
+
+![Person and Company share one triangle up to the abstract class Party, with {disjoint, complete} beside the triangle. A dashed line goes from Customer to Shop, with a black triangle in its middle and the text «flow» Order, Payment](img/uml-generalization-set.svg)
+
+The classes of a set go in its block, on one line (`{ Person; Company }`) or one per line.
+
+**What Wombat checks:** a qualifier is on an association, one at each end at most; a generalization set says `complete` or `incomplete` and `disjoint` or `overlapping` once; only one end of a line has a diamond; the whole of a composition is `1` or `0..1`; a generalization does not go in a circle; a realization points to an interface; a class that implements an interface uses `..|>`, not `--|>`; a multiplicity is well formed; an enumeration lists names; a dependency keyword (`<<use>>`) is on a dashed line. A class with an abstract operation gets a warning until it is written `abstract class`.
 
 **The layout:** the general class goes above, the whole above its parts. Several subclasses of one class share one triangle.
 
@@ -196,7 +230,7 @@ A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` 
 
 ## Not drawn yet
 
-Qualifiers (`Bank [account : Number] -- Person`), the lines of an association class, delegation from the port of a component to a part inside it, and a line from an element to the group that holds it. Wombat says so with an error, and what to write for now.
+The lines of an association class, delegation from the port of a component to a part inside it, and a line from an element to the group that holds it. Wombat says so with an error, and what to write for now.
 
 
 Next: [UML: what a system does](05-uml-behavior.md), the use cases, activities and state machines.

@@ -175,3 +175,12 @@ No picture of before changed. The shop of the guide got a section, "Schemas, che
 - **`--to-communication`:** an object for each lifeline (a selector is left out: the name of a communication object has no brackets), a link for each pair that talks, the messages numbered as they nest, the guards of `alt`, `opt` and `break`, `*` for a loop. Returns are left out; gates, lost and found messages too, with a warning. It does not write over a file, and checks what it wrote.
 
 No picture of before changed.
+
+### Stage 5: small things in class and activity diagrams (0.20.0)
+
+- **Qualifiers:** `Bank [account : Number] -- Person` (also `… -- [id] Bank`). The reader takes the brackets out with spaces (they hold " : ", which would cut the line) and reads the line again, so the columns stay. The first try drew the box on the border after the layout, and two qualifiers on one side fell on each other: the engine spreads the lines of a side at most 28 pixels apart. Now a qualifier is a box of its own in the layout, between the class and the line, so the engine gives it room; then it moves onto the border of the class (the side follows the direction), and the line starts at its outer side. A class with qualifiers grows to hold them side by side.
+- **Generalization sets:** `generalization Party {disjoint, complete} { Person; Company }`, in class diagrams. As the label of a line, the constraints pushed one subclass down a row; now they go beside the shared triangle, at the first of four places that touches nothing.
+- **Information flows:** `<<flow>>` on a dependency of the structure diagrams: a black triangle in the middle of the line, pointing to the arrowhead, and the items as its text. Not in use case diagrams yet: they have their own reader, and uml-diagrams.org says flows show little.
+- **Several pins on one side:** `in=order,card`, and a flow names its pin after a dot, `card -> pay.card`. Two names of pins side by side on one border: the left one goes to the left of its pin.
+
+No picture of before changed.
