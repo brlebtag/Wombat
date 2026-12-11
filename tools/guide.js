@@ -188,8 +188,7 @@ for (const [k, c] of covered) {
   for (const o of Object.keys(L.diagramOptions || {})) if (!c.heads.some((h) => h.includes(`${o}=`))) problems.push(`docs/guide/${where}: diagram ${k}: no example uses ${o}= on its first line.`);
 }
 const notYet = Object.keys(W.languages).filter((k) => !covered.has(k));
-const strict = false; // stage 8 of docs/plans/guide-by-diagram.md turns it on: every kind of diagram has its page
-if (notYet.length && strict) problems.push(`docs/guide: no page is marked <!-- diagram: … --> for ${notYet.join(', ')}`);
+if (notYet.length) problems.push(`docs/guide: no page is marked <!-- diagram: … --> for ${notYet.join(', ')}`);
 
 for (const p of problems) console.error(p);
 if (problems.length) process.exitCode = 1;

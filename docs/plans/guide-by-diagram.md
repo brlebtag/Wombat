@@ -139,3 +139,13 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - **Found while writing:** two boundary events on the same task are drawn on each other (a warning says so). The page shows them on two examples; a layout fix is left for a plan of its own.
 - **Every kind of diagram now has its page: "20 of 20".**
 - `10-flowcharts.md` is a pointer; every link to it goes to the new pages.
+
+### Stage 8: the finish (0.38.0)
+
+- **The coverage check is strict:** `npm run guide` fails when a kind of diagram has no page marked `<!-- diagram: … -->`, or when a statement or a first-line option of a kind has no example there. Today: 20 of 20.
+- **The reference links each section to its pages** (free, the seven structure diagrams, behavior, interactions, databases, flowcharts and BPMN). The glossary and the problems page already point to the new pages, since the stages rewrote their links.
+- **The guide now:** 50 pages (4 lessons, 5 sub-language folders, 22 pages of a diagram, the reference, the glossary and the problems; the old chapters are pointers), 237 pictures, every one drawn and checked by `npm test`.
+- **Found along the way, for plans of their own:**
+  - an assembly between two components is not checked: without a matching `requires` and `provides`, the line is drawn as a plain association, with no warning;
+  - in a small use case diagram, the multiplicity texts at the ends can fall on the boxes (a warning says so);
+  - two boundary events on the same BPMN task are drawn on each other (a warning says so).

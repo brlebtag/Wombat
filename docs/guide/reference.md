@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.37.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.38.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -41,6 +41,8 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `bpmn` | business processes in BPMN 2.0: events, tasks, gateways, data, pools and lanes, messages between pools (goes right by default) |
 
 ## diagram free
+
+Any boxes and lines ([the chapter](free/README.md): [boxes](free/boxes.md), [lines](free/lines.md), [groups, notes and styles](free/groups-notes-styles.md), [layout](free/layout.md)).
 
 | Statement | Example |
 |---|---|
@@ -116,7 +118,7 @@ Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is
 
 ## diagram uml …
 
-The seven structure diagrams share one language ([the chapter](uml/README.md)). Every name is declared; a declaration may come after the line that uses it.
+The seven structure diagrams share one language ([the chapter](uml/README.md): [class](uml/class.md), [object](uml/object.md), [package](uml/package.md), [component](uml/component.md), [deployment](uml/deployment.md), [composite structure](uml/composite.md), [profile](uml/profile.md)). Every name is declared; a declaration may come after the line that uses it.
 
 | Element | Written | Block |
 |---|---|---|
@@ -163,7 +165,7 @@ The seven structure diagrams share one language ([the chapter](uml/README.md)). 
 
 ## diagram uml usecase, activity, state
 
-The three behavior diagrams ([the chapter](uml/README.md)). Every name is declared, except `initial`, `final`, `terminate`, `history` and `deephistory` in a state machine: written alone, each is the one of its block.
+The three behavior diagrams ([use case](uml/usecase.md), [activity](uml/activity.md), [state machine](uml/state.md)). Every name is declared, except `initial`, `final`, `terminate`, `history` and `deephistory` in a state machine: written alone, each is the one of its block.
 
 | Diagram | Elements | Block |
 |---|---|---|
@@ -186,7 +188,7 @@ The three behavior diagrams ([the chapter](uml/README.md)). Every name is declar
 
 ## diagram uml sequence, communication
 
-The two interaction diagrams ([the chapter](uml/README.md)).
+The two interaction diagrams ([sequence](uml/sequence.md), [communication](uml/communication.md); also [interaction overview](uml/overview.md) and [timing](uml/timing.md)).
 
 | Sequence | Means |
 |---|---|
@@ -223,7 +225,7 @@ The two interaction diagrams ([the chapter](uml/README.md)).
 
 ## diagram db physical, logical
 
-The tables and the entities of a database ([the chapter](db/README.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
+The tables and the entities of a database ([the chapter](db/README.md): [physical](db/physical.md), [logical](db/logical.md), [from SQL](db/from-sql.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
 
 | Statement | Example |
 |---|---|
@@ -279,7 +281,7 @@ The idea of a database, in Peter Chen's notation ([the chapter](db/conceptual.md
 
 ## diagram flowchart
 
-The steps of an algorithm or a process ([the chapter](process/README.md)). It goes down unless the first line says `direction=`.
+The steps of an algorithm or a process ([the chapter](process/flowchart.md)). It goes down unless the first line says `direction=`.
 
 | Statement | Example |
 |---|---|
