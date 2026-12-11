@@ -93,3 +93,10 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - **The new check:** each language says the words that start its statements (`words` in `W.languages`). A page marked `<!-- diagram: uml class -->` must have, in its examples of that kind, a line starting with each word, and each option of the first line (`frame=`, `colors=`, `attributes=`). Today it reports the kinds with no page yet ("0 of 20"); stage 8 makes a missing page an error.
 - **The guide's README** is a map: the four lessons, then the five sub-languages with each kind of diagram (for now, links to the sections of the old chapters; each stage points them to the new pages).
 - **The links from outside** follow: the help, the shortcuts test, `tools/bump.js`, the README, the skill (in the repository and the one in `~/.claude/skills`).
+
+### Stage 2: free diagrams (0.32.0)
+
+- **`docs/guide/free/`**: a README (what it is for, an example at a glance, the first one, what Wombat checks) and four pages: boxes, lines, groups-notes-styles, layout. 32 pictures, in `img/free/`.
+- New examples for what the old chapter only listed: the box without a `node` line, texts on several lines, the 18 flowchart shapes, each option of a box and of a line, every body (solid, dashed, with and without a head), the `+` head, chains, colors, a colored group, the four directions side by side, the four sides of `place`, `align` and `weight=0`.
+- **The check adds up the pages of one kind:** the free diagram has five pages, all marked `<!-- diagram: free -->`; every statement word (`node`, `group`, `style`, `note`, `rank`, `place`, `align`) has an example among them. "1 of 20" kinds now.
+- `02-free.md` is a pointer, and the glossary, problems, reference, the other chapters and the skill link to the new pages.

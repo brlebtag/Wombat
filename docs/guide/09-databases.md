@@ -464,7 +464,7 @@ Assignment "N" -- Uses -- "1" Machine
 
 ## Groups, notes and styles
 
-They work as in [free diagrams](02-free.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name, or of the rectangle of an entity in a conceptual model), `stroke`, `text` and `line`:
+They work as in [free diagrams](free/README.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name, or of the rectangle of an entity in a conceptual model), `stroke`, `text` and `line`:
 
 ```text
 style hr fill=#fdebd0

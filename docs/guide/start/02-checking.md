@@ -132,7 +132,7 @@ test (line 9): the box, diamond, at 111,361 size 84×58, center 153,390, inside 
 
 ## What changed: --diff
 
-Before changing a diagram, keep a copy. In [the chapter on free diagrams](../02-free.md#layout-hints), `rank same stock audit` was added to `orders.wombat`; with a copy from before:
+Before changing a diagram, keep a copy. In [the chapter on free diagrams](../free/layout.md#hints), `rank same stock audit` was added to `orders.wombat`; with a copy from before:
 
 ```
 node cli/wombat.js orders.wombat --diff orders-before.wombat

@@ -8,7 +8,7 @@ The [previous chapter](04-uml-structure.md) drew what a system is made of. This 
 | `diagram uml activity` | the steps of a job, in order, with the choices and what runs at the same time |
 | `diagram uml state` | the states of one thing, and the events that move it from one state to the next |
 
-What the structure diagrams have is here too: every name is declared, `<<keyword>>` adds a stereotype, `frame=on` draws the UML frame, and `note`, `style`, `rank same`, `place` and `align` work as in [free diagrams](02-free.md).
+What the structure diagrams have is here too: every name is declared, `<<keyword>>` adds a stereotype, `frame=on` draws the UML frame, and `note`, `style`, `rank same`, `place` and `align` work as in [free diagrams](free/README.md).
 
 ## Use case diagrams
 

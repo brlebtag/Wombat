@@ -149,7 +149,7 @@ In BPMN, each pool has its own process, and `->` only joins steps of the same po
 ## The picture is drawn, but…
 
 - **…it gets a warning** (crossings, a line over a box, a label on a line): [checking a diagram](start/02-checking.md) shows what each warning means and how to look closer.
-- **…a box is not where you want it:** add a hint, `rank same`, `place` or `align` ([free diagrams](02-free.md#layout-hints)); on the page, drag the box beside another one. Or try another `direction=` on the first line.
+- **…a box is not where you want it:** add a hint, `rank same`, `place` or `align` ([free diagrams](free/layout.md#hints)); on the page, drag the box beside another one. Or try another `direction=` on the first line.
 - **…many lines cross:** when every box of one group connects to every box of another, the lines must cross wherever the boxes go. Say it once, with one box for the group ([checking a diagram](start/02-checking.md#the-warnings-of-the-layout)).
 - **…the text looks different in another program:** the SVG names the font Inter; a computer without it uses another font. `--text-curves` draws the letters as curves, the same everywhere. The PNG is always the same.
 - **…the page shows a faded picture:** the code has an error. The faded picture is the last one without errors; the message is under the code.

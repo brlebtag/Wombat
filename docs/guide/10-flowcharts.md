@@ -58,7 +58,7 @@ show -> end
 | `parallel p` | two lines across | steps at the same time |
 | `note "Text." on add` | an open bracket, with a dashed line | a comment |
 
-The card and the paper tape of the old standards are left out: they are media nobody uses now. Each shape is also a shape of [free diagrams](02-free.md): `shape=parallelogram`, `documents`, `slanted`, `trapezoid`, `display`, `subroutine`, `delay`, `stored`, `internal`, `drum`, `loopstart`, `loopend`, `offpage`, `triangle`, `orjunction`, `sumjunction`, `parallel`, `bracket`.
+The card and the paper tape of the old standards are left out: they are media nobody uses now. Each shape is also a shape of [free diagrams](free/README.md): `shape=parallelogram`, `documents`, `slanted`, `trapezoid`, `display`, `subroutine`, `delay`, `stored`, `internal`, `drum`, `loopstart`, `loopend`, `offpage`, `triangle`, `orjunction`, `sumjunction`, `parallel`, `bracket`.
 
 ## Questions one after another
 

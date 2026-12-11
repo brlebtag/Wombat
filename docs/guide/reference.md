@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.31.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](start/02-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.32.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 

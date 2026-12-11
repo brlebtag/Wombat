@@ -21,7 +21,7 @@ The first line of a file says the kind: `diagram free`, `diagram uml class`, `di
 
 | Sub-language | For | The diagrams |
 |---|---|---|
-| **Free** | any boxes and lines: an architecture, a plan, a mind map | [diagram free](02-free.md) |
+| **Free** | any boxes and lines: an architecture, a plan, a mind map | [diagram free](free/README.md) |
 | **UML: structure** | what a system is made of | [class](04-uml-structure.md#class-diagrams), [object](04-uml-structure.md#object-diagrams), [package](04-uml-structure.md#package-diagrams), [component](04-uml-structure.md#component-diagrams), [deployment](04-uml-structure.md#deployment-diagrams), [composite structure](04-uml-structure.md#composite-structure-diagrams), [profile](04-uml-structure.md#profile-diagrams) |
 | **UML: behavior** | what a system does | [use case](05-uml-behavior.md#use-case-diagrams), [activity](05-uml-behavior.md#activity-diagrams), [state machine](05-uml-behavior.md#state-machine-diagrams) |
 | **UML: interactions** | who talks to whom, and when | [sequence](06-uml-interactions.md#sequence-diagrams), [communication](06-uml-interactions.md#communication-diagrams), [interaction overview](06-uml-interactions.md#interaction-overview-diagrams), [timing](06-uml-interactions.md#timing-diagrams); [from PlantUML](04-uml-structure.md#from-plantuml) |

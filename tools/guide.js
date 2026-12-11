@@ -167,20 +167,25 @@ for (const k of Object.keys(W.languages)) if (!ref.includes('`' + k + '`')) prob
 
 // every feature has an example: a page marked <!-- diagram: uml class --> has, in its examples of that kind, a line that
 // starts with each word that starts a statement (W.languages[k].words), and each option of the first line
-const covered = new Set();
+const covered = new Map(); // kind -> { lines, heads, pages }: a kind may have several pages (free/), the check adds them up
 for (const ch of chapters) {
   const text = read(path.join(GUIDE, ch));
   for (const m of text.matchAll(/^<!--\s*diagram:\s*(.*?)\s*-->\s*$/gm)) {
-    const k = m[1], L = W.languages[k];
-    if (!L) { say(ch, 1, `<!-- diagram: ${k} -->: Wombat knows no "diagram ${k}"`); continue; }
-    covered.add(k);
+    const k = m[1];
+    if (!W.languages[k]) { say(ch, 1, `<!-- diagram: ${k} -->: Wombat knows no "diagram ${k}"`); continue; }
+    if (!covered.has(k)) covered.set(k, { lines: [], heads: [], pages: [] });
+    const c = covered.get(k);
+    c.pages.push(ch);
     const codes = blocks(text).filter((b) => b.lang === 'wombat' && new RegExp(`^(\\s*#.*\\n|\\s*\\n)*diagram ${k}(\\s|$)`).test(b.code)).map((b) => b.code);
-    const lines = codes.flatMap((c) => c.split('\n').map((l) => l.trim().replace(/^\}\s*/, '')));
-    const missing = (L.words || []).filter((w) => !lines.some((l) => l === w || l.startsWith(`${w} `) || l.startsWith(`${w}{`)));
-    if (missing.length) say(ch, 1, `diagram ${k}: no example on this page starts a line with ${missing.map((w) => `"${w}"`).join(', ')}. Every statement has an example on its page.`);
-    const heads = codes.map((c) => c.split('\n').find((l) => /^diagram /.test(l)) || '');
-    for (const o of Object.keys(L.diagramOptions || {})) if (!heads.some((h) => h.includes(`${o}=`))) say(ch, 1, `diagram ${k}: no example on this page uses ${o}= on its first line.`);
+    c.lines.push(...codes.flatMap((code) => code.split('\n').map((l) => l.trim().replace(/^\}\s*/, ''))));
+    c.heads.push(...codes.map((code) => code.split('\n').find((l) => /^diagram /.test(l)) || ''));
   }
+}
+for (const [k, c] of covered) {
+  const L = W.languages[k], where = c.pages.join(', ');
+  const missing = (L.words || []).filter((w) => !c.lines.some((l) => l === w || l.startsWith(`${w} `) || l.startsWith(`${w}{`)));
+  if (missing.length) problems.push(`docs/guide/${where}: diagram ${k}: no example starts a line with ${missing.map((w) => `"${w}"`).join(', ')}. Every statement has an example on its page.`);
+  for (const o of Object.keys(L.diagramOptions || {})) if (!c.heads.some((h) => h.includes(`${o}=`))) problems.push(`docs/guide/${where}: diagram ${k}: no example uses ${o}= on its first line.`);
 }
 const notYet = Object.keys(W.languages).filter((k) => !covered.has(k));
 const strict = false; // stage 8 of docs/plans/guide-by-diagram.md turns it on: every kind of diagram has its page

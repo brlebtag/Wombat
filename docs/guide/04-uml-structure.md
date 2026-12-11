@@ -18,7 +18,7 @@ Three things are the same in all of them:
 - **`<<keyword>>`** (or `«keyword»`) after a name or a line adds a stereotype: `class Order <<entity>>`, `A ..> B <<use>>`.
 - **`frame=on`** on the first line draws the UML frame around the diagram, with its kind and name in the tab: `diagram uml class "Shop" frame=on`.
 
-The rest of the language is the same as in [free diagrams](02-free.md): `note`, `style`, `rank same`, `place`, `align`, `direction=right`.
+The rest of the language is the same as in [free diagrams](free/README.md): `note`, `style`, `rank same`, `place`, `align`, `direction=right`.
 
 ## Class diagrams
 
