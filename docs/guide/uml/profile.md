@@ -196,4 +196,4 @@ error: «apply» goes from a package to the profile it uses: P ..> Persistence <
 
 And also: a metaclass is extended by stereotypes only, with no multiplicity.
 
-Next: the [behavior diagrams](../05-uml-behavior.md): use cases, activities and state machines.
+Next: the [behavior diagrams](README.md): use cases, activities and state machines.

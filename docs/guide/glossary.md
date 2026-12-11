@@ -30,7 +30,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **disjoint** | in a specialization, an entity is of one kind only: `d` in the circle. The other way is **overlapping** (`o`). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](start/04-talking.md#a-remark-you-to-claude) |
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](free/lines.md) |
-| **entry point** | in a state machine, a small circle on the border of a composite state, where a transition comes in: `entrypoint resume` in the block of the state. An **exit point** (`exitpoint x`) has an X. [UML behavior](05-uml-behavior.md#state-machine-diagrams) |
+| **entry point** | in a state machine, a small circle on the border of a composite state, where a transition comes in: `entrypoint resume` in the block of the state. An **exit point** (`exitpoint x`) has an X. [UML behavior](uml/state.md) |
 | **entity** | a thing a database keeps data about: `entity Customer { … }`, in a logical or a conceptual model. [Databases](09-databases.md#a-logical-model) |
 | **event sub-process** | in BPMN, a sub-process drawn dotted that no line goes into: it runs when its start event happens. `subprocess help "Help" event { start asked "Question" message … }`. [Flowcharts](10-flowcharts.md#a-sub-process-drawn-open) |
 | **flowchart** | the steps of an algorithm or a process, in order, with the symbols of ISO 5807: `diagram flowchart`. [Flowcharts](10-flowcharts.md) |
@@ -75,7 +75,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](start/03-the-studio.md) |
 | **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](free/groups-notes-styles.md#styles) |
 | **subclass, superclass** | in a specialization, a kind (Secretary) and the general entity it is a kind of (Employee). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
-| **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](05-uml-behavior.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
+| **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](uml/README.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](start/02-checking.md#text-as-curves) |
 | **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](06-uml-interactions.md#timing-diagrams) |

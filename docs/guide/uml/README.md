@@ -20,9 +20,9 @@ The first line says which diagram: `diagram uml class`, `diagram uml sequence`â€
 
 | Diagram | Shows | First line |
 |---|---|---|
-| [Use case](../05-uml-behavior.md#use-case-diagrams) | who uses the system, and for what | `diagram uml usecase` |
-| [Activity](../05-uml-behavior.md#activity-diagrams) | the steps of a task, with choices and parallel work | `diagram uml activity` |
-| [State machine](../05-uml-behavior.md#state-machine-diagrams) | the states of a thing, and what moves it from one to another | `diagram uml state` |
+| [Use case](usecase.md) | who uses the system, and for what | `diagram uml usecase` |
+| [Activity](activity.md) | the steps of a task, with choices and parallel work | `diagram uml activity` |
+| [State machine](state.md) | the states of a thing, and what moves it from one to another | `diagram uml state` |
 
 ## Who talks to whom: interactions
 

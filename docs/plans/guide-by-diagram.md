@@ -109,3 +109,12 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - **Found while writing:** the old chapter said Wombat checks that one end of an assembly requires the interface and the other provides it. It does not: `Web -- Orders : IOrders` without a matching `requires` and `provides` is a plain association named IOrders (valid UML). The page now says so. A warning there could help; it is not in this stage.
 - Three examples of the first draft broke rules (an artifact without a name, two unnamed objects of one class); the guide check caught them.
 - `04-uml-structure.md` is a pointer; every link to it goes to the new pages.
+
+### Stage 4: UML behavior (0.34.0)
+
+- **`uml/usecase.md`, `uml/activity.md`, `uml/state.md`**, with 37 pictures: every node and pseudostate on its own (flowfinal, send, accept, wait, call, objects, pins, weights, nested partitions; choice, junction, fork and join, regions, entry and exit points, history and deep history, terminate, submachines), and the real messages of the checks.
+- **Found while writing:**
+  - A history state is reached by a line written **inside** its block (`Help -> history` in the block of Editing). The old chapter did not say so; the page does now.
+  - The end texts of a short line between an actor and a use case (`Player "2..4" -- "*" play`) fall on the boxes, with a warning, in a small diagram. The example in the bigger diagram at a glance does not have the problem, so the page points to it. A layout fix would move existing pictures: it is left for a plan of its own.
+  - `send` is a word of the language (the send signal node): an action cannot be named `send`. The check caught it in a first draft.
+- `05-uml-behavior.md` is a pointer; every link to it goes to the new pages.

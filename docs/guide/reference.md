@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.33.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.34.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -163,7 +163,7 @@ The seven structure diagrams share one language ([the chapter](uml/README.md)). 
 
 ## diagram uml usecase, activity, state
 
-The three behavior diagrams ([the chapter](05-uml-behavior.md)). Every name is declared, except `initial`, `final`, `terminate`, `history` and `deephistory` in a state machine: written alone, each is the one of its block.
+The three behavior diagrams ([the chapter](uml/README.md)). Every name is declared, except `initial`, `final`, `terminate`, `history` and `deephistory` in a state machine: written alone, each is the one of its block.
 
 | Diagram | Elements | Block |
 |---|---|---|
