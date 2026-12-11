@@ -23,7 +23,7 @@ When a piece is built, its error goes away, and the item leaves the "Not drawn y
 
 ### 1. Specialization and generalization
 
-It already has [its own plan](specialization.md), waiting for the go ahead of its prototype.
+It has [its own plan](specialization.md). *Done: 0.14.0.*
 
 ### 2. The rest of a physical model
 

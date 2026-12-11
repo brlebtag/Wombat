@@ -191,6 +191,17 @@
     const c = coreRect(n, b), [cx, cy] = center(c);
     return [c].concat(n.sat.ovals.map((o) => ({ x: cx + o.x, y: cy + o.y, w: o.w, h: o.h })));
   }
+  // the circle of a specialization: d (disjoint) or o (overlapping); its lines meet at the middle of its sides
+  const ISA = 26;
+  W.shapes.chenIsa = {
+    onePort: true,
+    box: () => ({ w: ISA, h: ISA, lines: [] }),
+    render(n, b, p) {
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ISA / 2)}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.line}"/>` + text(cx, cy + NAME * 0.35, n.chen.disjoint ? 'd' : 'o', { size: NAME, bold: true, anchor: 'middle', fill: p.text });
+    },
+    inside: (b, x, y) => inEllipse(b)(x, y),
+  };
   W.shapes.chenEntity = { box, render, inside, solid };
   W.shapes.chenRel = { box, render, inside, solid };
 })(globalThis.Wombat = globalThis.Wombat || {});

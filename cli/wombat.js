@@ -43,7 +43,8 @@ The first line of a file says the kind of diagram:
                                     uml usecase, uml activity, uml state, uml sequence, uml communication
                                     (frame=on draws the UML frame)
   diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,
-                                    and db conceptual (Chen: entities, relationships, attributes in ovals)
+                                    and db conceptual (Chen: entities, relationships, attributes in ovals,
+                                    specialization Employee { Secretary; Engineer })
 
 Example:
   diagram free "Deploy"

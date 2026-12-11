@@ -1,0 +1,20 @@
+diagram db conceptual "University" direction=right
+
+entity Person {
+  id  key
+  name { first; last }
+  birth_date
+}
+entity Student { major }
+entity Professor { rank }
+entity Graduate { thesis }
+entity Undergraduate { year }
+entity Course { code key; title }
+relationship Takes
+relationship Teaches
+
+specialization Person overlapping { Student; Professor }
+generalization Student total { Graduate; Undergraduate }
+
+Student "N" -- Takes -- "M" Course
+Professor "1" -- Teaches -- "N" Course

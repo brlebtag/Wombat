@@ -19,6 +19,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **crow's foot** | the symbols at the ends of a line in a database diagram: a bar is one, a circle zero, the foot many. [Databases](09-databases.md#the-lines-and-their-ends) |
 | **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](20-reference.md#the-first-line) |
 | **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](01-first-diagram.md#left-to-right) |
+| **disjoint** | in a specialization, an entity is of one kind only: `d` in the circle. The other way is **overlapping** (`o`). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](08-talking.md#a-remark-you-to-claude) |
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](02-free.md#lines) |
 | **entity** | a thing a database keeps data about: `entity Customer { … }`, in a logical or a conceptual model. [Databases](09-databases.md#a-logical-model) |
@@ -27,6 +28,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **foreign key** | a column that holds the key of a row of another table: `customer_id bigint fk=customers.id`. Each one is a line. [Databases](09-databases.md#the-lines-and-their-ends) |
 | **fragment** | in a sequence diagram, a frame around some messages: `loop`, `alt`, `opt`, `par`… [UML interactions](06-uml-interactions.md) |
 | **frame** | the UML frame around a whole diagram, with its kind and name in a tab: `frame=on`. [UML structure](04-uml-structure.md) |
+| **generalization** | in a conceptual model, finding what some entities share: Car and Truck are kinds of Vehicle. Drawn as a specialization. (In UML, the line `--|>`.) [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](02-free.md#groups) |
 | **head** | the end of a line: an arrow `>`, a triangle `\|>`, a diamond `*` or `o`, a cross `x`. [Free diagrams](02-free.md#lines) |
 | **hint** | a line that says where you want a box, without coordinates: `rank same`, `place`, `align`, `weight=`. [Free diagrams](02-free.md#layout-hints) |
@@ -47,9 +49,11 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |
 | **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](02-free.md#boxes) |
 | **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](03-checking.md#side-by-side---sheet) |
+| **specialization** | in a conceptual model, the kinds of an entity: `specialization Employee { Secretary; Engineer }`, a circle between the superclass and its subclasses. [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **stereotype** | a UML keyword in guillemets: `<<entity>>`, drawn «entity». [UML structure](04-uml-structure.md) |
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](07-the-studio.md) |
 | **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](02-free.md#styles) |
+| **subclass, superclass** | in a specialization, a kind (Secretary) and the general entity it is a kind of (Employee). [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **swimlane** | in an activity diagram, a column (a partition) for who does the actions. [UML behavior](05-uml-behavior.md) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |

@@ -1,0 +1,24 @@
+diagram db conceptual "Company" attributes=inside direction=down
+
+entity Employee {
+  ssn  key
+  name
+  salary
+}
+entity Department { number key; name }
+entity Project { number key; name }
+entity Engineer { field }
+entity Secretary { typing_speed }
+entity Manager
+relationship WorksFor
+relationship WorksOn { hours }
+relationship Manages
+relationship Controls
+
+specialization Employee total { Engineer; Secretary }
+specialization Employee { Manager }
+
+Employee "N" == WorksFor -- "1" Department
+Employee "M" -- WorksOn == "N" Project
+Manager "1" -- Manages == "1" Department
+Department "1" -- Controls == "N" Project

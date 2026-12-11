@@ -277,6 +277,67 @@ Customer "1" -- Places == "N" Order
 
 **The direction:** from left to right by default, with the ovals above and below each entity. With `direction=down`, the ovals go to the left and the right.
 
+## Kinds of an entity: specialization and generalization
+
+Some entities are kinds of another one: a secretary, a technician and an engineer are all employees. Each kind has the attributes of an employee (it **inherits** them), and its own: a secretary also has a typing speed.
+
+- **Specialization** starts from the general entity and finds its kinds: Employee, then Secretary and Engineer.
+- **Generalization** starts from the kinds and finds what they share: Car and Truck, then Vehicle.
+
+The picture is the same, so Wombat has one statement with two names: `specialization Employee { … }` or `generalization Vehicle { … }`. The general entity is the **superclass**; the kinds in the block are its **subclasses**. They are entities like the others, declared with `entity`, with their own attributes and relationships.
+
+<!-- file: examples/staff-kinds.wombat -->
+<!-- picture: db-kinds -->
+```wombat
+diagram db conceptual "Staff kinds" direction=down
+# The kinds of an employee: a specialization by an attribute, a total one, and a kind alone.
+# Run: wombat examples/staff-kinds.wombat
+
+entity Employee {
+  ssn  key
+  name
+  job_type
+}
+entity Secretary { typing_speed }
+entity Technician { grade }
+entity Engineer { eng_type }
+entity Salaried { salary }
+entity Hourly { pay_scale }
+entity Manager
+entity Project { number key }
+relationship Manages
+
+specialization Employee by=job_type {
+  Secretary   "secretary"
+  Technician  "technician"
+  Engineer    "engineer"
+}
+specialization Employee total {
+  Salaried
+  Hourly
+}
+specialization Employee { Manager }
+
+Manager "1" -- Manages == "N" Project
+```
+
+![Employee at the top. Below it, a circle with d and the text job_type, with lines to Secretary, Technician and Engineer; a second circle with d, joined to Employee by a double line, with lines to Salaried and Hourly; and one line from Employee to Manager. Each line to a kind has a small arc across it](img/db-kinds.svg)
+
+| Written | Drawn | Means |
+|---|---|---|
+| `disjoint` (the default) | `d` in the circle | an entity is of one kind only |
+| `overlapping` | `o` in the circle | an entity can be of several kinds: a person is a student and a professor |
+| `partial` (the default) | a single line from the superclass | some entities are of no kind |
+| `total` | a double line from the superclass | every entity is of some kind: every employee is salaried or hourly |
+| `by=job_type` | the name on the line from the superclass | the attribute of the superclass that says the kind |
+| `Secretary "secretary"` | the value at the kind | with `by=`, the value of that attribute for this kind |
+
+- **The small arc** on each line to a kind is the subset sign: it opens toward the superclass. Every secretary is an employee.
+- **One kind alone** (`specialization Employee { Manager }`) has no circle: one line, with the arc.
+- **A kind of a kind:** a kind can be the superclass of another specialization (Student, then Graduate and Undergraduate). An entity can also be a kind of two superclasses, if they share their key.
+- **The attributes of a kind** are its own: it does not repeat those of its superclass. With `attributes=inside`, its box lists only its own.
+- **The direction:** a hierarchy reads best from the top down, so write `direction=down` on the first line, as above.
+
 ## Groups, notes and styles
 
 They work as in [free diagrams](02-free.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name, or of the rectangle of an entity in a conceptual model), `stroke`, `text` and `line`:
@@ -308,10 +369,13 @@ In the conceptual model:
 - A weak entity has an identifying relationship with the entity it depends on, and `==` on its side: it cannot exist alone. An identifying relationship joins a weak entity.
 - A weak entity has a `partial` key, and the other entities a `key` (warnings). A relationship has no key, and a weak entity no key of its own. A key is not `multi` nor `derived`. A composite attribute is a key as a whole, not by one of its parts.
 - The cardinality is next to the entity, and is `1`, a letter, `*`, or `(min,max)` with the minimum not above the maximum.
+- A specialization joins declared entities, never a relationship; a kind is not a weak entity, not its own superclass, and not twice a kind of the same superclass. No circles: if Engineer is a kind of Employee, Employee is not a kind of Engineer.
+- `by=` names an attribute of the superclass, a value after a kind needs `by=`, and two kinds do not have the same value.
+- A kind does not repeat an attribute of its superclass (a warning), and gets no "has no key" warning: it has the key of its superclass. An entity that is a kind of two superclasses with different keys is a union type, which Wombat does not draw yet (a warning).
 
 ## Not drawn yet
 
-Specialization and generalization (the "is a" of the extended model), and aggregation. Views, schemas (`sales.orders`) and check constraints. Wombat does not read or write SQL yet.
+Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Views, schemas (`sales.orders`) and check constraints. Wombat does not read or write SQL yet.
 
 ## Next
 

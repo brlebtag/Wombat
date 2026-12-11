@@ -1,0 +1,30 @@
+diagram db conceptual "Staff kinds" direction=down
+# The kinds of an employee: a specialization by an attribute, a total one, and a kind alone.
+# Run: wombat examples/staff-kinds.wombat
+
+entity Employee {
+  ssn  key
+  name
+  job_type
+}
+entity Secretary { typing_speed }
+entity Technician { grade }
+entity Engineer { eng_type }
+entity Salaried { salary }
+entity Hourly { pay_scale }
+entity Manager
+entity Project { number key }
+relationship Manages
+
+specialization Employee by=job_type {
+  Secretary   "secretary"
+  Technician  "technician"
+  Engineer    "engineer"
+}
+specialization Employee total {
+  Salaried
+  Hourly
+}
+specialization Employee { Manager }
+
+Manager "1" -- Manages == "N" Project

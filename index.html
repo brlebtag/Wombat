@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icon.png">
 <!-- the theme (View › Theme) before the page is painted, so it does not flash; js/studio/theme.js changes it -->
 <script>try{var p=localStorage.getItem('wombat.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=0.13.0">
+<link rel="stylesheet" href="css/style.css?v=0.14.0">
 </head>
 <body>
 <header class="top">
@@ -83,7 +83,7 @@
     <table>
       <tr><td><code>diagram free "Title"</code></td><td>any shape, any line</td></tr>
       <tr><td><code>diagram uml class "Title"</code></td><td>strict UML: <code>class</code>, <code>object</code>, <code>package</code>, <code>component</code>, <code>deployment</code>, <code>usecase</code>, <code>activity</code>, <code>state</code>, <code>sequence</code>, <code>communication</code></td></tr>
-      <tr><td><code>diagram db physical "Title"</code></td><td>the tables of a database: <code>table orders { id bigint pk }</code>, and <code>fk=customers.id</code> on a column draws the line; also <code>db logical</code>, with <code>entity</code>, and <code>db conceptual</code> (Chen's notation: <code>entity</code>, <code>relationship</code>, <code>Customer "1" -- Places == "N" Order</code>)</td></tr>
+      <tr><td><code>diagram db physical "Title"</code></td><td>the tables of a database: <code>table orders { id bigint pk }</code>, and <code>fk=customers.id</code> on a column draws the line; also <code>db logical</code>, with <code>entity</code>, and <code>db conceptual</code> (Chen's notation: <code>entity</code>, <code>relationship</code>, <code>Customer "1" -- Places == "N" Order</code>, <code>specialization Employee { Secretary; Engineer }</code>)</td></tr>
       <tr><td><code>direction=right</code></td><td>at the end of the first line: the lines go across (down is the default)</td></tr>
     </table>
     <h3>Boxes, groups and lines</h3>
@@ -123,40 +123,40 @@
   <div id="keysBody" class="help-body"></div>
 </aside>
 
-<script src="js/text/inter.js?v=0.13.0"></script>
-<script src="js/text/text.js?v=0.13.0"></script>
-<script src="js/core/read.js?v=0.13.0"></script>
-<script src="js/core/colors.js?v=0.13.0"></script>
-<script src="js/core/common.js?v=0.13.0"></script>
-<script src="js/core/talk.js?v=0.13.0"></script>
-<script src="js/free/free.js?v=0.13.0"></script>
-<script src="js/uml/structure.js?v=0.13.0"></script>
-<script src="js/uml/behavior.js?v=0.13.0"></script>
-<script src="js/layout/nsimplex.js?v=0.13.0"></script>
-<script src="js/layout/layered.js?v=0.13.0"></script>
-<script src="js/render/shapes.js?v=0.13.0"></script>
-<script src="js/uml/draw.js?v=0.13.0"></script>
-<script src="js/uml/draw-behavior.js?v=0.13.0"></script>
-<script src="js/db/draw-db.js?v=0.13.0"></script>
-<script src="js/db/draw-chen.js?v=0.13.0"></script>
-<script src="js/uml/sequence.js?v=0.13.0"></script>
-<script src="js/uml/communication.js?v=0.13.0"></script>
-<script src="js/db/db.js?v=0.13.0"></script>
-<script src="js/db/chen.js?v=0.13.0"></script>
-<script src="js/layout/place.js?v=0.13.0"></script>
-<script src="js/render/svg.js?v=0.13.0"></script>
-<script src="js/text/inter-outlines.js?v=0.13.0"></script>
-<script src="js/render/raster.js?v=0.13.0"></script>
-<script src="js/render/png.js?v=0.13.0"></script>
-<script src="js/check.js?v=0.13.0"></script>
-<script src="js/report.js?v=0.13.0"></script>
-<script src="js/wombat.js?v=0.13.0"></script>
-<script src="js/examples.js?v=0.13.0"></script>
-<script src="js/studio/theme.js?v=0.13.0"></script>
-<script src="js/studio/zip.js?v=0.13.0"></script>
-<script src="js/studio/colors.js?v=0.13.0"></script>
-<script src="js/studio/keys.js?v=0.13.0"></script>
-<script src="js/studio/menu.js?v=0.13.0"></script>
-<script src="js/app.js?v=0.13.0"></script>
+<script src="js/text/inter.js?v=0.14.0"></script>
+<script src="js/text/text.js?v=0.14.0"></script>
+<script src="js/core/read.js?v=0.14.0"></script>
+<script src="js/core/colors.js?v=0.14.0"></script>
+<script src="js/core/common.js?v=0.14.0"></script>
+<script src="js/core/talk.js?v=0.14.0"></script>
+<script src="js/free/free.js?v=0.14.0"></script>
+<script src="js/uml/structure.js?v=0.14.0"></script>
+<script src="js/uml/behavior.js?v=0.14.0"></script>
+<script src="js/layout/nsimplex.js?v=0.14.0"></script>
+<script src="js/layout/layered.js?v=0.14.0"></script>
+<script src="js/render/shapes.js?v=0.14.0"></script>
+<script src="js/uml/draw.js?v=0.14.0"></script>
+<script src="js/uml/draw-behavior.js?v=0.14.0"></script>
+<script src="js/db/draw-db.js?v=0.14.0"></script>
+<script src="js/db/draw-chen.js?v=0.14.0"></script>
+<script src="js/uml/sequence.js?v=0.14.0"></script>
+<script src="js/uml/communication.js?v=0.14.0"></script>
+<script src="js/db/db.js?v=0.14.0"></script>
+<script src="js/db/chen.js?v=0.14.0"></script>
+<script src="js/layout/place.js?v=0.14.0"></script>
+<script src="js/render/svg.js?v=0.14.0"></script>
+<script src="js/text/inter-outlines.js?v=0.14.0"></script>
+<script src="js/render/raster.js?v=0.14.0"></script>
+<script src="js/render/png.js?v=0.14.0"></script>
+<script src="js/check.js?v=0.14.0"></script>
+<script src="js/report.js?v=0.14.0"></script>
+<script src="js/wombat.js?v=0.14.0"></script>
+<script src="js/examples.js?v=0.14.0"></script>
+<script src="js/studio/theme.js?v=0.14.0"></script>
+<script src="js/studio/zip.js?v=0.14.0"></script>
+<script src="js/studio/colors.js?v=0.14.0"></script>
+<script src="js/studio/keys.js?v=0.14.0"></script>
+<script src="js/studio/menu.js?v=0.14.0"></script>
+<script src="js/app.js?v=0.14.0"></script>
 </body>
 </html>

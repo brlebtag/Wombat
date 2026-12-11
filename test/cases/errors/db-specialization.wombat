@@ -1,0 +1,63 @@
+diagram db conceptual "Kinds gone wrong"
+# expect: db-specialization.wombat:41:34 error: disjoint and overlapping together: keep one. Disjoint:
+# expect: db-specialization.wombat:41:52 error: total and partial together: keep one. Total: every entity
+# expect: db-specialization.wombat:55:1 error: a specialization lists its kinds in a block: specialization
+# expect: db-specialization.wombat:56:25 error: "sorted" is not expected here. Write: specialization
+# expect: db-specialization.wombat:42:3 error: there is no entity "Secretery". Did you mean Secretary?
+# expect: db-specialization.wombat:43:3 error: a specialization joins entities, and Uses is a relationship.
+# expect: db-specialization.wombat:44:3 error: Employee is the general entity of this specialization,
+# expect: db-specialization.wombat:45:3 error: a kind is not a weak entity: Badge is told apart by the
+# expect: db-specialization.wombat:47:3 error: Engineer is already a kind in this block: write it once.
+# expect: db-specialization.wombat:49:25 error: Employee has no attribute "job_typ". Did you mean by=job_type?
+# expect: db-specialization.wombat:50:36 error: a value after a kind needs by=, the attribute it is a
+# expect: db-specialization.wombat:51:27 error: this closes a circle: Secretary is already a kind of
+# expect: db-specialization.wombat:52:38 error: Engineer is already a kind of Employee (line 46).
+# expect: db-specialization.wombat:56:33 error: Engineer is already a kind of Employee (line 46).
+# expect: db-specialization.wombat:62:9 error: Car has the value "x" already: each kind has its own value.
+# expect: db-specialization.wombat:41:25 warning: with one kind, disjoint says nothing: there is no other
+# expect: db-specialization.wombat:28:3 warning: Secretary is a kind of Employee, and has its attribute
+# expect: db-specialization.wombat:33:8 warning: Owner is a kind of Person and Company, whose keys are
+
+entity Employee {
+  ssn  key
+  name
+  job_type
+}
+entity Secretary {
+  typing_speed
+  name
+}
+entity Engineer { field }
+entity Person { id key }
+entity Company { tax_id key }
+entity Owner { since }
+weak entity Badge { number partial }
+relationship Uses
+identifying relationship Holds
+
+Employee "1" -- Holds == "N" Badge
+Employee "N" -- Uses -- "M" Engineer
+
+specialization Employee disjoint overlapping total partial {
+  Secretery
+  Uses
+  Employee
+  Badge
+  Engineer
+  Engineer
+}
+specialization Employee by=job_typ { Secretary "a" }
+specialization Engineer { Secretary "b" }
+specialization Secretary { Employee }
+specialization Employee overlapping { Engineer }
+specialization Person { Owner }
+specialization Company { Owner }
+specialization Employee
+specialization Employee sorted { Engineer }
+entity Vehicle { plate key; kind }
+entity Car
+entity Truck
+generalization Vehicle by=kind {
+  Car "x"
+  Truck "x"
+}

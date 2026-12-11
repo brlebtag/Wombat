@@ -149,6 +149,35 @@ staff.wombat:9:3 warning: Secretary is a kind of Employee, and has its attribute
 - **A key in a kind:** the textbooks never mark one, but a student number can be a key of its own. I recommend allowing it, with no warning.
 - **Union types** (`union Owner { Person; Bank; Company }`): I recommend leaving them for later. They are rarer, and have their own rules (whose key a union has, and total or partial on the other side).
 
+## How it turned out: stage 0, the prototype
+
+Done on 11/12/2026, with the user's go ahead for every stage. The prototype was written straight into `js/db/chen.js` and `js/db/draw-chen.js`, behind the new statement (it acts only when written), with its four models in `.claude/prototypes/isa/`, each going right and going down:
+
+| Model | Going right | Going down |
+|---|---|---|
+| staff (an attribute, a total specialization, a kind alone) | 714×769, 0 crossings, 1 text on a line | 1320×394, 0 crossings, nothing on anything |
+| university (overlapping, two levels) | 689×560, 0 crossings | 879×460, 0 crossings |
+| engineering managers (two superclasses) | 528×338, 0 crossings | 515×326, 0 crossings |
+| the company, with relationships | 858×646, 0 crossings | 1082×566, 0 crossings |
+
+Each layout takes about 1 ms. The decisions:
+
+- **The subset sign goes near the kind,** 15 pixels before its box, on the last piece of the line. In the middle of the longest piece, it often sat on the trunk the kinds share, where it is not clear which kind it belongs to.
+- **Going down reads like the textbooks:** the superclass above, the circle, the kinds in a row. Going right works, but a value of `by=` can sit on the trunk (the staff: "technician"). The default stays `right` (what exists does not change), and the guide says to write `direction=down` for a hierarchy.
+- **The circle** is a node of the engine with its lines at the middle of its sides (`onePort`), and the kinds share one trunk from it.
+
+## How it turned out: stage 1 (0.14.0)
+
+Done on 11/12/2026. `specialization` and `generalization` (the same statement), with `disjoint` or `overlapping`, `total` or `partial`, `by=` and the values, and one kind alone as a single line. All the recommendations of "What is still open" were taken: the circle, both words, `disjoint` and `partial` by default, a key allowed in a kind, union types later.
+
+**What changed from the plan:**
+
+- **An entity grows for the lines of its specializations,** as it does for its relationships. Without that, the company going right had two cardinalities on each other.
+- **The subset sign is a curve,** not an arc of SVG: the PNG renderer reads only `M`, `L`, `C`, `Q` and `Z`. An arc drew long lines across the PNG.
+- **The circle's name in the messages** is the statement's word and a number (`specialization1`), as in "the line specialization1 -- Technician".
+
+**What is in:** the example `staff-kinds`, four cases (`db-isa-staff-down`, `db-isa-university`, `db-isa-lattice`, `db-isa-inside`) and an error case with 18 messages; a section "Kinds of an entity" in the database chapter, with its picture; the reference, the glossary (disjoint, generalization, specialization, subclass and superclass), the help and the skill. The other pictures did not change: the 94 references of before are the same.
+
 ## Later
 
 - **Union types** (categories): a circle with `∪`, the lines from the superclasses, and the subset sign on the line to the union.

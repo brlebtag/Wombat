@@ -5,6 +5,9 @@
    out. A line joins an entity and a relationship: -- is partial participation, == total (a double line). The text
    next to the entity is the cardinality: Employee "N" == WorksFor -- "1" Department.
    From left to right by default; attributes=inside on the first line lists the attributes in the entity's box.
+   specialization Employee disjoint total by=job_type { Secretary "secretary"; Engineer } (or generalization, the same
+   picture) draws the "is a" of the extended model: a circle with d or o between the superclass and its kinds, a
+   double line when it is total, and the subset sign on the line of each kind; one kind alone has no circle.
    The shapes are drawn in js/db/draw-chen.js. */
 (function (W) {
   'use strict';
@@ -15,6 +18,8 @@
   const GROUP_LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
   const LINE_LOOK = { style: 'style', stroke: 'color', text: 'color', line: 'width' };
   const MARKS = ['key', 'partial', 'multi', 'derived'];
+  const MODES = ['disjoint', 'overlapping', 'total', 'partial'];
+  const SPEC_LOOK = Object.assign({ by: 'text' }, LINE_LOOK);
   const OPS = ['--', '=='];
   const isOp = (t) => t && t.t === 'word' && /^[-.=<>|*ox+]{2,}$/.test(t.v) && /[-.=]/.test(t.v);
   // a cardinality: 1, N, M (or another letter), *, a number, or (min,max)
@@ -27,7 +32,7 @@
     m.db = 'conceptual';
     const inside = m.options.attributes === 'inside';
     const byId = new Map(); // entities, relationships, groups and notes
-    const elems = [], lines = [], notes = [];
+    const elems = [], lines = [], notes = [], specs = [];
     let noteN = 0;
 
     function inlineStatements(st) {
@@ -40,7 +45,7 @@
       return out;
     }
     const blockOf = (st) => st.block || (st.inline ? inlineStatements(st) : []);
-    const STARTS = ['entity', 'weak', 'relationship', 'identifying', 'group', 'note', 'style', 'rank', 'place', 'align'];
+    const STARTS = ['entity', 'weak', 'relationship', 'identifying', 'specialization', 'generalization', 'group', 'note', 'style', 'rank', 'place', 'align'];
 
     function readBlock(list, parent) {
       for (const st of list) {
@@ -51,6 +56,7 @@
         else if (w === 'relationship' && !line) readElem(st, parent, 'rel', false);
         else if (w === 'weak' && !line) readElem(st, parent, 'entity', true);
         else if (w === 'identifying' && !line) readElem(st, parent, 'rel', true);
+        else if ((w === 'specialization' || w === 'generalization') && !line) readSpec(st, parent, w);
         else if (w === 'group') readGroup(st, parent);
         else if (w === 'note') readNote(st, parent);
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the groups.'); else readStyle(st, ctx); }
@@ -60,10 +66,10 @@
         else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
         else {
           const near = w ? closest(w, STARTS) : null;
-          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a conceptual model, write: entity, weak entity, relationship, identifying relationship, group, note, style, rank same, place, align, or a line such as ${EX}.`);
+          err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a conceptual model, write: entity, weak entity, relationship, identifying relationship, specialization, generalization, group, note, style, rank same, place, align, or a line such as ${EX}.`);
         }
         const known = STARTS.includes(w) || line;
-        if ((st.block || st.inline) && known && !['entity', 'weak', 'relationship', 'identifying', 'group'].includes(w)) err(st.line, st.col, 'only an entity, a relationship and a group have a { } block here.');
+        if ((st.block || st.inline) && known && !['entity', 'weak', 'relationship', 'identifying', 'specialization', 'generalization', 'group'].includes(w)) err(st.line, st.col, 'only an entity, a relationship, a specialization and a group have a { } block here.');
       }
     }
 
@@ -121,6 +127,39 @@
         out.push(a);
       }
       return out;
+    }
+
+    // specialization Employee [disjoint|overlapping] [total|partial] [by=attribute] { Secretary "value"; … }
+    function readSpec(st, parent, word) {
+      const ex = word === 'specialization' ? 'specialization Employee { Secretary; Engineer }' : 'generalization Vehicle { Car; Truck }';
+      const supT = st.toks[1];
+      if (!supT || supT.t !== 'word' || !isId(supT.v)) { err(st.line, (supT || st).col, supT && supT.t === 'word' ? notName(supT.v) : `a ${word} names the general entity, then its kinds in a block: ${ex}`); return; }
+      const S = { word, st, sup: supT, parent, disjoint: null, total: null, disTok: null, by: null, kinds: [] };
+      for (const t of st.toks.slice(2)) {
+        if (t.t === 'option') continue;
+        if (t.t === 'word' && MODES.includes(t.v)) {
+          const dis = t.v === 'disjoint' || t.v === 'overlapping', key = dis ? 'disjoint' : 'total', val = t.v === 'disjoint' || t.v === 'total';
+          if (S[key] !== null && S[key] !== val) err(st.line, t.col, dis ? 'disjoint and overlapping together: keep one. Disjoint: an entity is of one kind only; overlapping: of several at once.' : 'total and partial together: keep one. Total: every entity is of some kind; partial: some are of no kind.');
+          else { S[key] = val; if (dis) S.disTok = t; }
+          continue;
+        }
+        const near = t.t === 'word' ? closest(t.v, MODES) : null;
+        err(st.line, t.col, `"${t.v || t.t}" is not expected here.${near ? ` Did you mean ${near}?` : ''} Write: ${word} ${supT.v} [disjoint or overlapping] [total or partial] [by=attribute] { its kinds }`);
+      }
+      if (st.label) err(st.line, st.label.col - 2, `a ${word} has no " : ". Write its kinds in its block: ${ex}`);
+      const o = readOptions(st, st.toks.slice(2), SPEC_LOOK, ctx, `a ${word}`);
+      if (o.by !== undefined) { S.by = { v: o.by, col: st.toks.find((t) => t.t === 'option' && t.k === 'by').col }; delete o.by; }
+      S.look = lookOf(o, ctx);
+      if (!st.block && !st.inline) { err(st.line, st.col, `a ${word} lists its kinds in a block: ${ex}`); return; }
+      for (const k of blockOf(st)) {
+        const t0 = k.toks[0];
+        if (!t0 || t0.t !== 'word' || !isId(t0.v)) { err(k.line, (t0 || k).col, 'write one kind per line, by its name: Secretary (with by=, its value after it: Secretary "secretary")'); continue; }
+        const value = k.toks[1] && k.toks[1].t === 'string' ? k.toks[1] : null;
+        for (const t of k.toks.slice(value ? 2 : 1)) err(k.line, t.col, `"${t.v || t.t}" is not expected after a kind. Write its name, and with by= its value: ${t0.v} "value"`);
+        if (k.block || k.inline || k.label) err(k.line, k.col, `a kind is only a name here: declare its attributes in its own entity, entity ${t0.v} { … }`);
+        S.kinds.push({ tok: t0, value, line: k.line });
+      }
+      specs.push(S);
     }
 
     function readGroup(st, parent) {
@@ -224,6 +263,66 @@
           srcLabel: E === A ? end : '', dstLabel: E === B ? end : '', double: op.v === '==', op: op.v, kind: 'chen', chenEnt: E.id, chenRel: R.id });
       }
     }
+    // ---- the specializations: a circle between the superclass and its kinds (no circle for one kind alone) ----
+    const up = new Map(); // a kind -> [{ sup, line }]
+    const above = (id, seen = new Set()) => { for (const x of up.get(id) || []) if (!seen.has(x.sup)) { seen.add(x.sup); above(x.sup, seen); } return seen; };
+    let isaN = 0, isaE = 0;
+    for (const S of specs) {
+      const { st } = S;
+      const ent = (tok, line) => {
+        const n = byId.get(tok.v);
+        if (!n) { const near = closest(tok.v, elems.filter((e) => e.chen.kind === 'entity').map((e) => e.id)); err(line, tok.col, `there is no entity "${tok.v}".${near ? ` Did you mean ${near}?` : ` Declare it first: entity ${tok.v}`}`); return null; }
+        if (!n.chen) { err(line, tok.col, `"${tok.v}" is ${n.isGroup ? 'a group' : 'a note'}: a ${S.word} joins entities.`); return null; }
+        if (n.chen.kind !== 'entity') { err(line, tok.col, `a ${S.word} joins entities, and ${tok.v} is a relationship.`); return null; }
+        return n;
+      };
+      const sup = ent(S.sup, st.line);
+      const ok = [], seen = new Set();
+      for (const k of S.kinds) {
+        const n = ent(k.tok, k.line); if (!n || !sup) continue;
+        if (n === sup) { err(k.line, k.tok.col, `${n.id} is the general entity of this ${S.word}, and cannot be one of its kinds.`); continue; }
+        if (seen.has(n.id)) { err(k.line, k.tok.col, `${n.id} is already a kind in this block: write it once.`); continue; }
+        if (n.chen.weak) { err(k.line, k.tok.col, `a kind is not a weak entity: ${n.id} is told apart by the key of ${sup.id}. Declare it: entity ${n.id}`); continue; }
+        const prev = (up.get(n.id) || []).find((x) => x.sup === sup.id);
+        if (prev) { err(k.line, k.tok.col, `${n.id} is already a kind of ${sup.id} (line ${prev.line}).`); continue; }
+        if (above(sup.id).has(n.id)) { err(k.line, k.tok.col, `this closes a circle: ${sup.id} is already a kind of ${n.id}. An entity cannot be a kind of itself.`); continue; }
+        seen.add(n.id); ok.push({ n, k });
+        up.set(n.id, (up.get(n.id) || []).concat({ sup: sup.id, line: k.line }));
+      }
+      if (!sup) continue;
+      let by = S.by;
+      if (by && !sup.chen.attrs.some((a) => a.name === by.v)) {
+        const near = closest(by.v, sup.chen.attrs.map((a) => a.name));
+        err(st.line, by.col, `${sup.id} has no attribute "${by.v}".${near ? ` Did you mean by=${near}?` : ''} by= names the attribute of ${sup.id} that says the kind.`);
+        by = null;
+      }
+      const values = new Map();
+      for (const { n, k } of ok) if (k.value) {
+        if (!S.by) { err(k.line, k.value.col, `a value after a kind needs by=, the attribute it is a value of: ${S.word} ${sup.id} by=attribute { ${n.id} "${k.value.v}" }`); k.value = null; continue; }
+        if (values.has(k.value.v)) { err(k.line, k.value.col, `${values.get(k.value.v)} has the value "${k.value.v}" already: each kind has its own value.`); continue; }
+        values.set(k.value.v, n.id);
+      }
+      if (!ok.length) continue;
+      if (ok.length === 1 && S.disTok) warn(st.line, S.disTok.col, `with one kind, ${S.disTok.v} says nothing: there is no other kind to compare. Remove it.`);
+      const total = S.total === true;
+      const isaLine = (src, dst, k, extra) => m.edges.push(Object.assign({ id: `i${++isaE}`, src, dst, left: null, right: null, label: '', look: S.look, weight: 1, line: k ? k.line : st.line, col: k ? k.tok.col : S.sup.col, srcLabel: '', dstLabel: '', op: '--', kind: 'isa' }, extra));
+      if (ok.length === 1) { const { n, k } = ok[0]; isaLine(sup.id, n.id, k, { subset: true, double: total, dstLabel: k.value ? k.value.v : '', label: by ? by.v : '' }); continue; }
+      let id; do id = `${S.word}${++isaN}`; while (byId.has(id));
+      const c = { id, label: `the ${S.word} of ${sup.id}`, shape: 'chenIsa', look: S.look, parent: S.parent, line: st.line, col: st.col, declared: true, decl: m.nodes.length, chen: { kind: 'isa', disjoint: S.disjoint !== false, total, attrs: [] } };
+      m.nodes.push(c);
+      isaLine(sup.id, id, null, { double: total, label: by ? by.v : '' });
+      for (const { n, k } of ok) isaLine(id, n.id, k, { subset: true, dstLabel: k.value ? k.value.v : '' });
+    }
+    // what a kind inherits: it repeats no attribute of the entities above it, and its superclasses share a key
+    const keyOf = (id) => { const tops = [...above(id)].filter((x) => !up.has(x)); const roots = tops.length ? tops : [id]; return roots.map((r) => byId.get(r).chen.attrs.filter((a) => a.key).map((a) => a.name).join('+')).filter(Boolean); };
+    for (const [id, sups] of up) {
+      const n = byId.get(id), ups = above(id);
+      for (const a of n.chen.attrs) for (const s of ups) if (byId.get(s).chen.attrs.some((b) => b.name === a.name)) { warn(a.line, a.col, `${id} is a kind of ${s}, and has its attribute "${a.name}" already: remove it from ${id}.`); break; }
+      if (sups.length > 1) {
+        const keys = sups.map((x) => ({ sup: x.sup, key: keyOf(x.sup).join(', ') }));
+        if (new Set(keys.map((x) => x.key)).size > 1) warn(n.line, n.col, `${id} is a kind of ${keys.map((x) => x.sup).join(' and ')}, whose keys are different (${keys.map((x) => x.key || 'none').join(' and ')}). Such an entity is a union type, which Wombat does not draw yet.`);
+      }
+    }
     // ---- the notes ----
     for (const { n, target, st } of notes) {
       const el = byId.get(target.v);
@@ -247,7 +346,7 @@
         if (!owners.length) err(n.line, n.col, `the weak entity "${n.id}" needs an identifying relationship with the entity it depends on: identifying relationship Has${n.id}, then Employee "1" -- Has${n.id} == "N" ${n.id}`);
         for (const e of owners) if (!e.double) err(e.line, e.col, `a weak entity takes part totally in its identifying relationship: write == on the side of ${n.id}.`);
         if (C.attrs.length && !C.attrs.some((a) => a.partial)) warn(n.line, n.col, `the weak entity "${n.id}" has no partial key: mark the attribute that tells its rows apart, with partial.`);
-      } else if (C.attrs.length && !C.attrs.some((a) => a.key)) warn(n.line, n.col, `the entity "${n.id}" has no key: mark the attribute that identifies it, with key.`);
+      } else if (C.attrs.length && !up.has(n.id) && !C.attrs.some((a) => a.key)) warn(n.line, n.col, `the entity "${n.id}" has no key: mark the attribute that identifies it, with key.`);
     }
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
     m.styles = ctx.styles;
@@ -258,13 +357,15 @@
   function placeChen(model, opt) {
     const deg = new Map();
     for (const e of model.edges) if (e.kind === 'chen') for (const id of [e.chenEnt, e.chenRel]) deg.set(id, (deg.get(id) || 0) + 1);
+    // the lines of a specialization arrive at the entity too: it grows for them
+    for (const e of model.edges) if (e.kind === 'isa') for (const id of [e.src, e.dst]) deg.set(id, (deg.get(id) || 0) + 1);
     for (const n of model.nodes) if (n.chen) n.chen.degree = deg.get(n.id) || 0;
     // a relationship of an entity with itself: its two lines are not drawn into one corner
     for (const n of model.nodes) if (n.chen && n.chen.kind === 'rel') n.chen.self = new Set(model.edges.filter((e) => e.chenRel === n.id).map((e) => e.chenEnt)).size < n.chen.degree;
     // a cardinality never goes on another one (textOnText: what that costs, against 2 for a text on a line)
     // left to right, the texts at the ends lie along the lines: the gap between two columns fits the widest one
     let rankSep = 40;
-    if (model.dir === 'right' || model.dir === 'left') for (const e of model.edges) if (e.kind === 'chen') for (const t of [e.srcLabel, e.dstLabel]) if (t) rankSep = Math.max(rankSep, Math.ceil(W.text.width(t, { size: W.place.END_SIZE })) + 30);
+    if (model.dir === 'right' || model.dir === 'left') for (const e of model.edges) if (e.kind === 'chen' || e.kind === 'isa') for (const t of [e.srcLabel, e.dstLabel]) if (t) rankSep = Math.max(rankSep, Math.ceil(W.text.width(t, { size: W.place.END_SIZE })) + 30);
     const R = W.place(model, Object.assign({ rankSep, trackSep: 12, portGap: 18, textOnText: 9 }, opt, { plain: true }));
     // the size of the picture: what is drawn (the box of an entity is as deep on both sides as on its deepest one)
     const byId = new Map(model.nodes.map((n) => [n.id, n]));

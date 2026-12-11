@@ -1,0 +1,10 @@
+diagram db conceptual "Engineering managers" direction=down
+
+entity Employee { ssn key; name }
+entity Engineer { field }
+entity Manager { level }
+entity EngineeringManager { budget }
+
+specialization Employee overlapping { Engineer; Manager }
+specialization Engineer { EngineeringManager }
+specialization Manager { EngineeringManager }

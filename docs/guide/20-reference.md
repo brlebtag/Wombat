@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.13.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.14.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -227,6 +227,7 @@ The idea of a database, in Peter Chen's notation ([the chapter](09-databases.md#
 | a weak entity (a double rectangle) | `weak entity Line { … }` |
 | a relationship (a diamond) | `relationship Places`, `relationship WorksOn { hours }` |
 | an identifying relationship (a double diamond) | `identifying relationship Has` |
+| a specialization (a circle with `d` or `o`) | `specialization Employee disjoint total by=job_type { Secretary "secretary"; Engineer }`, or `generalization Vehicle { Car; Truck }` (the same) |
 | an attribute | `name`, then its marks: `id key`; a composite one with its parts in a block: `name { first; last }` |
 | a line | `Customer "1" -- Places == "N" Order`, `Employee "(0,N)" -- Manages : manager` |
 | a group, a note, a style, the hints | as in `diagram free` |
@@ -239,7 +240,9 @@ The idea of a database, in Peter Chen's notation ([the chapter](09-databases.md#
 
 **Checks:** a line joins an entity and a relationship; a relationship has two lines or more; a weak entity has an identifying relationship, with `==` on its side, and an identifying relationship joins a weak entity; a weak entity has a `partial` key and the other entities a `key` (warnings); no key on a relationship, no `key` on a weak entity, no `partial` on the others; a key is not `multi` nor `derived`; only a whole composite attribute is a key, and a part has no parts; the cardinality is next to the entity, in one of the forms above, with min not above max.
 
-**Not drawn yet:** specialization and generalization, aggregation.
+**A specialization:** `disjoint` (the default, `d`) or `overlapping` (`o`); `partial` (the default, a single line) or `total` (a double line); `by=` the attribute of the superclass that says the kind, with each value after its kind. One kind alone has no circle. Its lines take `style`, `stroke`, `text`, `line`. Checks: declared entities, no relationship, no weak entity as a kind, no circles, a kind once per superclass, `by=` an attribute of the superclass, different values; warnings for an inherited attribute written again, `disjoint` with one kind, and two superclasses with different keys.
+
+**Not drawn yet:** union types, aggregation.
 
 ## The conversation in the file
 

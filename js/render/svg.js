@@ -8,6 +8,17 @@
   const PAD = 16;
 
   // the head at the end P of a line whose last piece comes from Q
+  // the subset sign of a specialization (Chen's extended model): a small arc across the line to a kind, open toward
+  // the superclass, on the last piece of the line, near the kind
+  function subsetSign(pts, p) {
+    const A = pts[pts.length - 2], B = pts[pts.length - 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+    const d = [(B[0] - A[0]) / len, (B[1] - A[1]) / len], nm = [-d[1], d[0]], r = 6;
+    const t = len > 30 ? len - 15 : len / 2;
+    const C = [A[0] + d[0] * t, A[1] + d[1] * t];
+    const P = (u, v) => `${f1(C[0] + nm[0] * u + d[0] * v)},${f1(C[1] + nm[1] * u + d[1] * v)}`;
+    // (a cubic, not an arc: the PNG renderer reads M, L, C, Q and Z)
+    return `<path d="M${P(r, -r * 0.8)} L${P(r, 0)} C${P(r, r * 1.33)} ${P(-r, r * 1.33)} ${P(-r, 0)} L${P(-r, -r * 0.8)}" fill="none" stroke="${p.stroke}" stroke-width="${f1(p.line * 1.1)}"/>`;
+  }
   function marker(kind, P, Q, p) {
     if (!kind) return '';
     let dx = P[0] - Q[0], dy = P[1] - Q[1];
@@ -91,6 +102,7 @@
       else s += `<path${attrs(e.id, e.line)} d="${d}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"${e.dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
       if (r.assoc) s += `<path${attrs(e.id, e.line)} d="M${f1(r.assoc.from[0])},${f1(r.assoc.from[1])} L${f1(r.assoc.to[0])},${f1(r.assoc.to[1])}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}" stroke-dasharray="6 4"/>`;
       heads += marker(e.left, pts[0], pts[1], p) + marker(e.right, pts[pts.length - 1], pts[pts.length - 2], p);
+      if (e.subset) heads += subsetSign(pts, p);
       const L = r.label;
       if (L && e.text && !e.ownLabel) { // (ownLabel: a sub-language draws the text, in R.marks)
         const size = look.size || W.place.LABEL_SIZE;
