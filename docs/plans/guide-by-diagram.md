@@ -132,3 +132,10 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - **`from-sql.md`** shows a real run of `--from-sql` (its output is the example, checked and drawn) and of `--to-sql postgres`.
 - The first draft of the conceptual hints example put hints that pulled against each other; the picture was redone with two entities that share a column.
 - `09-databases.md` is a pointer; every link to it goes to the new pages.
+
+### Stage 7: flowcharts and BPMN (0.37.0)
+
+- **`docs/guide/process/`**: a README (when to choose each, the same steps in both), `flowchart.md` and `bpmn.md`, with 27 pictures: each group of flowchart symbols on its own (input and output, steps, stores, loop limits, connectors and pages, the joins and `parallel`), decisions and chains of them, lanes and hints; every kind of BPMN event, task and repeat, closed and open sub-processes, transactions and event sub-processes, each gateway, the event-based wait, conditions and the default way, interrupting and non-interrupting boundary events, every kind of data, pools with lanes, closed pools and messages, groups, and `colors=bizagi`.
+- **Found while writing:** two boundary events on the same task are drawn on each other (a warning says so). The page shows them on two examples; a layout fix is left for a plan of its own.
+- **Every kind of diagram now has its page: "20 of 20".**
+- `10-flowcharts.md` is a pointer; every link to it goes to the new pages.

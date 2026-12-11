@@ -138,13 +138,13 @@ A decision is a question, and each line that leaves it is one answer. Write the 
 sum.wombat:7:9 warning: from "next", no way leads to an end: a loop with no way out, or a line missing.
 ```
 
-The flow can go round and round but never reach `end`. Usually a decision in the loop has lost the line of its other answer: `more -> show : no`. The [flowchart chapter](10-flowcharts.md#what-wombat-checks-in-a-flowchart) lists every check.
+The flow can go round and round but never reach `end`. Usually a decision in the loop has lost the line of its other answer: `more -> show : no`. The [flowchart chapter](process/flowchart.md#what-wombat-checks) lists every check.
 
 ```
 order.wombat:24:7 error: a sequence flow stays in its pool, and check (Shop) and pay (Bank) are in two pools. Between pools, send a message: check ..> pay
 ```
 
-In BPMN, each pool has its own process, and `->` only joins steps of the same pool. What goes from one pool to another is a message: write `..>`. The other way round, a `..>` between two steps of the same pool is an error too. The [BPMN checks](10-flowcharts.md#what-wombat-checks-in-bpmn) list them all.
+In BPMN, each pool has its own process, and `->` only joins steps of the same pool. What goes from one pool to another is a message: write `..>`. The other way round, a `..>` between two steps of the same pool is an error too. The [BPMN checks](process/bpmn.md#what-wombat-checks) list them all.
 
 ## The picture is drawn, but…
 

@@ -8,8 +8,8 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **ask** | a question of Claude's, in the file: `ask "…" on a`. You answer with `answer="…"`. [Talking](start/04-talking.md#a-question-claude-to-you) |
 | **aggregation** | in a conceptual model, a box around a relationship and its entities, used as an entity in another relationship: `aggregation Assignment { Employee; WorksOn; Project }`. (In UML, an aggregation is a line with a hollow diamond.) [Databases](db/conceptual.md#aggregation) |
 | **attribute** | a value an entity keeps: `price not null` in a logical model, an oval in a conceptual one. [Databases](db/logical.md) |
-| **BPMN** | Business Process Model and Notation: the standard drawing of how a business works, with events, tasks, gateways, pools and messages: `diagram bpmn`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
-| **boundary event** | in BPMN, an event on the border of a task: `event late "48 hours" timer on=pack`. When it happens, the path leaves the task by the event's line. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
+| **BPMN** | Business Process Model and Notation: the standard drawing of how a business works, with events, tasks, gateways, pools and messages: `diagram bpmn`. [Flowcharts](process/bpmn.md) |
+| **boundary event** | in BPMN, an event on the border of a task: `event late "48 hours" timer on=pack`. When it happens, the path leaves the task by the event's line. [Flowcharts](process/bpmn.md) |
 | **bend** | a corner of a line. `--check` counts them. [Checking](start/02-checking.md#the-numbers) |
 | **block** | the lines between `{` (at the end of a line) and `}` (alone on its line): the boxes of a group, the members of a class. [Free diagrams](free/groups-notes-styles.md#groups) |
 | **box** | a part of the diagram, drawn as a shape: `node api "API"`. In UML, a class, a component, a state… [Your first diagram](start/01-first-diagram.md) |
@@ -25,15 +25,15 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **DBML** | the language of dbdiagram.io for the tables of a database. `wombat --from-dbml shop.dbml` reads it. [Databases](db/from-sql.md) |
 | **delegation** | in a component diagram, the arrow from a port of a component to the part inside it that does the work: `Web.http --> Search <<delegate>>`. [UML structure](uml/component.md) |
 | **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](reference.md#the-first-line) |
-| **decision** | in a flowchart, a question drawn as a diamond, with a line for each answer: `more -> add : yes`. [Flowcharts](10-flowcharts.md) |
+| **decision** | in a flowchart, a question drawn as a diamond, with a line for each answer: `more -> add : yes`. [Flowcharts](process/README.md) |
 | **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](start/01-first-diagram.md#left-to-right) |
 | **disjoint** | in a specialization, an entity is of one kind only: `d` in the circle. The other way is **overlapping** (`o`). [Databases](db/conceptual.md#specialization-the-kinds-of-an-entity) |
 | **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](start/04-talking.md#a-remark-you-to-claude) |
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](free/lines.md) |
 | **entry point** | in a state machine, a small circle on the border of a composite state, where a transition comes in: `entrypoint resume` in the block of the state. An **exit point** (`exitpoint x`) has an X. [UML behavior](uml/state.md) |
 | **entity** | a thing a database keeps data about: `entity Customer { … }`, in a logical or a conceptual model. [Databases](db/logical.md) |
-| **event sub-process** | in BPMN, a sub-process drawn dotted that no line goes into: it runs when its start event happens. `subprocess help "Help" event { start asked "Question" message … }`. [Flowcharts](10-flowcharts.md#a-sub-process-drawn-open) |
-| **flowchart** | the steps of an algorithm or a process, in order, with the symbols of ISO 5807: `diagram flowchart`. [Flowcharts](10-flowcharts.md) |
+| **event sub-process** | in BPMN, a sub-process drawn dotted that no line goes into: it runs when its start event happens. `subprocess help "Help" event { start asked "Question" message … }`. [Flowcharts](process/bpmn.md#a-sub-process-drawn-open) |
+| **flowchart** | the steps of an algorithm or a process, in order, with the symbols of ISO 5807: `diagram flowchart`. [Flowcharts](process/README.md) |
 | **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](problems.md) |
 | **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](start/03-the-studio.md#folder-mode-working-with-claude) |
 | **foreign key** | a column that holds the key of a row of another table: `customer_id bigint fk=customers.id`. Each one is a line. [Databases](db/physical.md#the-ends-of-a-line-how-many) |
@@ -51,7 +51,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](uml/README.md) |
 | **line** | a connection between two boxes: `a -> b`. [Free diagrams](free/lines.md) |
 | **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](start/04-talking.md#lock-what-you-approved) |
-| **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
+| **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](process/bpmn.md) |
 | **metaclass** | in a profile diagram, an element of UML itself (Class, Property) that a stereotype extends: `metaclass Class`. [UML structure](uml/profile.md) |
 | **name** | how the code calls a box: `api` in `node api "Public API"`. Letters, digits, `_`, `.` and `-`, starting with a letter. [Free diagrams](free/boxes.md) |
 | **node** | the statement that declares a box: `node api "API" shape=hexagon`. (In a UML deployment diagram, a node is also a computer or a device.) [Free diagrams](free/boxes.md) |
@@ -59,7 +59,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](reference.md) |
 | **part** | in a composite structure diagram, a box inside a class for the role an object plays there: `part engine : Engine`. [UML structure](uml/composite.md) |
 | **participation** | in a conceptual model, whether every one of an entity takes part in a relationship: total (`==`, a double line) or partial (`--`). [Databases](db/conceptual.md) |
-| **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
+| **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](process/bpmn.md) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](free/layout.md#hints) |
 | **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](db/physical.md) |
 | **profile** | a package of stereotypes that adds a team's own words to UML: `profile Persistence { … }`, used with `..> <<apply>>`. [UML structure](uml/profile.md) |
@@ -75,7 +75,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](start/03-the-studio.md) |
 | **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](free/groups-notes-styles.md#styles) |
 | **subclass, superclass** | in a specialization, a kind (Secretary) and the general entity it is a kind of (Employee). [Databases](db/conceptual.md#specialization-the-kinds-of-an-entity) |
-| **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](uml/README.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
+| **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](uml/README.md), [Flowcharts](process/flowchart.md#lanes-who-does-each-step) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](db/physical.md) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](start/02-checking.md#text-as-curves) |
 | **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](uml/timing.md) |

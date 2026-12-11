@@ -26,7 +26,7 @@ The first line of a file says the kind: `diagram free`, `diagram uml class`, `di
 | **UML: behavior** | what a system does | [use case](uml/usecase.md), [activity](uml/activity.md), [state machine](uml/state.md) |
 | **UML: interactions** | who talks to whom, and when | [sequence](uml/sequence.md), [communication](uml/communication.md), [interaction overview](uml/overview.md), [timing](uml/timing.md); [from PlantUML](uml/from-plantuml.md) |
 | **Databases** | the data of a system, at three levels | [physical](db/physical.md), [logical](db/logical.md), [conceptual (Chen)](db/conceptual.md); [from SQL](db/from-sql.md) |
-| **Processes** | the steps of a task or a business | [flowchart](10-flowcharts.md#a-first-flowchart), [BPMN](10-flowcharts.md#business-processes-in-bpmn) |
+| **Processes** | the steps of a task or a business | [flowchart](process/flowchart.md), [BPMN](process/bpmn.md) |
 
 ## To look things up
 

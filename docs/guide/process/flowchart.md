@@ -1,0 +1,402 @@
+<!-- diagram: flowchart -->
+# Flowcharts
+
+A flowchart shows **the steps of an algorithm or a process, in order**: a box for each step, and arrows between them. It is often the first diagram of a programming class. Wombat draws it with the symbols of the standard ISO 5807, and checks what a flowchart needs: an answer on each way out of a question, and a way from the start to the end.
+
+## At a glance
+
+<!-- file: examples/sum-to-n.wombat -->
+<!-- picture: process/flowchart-glance -->
+```wombat
+diagram flowchart "Sum from 1 to n"
+# An algorithm of a first programming class: read n, add 1 + 2 + … + n, show the sum.
+# Run: wombat examples/sum-to-n.wombat
+
+start
+manual input readN "Read n"
+process init "sum = 0, i = 1"
+decision more "i <= n?"
+process add "sum = sum + i"
+process next "i = i + 1"
+display show "Show sum"
+end
+
+start -> readN -> init -> more
+more -> add : yes
+add -> next -> more
+more -> show : no
+show -> end
+```
+
+![A column from Start to End: Read n, sum = 0 and i = 1, the decision "i <= n?". The answer yes goes down to sum = sum + i and i = i + 1, and back up to the decision; the answer no goes to the side, to Show sum and End](../img/process/flowchart-glance.svg)
+
+## Your first one
+
+<!-- picture: process/flowchart-first -->
+```wombat
+diagram flowchart "Make tea"
+start
+process boil "Boil water"
+process pour "Pour on the tea"
+end
+start -> boil -> pour -> end
+```
+
+![Two pills, Start and End, with two rectangles between them, Boil water and Pour on the tea, joined by arrows](../img/process/flowchart-first.svg)
+
+- **Each box** is written with the word of its symbol, a name for the lines, and its text: `process boil "Boil water"`.
+- **`start` and `end`** may be written alone: their name is the word, and their text "Start" and "End".
+- **The lines** are arrows: `a -> b`, or a chain `a -> b -> c`.
+- **It goes down,** unless the first line says `direction=right`.
+
+## Decisions
+
+<!-- picture: process/flowchart-decision -->
+```wombat
+diagram flowchart "Even or odd"
+start
+data read "Read n"
+decision even "n mod 2 = 0?"
+display yes1 "Even"
+display no1 "Odd"
+end
+start -> read -> even
+even -> yes1 : yes
+even -> no1 : no
+yes1 -> end
+no1 -> end
+```
+
+![Read n, then the diamond "n mod 2 = 0?": yes goes straight down to Even, no goes to the side to Odd; both go to End](../img/process/flowchart-decision.svg)
+
+`decision even "n mod 2 = 0?"` is a **diamond**: a question, with a way out for each answer. The answer goes after ` : `: `even -> yes1 : yes`. The **first** answer you write goes straight down; the others go to the side.
+
+## Questions one after another
+
+<!-- picture: process/flowchart-grade -->
+```wombat
+diagram flowchart "A grade from a score"
+
+start
+data read "Read the score"
+decision a "score >= 90?"
+decision b "score >= 70?"
+decision c "score >= 50?"
+display showA "Grade A"
+display showB "Grade B"
+display showC "Grade C"
+display fail "Failed"
+end done
+
+start -> read -> a
+a -> showA : yes
+a -> b : no
+b -> showB : yes
+b -> c : no
+c -> showC : yes
+c -> fail : no
+showA -> done
+showB -> done
+showC -> done
+fail -> done
+```
+
+![Read the score, then three decisions one after the other, each with a grade to the side for yes; all the grades and "Failed" go to the one End](../img/process/flowchart-grade.svg)
+
+A chain of decisions, each with its `no` straight down to the next. A chart with an end that has a name: `end done`.
+
+## Loops
+
+<!-- picture: process/flowchart-loop -->
+```wombat
+diagram flowchart "Print 1 to n"
+start
+data read "Read n"
+loop start each "i from 1 to n"
+data print "Print i"
+loop end next "next i"
+end
+start -> read -> each -> print -> next -> end
+```
+
+![Read n, then a box with its top corners cut, "i from 1 to n", Print i, and a box with its bottom corners cut, "next i"](../img/process/flowchart-loop.svg)
+
+A loop can be drawn two ways: with a decision and a line back up (as in the example at a glance), or with the **loop limits** of ISO 5807: `loop start` (the top corners cut) and `loop end` (the bottom corners cut), with the steps between them.
+
+## Input and output
+
+<!-- picture: process/flowchart-io -->
+```wombat
+diagram flowchart "Input and output" direction=right
+start
+data a "Read a file"
+manual input b "Type a name"
+display c "Show a message"
+document d "Print an invoice"
+documents e "Print reports"
+end
+start -> a -> b -> c -> d -> e -> end
+```
+
+![From left to right: a parallelogram, a box with a slanted top, a screen shape, a page with a wavy bottom, a stack of pages](../img/process/flowchart-io.svg)
+
+| Written | Drawn | Means |
+|---|---|---|
+| `data d "Text"` | a parallelogram | data read or written |
+| `manual input m "Text"` | a box with a slanted top | data typed by a person |
+| `display s "Text"` | pointed on the left, round on the right | data shown on a screen |
+| `document d "Text"`, `documents d "Text"` | a page with a wavy bottom, a stack of them | something people read |
+
+## Other steps
+
+<!-- picture: process/flowchart-steps -->
+```wombat
+diagram flowchart "Kinds of step" direction=right
+start
+preparation p "i = 1"
+predefined s "Sort the list"
+manual operation m "Sign the form"
+delay w "Wait 1 day"
+end
+start -> p -> s -> m -> w -> end
+```
+
+![From left to right: a hexagon, a rectangle with double sides, a trapezoid, a D shape](../img/process/flowchart-steps.svg)
+
+| Written | Drawn | Means |
+|---|---|---|
+| `process p "Text"` | a rectangle | a step: an action or a calculation |
+| `preparation p "Text"` | a hexagon | setting up before a step |
+| `predefined p "Text"` | a rectangle with double sides | a step defined somewhere else: a subroutine |
+| `manual operation m "Text"` | a trapezoid | a step done by hand |
+| `delay d "Text"` | a D | waiting |
+
+## Where data is kept
+
+<!-- picture: process/flowchart-stores -->
+```wombat
+diagram flowchart "Stores"
+start
+process save "Save the order"
+database db "Orders"
+stored data sd "Backup"
+internal storage mem "Cache"
+direct access disk "Disk"
+end
+start -> save -> end
+db -> save
+sd -> save
+mem -> save
+disk -> save
+```
+
+![Save the order with arrows from four stores: a cylinder Orders, a box round on one side Backup, a box with two lines Cache, and a cylinder on its side Disk](../img/process/flowchart-stores.svg)
+
+`database`, `stored data`, `internal storage` and `direct access` are where data is kept. They hold data, so Wombat does not ask for a way from them to the end.
+
+## Connectors and pages
+
+<!-- picture: process/flowchart-connectors -->
+```wombat
+diagram flowchart "Connectors"
+start
+process a "First half"
+connector out "A"
+connector in "A"
+process b "Second half"
+page more "2"
+start -> a -> out
+in -> b -> more
+```
+
+![First half goes into a small circle A; another circle A starts Second half, which ends in a pentagon pointing down, 2](../img/process/flowchart-connectors.svg)
+
+- `connector c "A"` is a **small circle**: the flow goes on at another connector with the same text. It cuts a long line.
+- `page p "2"` is a **pentagon pointing down**: the flow goes on on another page.
+
+## Paths that meet, and parallel steps
+
+<!-- picture: process/flowchart-joins -->
+```wombat
+diagram flowchart "Joins"
+start
+decision d "Card?"
+process card "Pay by card"
+process cash "Pay in cash"
+merge m
+parallel split
+process mail "Mail the receipt"
+process log "Log the sale"
+or o
+junction j
+end
+start -> d
+d -> card : yes
+d -> cash : no
+card -> m
+cash -> m
+m -> split
+split -> mail
+split -> log
+mail -> o
+log -> o
+o -> j -> end
+```
+
+![The two payments meet at a triangle; two lines across start Mail the receipt and Log the sale at the same time; they meet at a circle with a plus, then a circle with an X, then End](../img/process/flowchart-joins.svg)
+
+| Written | Drawn | Means |
+|---|---|---|
+| `merge m` | a triangle | paths that come together |
+| `or o` | a circle with a plus | one or more of the paths |
+| `junction j` | a circle with an X | all of the paths |
+| `parallel p` | two lines across | steps at the same time |
+
+## Lanes: who does each step
+
+<!-- picture: process/flowchart-lanes -->
+```wombat
+diagram flowchart "An invoice"
+
+lane Customer {
+  start
+  manual input order "Fill in the order"
+  document invoice "Invoice"
+  end paid "Paid"
+}
+lane Shop {
+  process check "Check the order"
+  decision ok "In stock?"
+  database stock "Stock"
+  predefined bill "Make the invoice"
+  delay wait "Wait for the payment"
+  process cancel "Cancel"
+  end cancelled "Cancelled"
+}
+
+start -> order -> check -> ok
+stock -> check
+ok -> bill : yes
+ok -> cancel : no
+cancel -> cancelled
+bill -> invoice -> wait -> paid
+note "Read from the database." on check
+```
+
+![Two lanes, Customer and Shop. The order goes from the customer to the shop, which checks it against the Stock database and asks "In stock?"; yes makes the invoice, which goes back to the customer, no cancels the order](../img/process/flowchart-lanes.svg)
+
+A flowchart of several people (a "cross-functional" flowchart) puts the steps of each one in a **lane**: `lane Customer { … }`. The lanes are side by side, in the order of the code, and every box is in one of them. A lane can hold lanes: its name goes across them. A **note** is an open bracket, joined by a dashed line.
+
+## Groups, styles and hints
+
+<!-- picture: process/flowchart-hints -->
+```wombat
+diagram flowchart "Hints"
+style io fill=#e8f4ff
+start
+data read "Read a, b" style=io
+group calc "Calculation" {
+  process sum "s = a + b"
+  process avg "m = s / 2"
+}
+data show "Show m" style=io
+database past "Past results"
+end
+start -> read -> sum -> avg -> show -> end
+past -> sum
+rank same past sum
+place past right of sum
+align read sum avg
+```
+
+![Read a, b and Show m in light blue; a frame Calculation around the two calculations; the database Past results beside the sum, with an arrow into it](../img/process/flowchart-hints.svg)
+
+## Everything on one table
+
+| Written | What it is |
+|---|---|
+| `start`, `end`, `end done "Done"` | where it begins and ends |
+| `process`, `preparation`, `predefined`, `manual operation`, `delay` | steps |
+| `decision d "Question?"`, `d -> a : yes` | a question and its answers |
+| `data`, `manual input`, `display`, `document`, `documents` | input and output |
+| `database`, `stored data`, `internal storage`, `direct access` | where data is kept |
+| `loop start`, `loop end` | the limits of a loop |
+| `connector c "A"`, `page p "2"` | the flow goes on elsewhere |
+| `merge`, `or`, `junction`, `parallel` | paths that meet, parallel steps |
+| `lane L { … }` | who does each step |
+| `note`, `group`, `style`, `rank`, `place`, `align` | as in free diagrams |
+
+Each symbol is also a shape of [free diagrams](../free/boxes.md#the-shapes-of-a-flowchart). The card and the paper tape of the old standards are left out: they are media nobody uses now.
+
+## What Wombat checks
+
+<!-- expect: error: each way out of the decision "d" says its answer -->
+```wombat
+diagram flowchart
+start
+decision d "Ok?"
+process a "A"
+end
+start -> d
+d -> a
+d -> end : no
+a -> end
+```
+
+```text
+error: each way out of the decision "d" says its answer, after " : ": d -> a : yes
+```
+
+<!-- expect: error: nothing leaves an end -->
+```wombat
+diagram flowchart
+start
+process a "A"
+end
+start -> a -> end
+end -> a
+```
+
+```text
+error: nothing leaves an end: end is where the flowchart stops. Start the line from the step before it.
+```
+
+<!-- expect: warning: "a" has 2 ways out, and it is not a decision -->
+```wombat
+diagram flowchart
+start
+process a "A"
+process b "B"
+end
+start -> a
+a -> b
+a -> end
+b -> end
+```
+
+```text
+warning: "a" has 2 ways out, and it is not a decision: put a decision after it, to say which way to go (decision d "Question?").
+```
+
+<!-- expect: warning: the start never reaches "b" -->
+```wombat
+diagram flowchart
+start
+process a "A"
+process b "B"
+end
+start -> a -> end
+b -> b
+```
+
+```text
+warning: the start never reaches "b": draw a line into it.
+```
+
+And also: each box is declared once; nothing goes into a start; a decision has two ways out or more, with different answers; a warning for more than one start, for a box from which no way leads to an end, and for a connector with no partner.
+
+## Not drawn yet
+
+A flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves).
+
+Next: [BPMN](bpmn.md), for the processes of a business.

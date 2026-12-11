@@ -121,7 +121,7 @@ m -> n -> o -> p -> q -> r
 
 ![Three rows of flowchart symbols, each with its name: parallelogram, documents, slanted, trapezoid, display, subroutine; delay, stored, internal, drum, loopstart, loopend; offpage, triangle, orjunction, sumjunction, parallel, bracket](../img/free/flow-shapes.svg)
 
-What each symbol means is on [the flowchart page](../10-flowcharts.md#the-symbols). For a real flowchart, `diagram flowchart` draws the same symbols with their own words (`decision`, `data`, `document`…) and checks the flow.
+What each symbol means is on [the flowchart page](../process/flowchart.md#input-and-output). For a real flowchart, `diagram flowchart` draws the same symbols with their own words (`decision`, `data`, `document`…) and checks the flow.
 
 ## The options of a box
 

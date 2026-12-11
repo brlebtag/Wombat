@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.36.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.37.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -105,7 +105,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--diff HEAD` | the same, against the file in the last commit (it needs git, and the file in a commit) |
 | `--notes` | the conversation: what is for Claude (open remarks, answers), what waits for the user (questions, remarks done), the versions and the locked lines |
 | `--use <name=version>` | draws another version than the `choose` line says, without changing the file (`--use side=a`; more than one: `--use side=a,tidy=b`). With `--sheet`, `--use side=all` draws every version of `side` |
-| `--sheet` | one picture (`-o sheet.png` or `.svg`) with the others side by side, the name of each under it: the `.wombat` files given, the `.svg` pictures that Wombat wrote, and the pictures a chapter of the guide shows (`03-checking.md`). Rows of up to 1600 pixels |
+| `--sheet` | one picture (`-o sheet.png` or `.svg`) with the others side by side, the name of each under it: the `.wombat` files given, the `.svg` pictures that Wombat wrote, and the pictures a chapter of the guide shows (`start/02-checking.md`). Rows of up to 1600 pixels |
 | `-q`, `--quiet` | prints only errors and warnings |
 | `-h`, `--help` | the help |
 | `-v`, `--version` | the version |
@@ -279,7 +279,7 @@ The idea of a database, in Peter Chen's notation ([the chapter](db/conceptual.md
 
 ## diagram flowchart
 
-The steps of an algorithm or a process ([the chapter](10-flowcharts.md)). It goes down unless the first line says `direction=`.
+The steps of an algorithm or a process ([the chapter](process/README.md)). It goes down unless the first line says `direction=`.
 
 | Statement | Example |
 |---|---|
@@ -301,7 +301,7 @@ The steps of an algorithm or a process ([the chapter](10-flowcharts.md)). It goe
 
 ## diagram bpmn
 
-A business process in BPMN 2.0 ([the chapter](10-flowcharts.md#business-processes-in-bpmn)). It goes right unless the first line says `direction=`. `colors=bizagi` on the first line gives each kind of element its color, as Bizagi draws BPMN ([colors](10-flowcharts.md#colors)); the colors written on an element win (`colors=none`, the default: black and white).
+A business process in BPMN 2.0 ([the chapter](process/bpmn.md)). It goes right unless the first line says `direction=`. `colors=bizagi` on the first line gives each kind of element its color, as Bizagi draws BPMN ([colors](process/bpmn.md#colors)); the colors written on an element win (`colors=none`, the default: black and white).
 
 | Statement | Example |
 |---|---|
