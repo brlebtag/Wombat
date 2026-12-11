@@ -432,6 +432,29 @@
     for (const e of m.edges) put(e, P.flow);
   }
 
+  // how far a boundary event is from the one before it on the border of their task
+  function boundaryStep(prev, b, n, LR) {
+    const r = W.bpmnDraw.R;
+    if (LR) return Math.max(2 * r + 6, prev.w / 2 + b.w / 2 + 10);
+    return Math.max(2 * r + 6, prev.h / 2 + b.h / 2 + (n.box && n.box.lines ? n.box.lines.length * 15 : 0) + 4);
+  }
+  // a task with two boundary events or more grows to hold them side by side (with 22 at each end, as the first one has)
+  function growBpmn(model) {
+    const LR = model.dir !== 'down' && model.dir !== 'up';
+    const byId = new Map(model.nodes.map((n) => [n.id, n]));
+    const on = new Map();
+    for (const n of model.nodes) if (n.bpmn && n.bpmn.task && byId.has(n.bpmn.task)) { if (!on.has(n.bpmn.task)) on.set(n.bpmn.task, []); on.get(n.bpmn.task).push(n); }
+    for (const [tid, list] of on) {
+      if (list.length < 2) continue;
+      let off = 0;
+      for (let k = 1; k < list.length; k++) off += boundaryStep(list[k - 1].box, list[k].box, list[k], LR);
+      const last = list[list.length - 1];
+      const need = 44 + off + (LR ? 0 : (last.box.lines ? last.box.lines.length * 15 : 0));
+      const t = byId.get(tid).box;
+      if (LR) t.w = Math.max(t.w, Math.ceil(need)); else t.h = Math.max(t.h, Math.ceil(need));
+    }
+  }
+
   // ---- the layout: the engine, then each boundary event moved onto the bottom border of its task ----
   function placeBpmn(model, opt) {
     const R = W.place(model, Object.assign({}, opt, { plain: true }));
@@ -440,11 +463,16 @@
     const r = W.bpmnDraw.R;
     for (const [tid, list] of on) {
       const t = R.nodes[tid];
-      list.forEach((n, k) => {
+      // side by side, in the order of the code: each one far enough from the one before that its text (at its right,
+      // or above it when the flow goes down) stays clear of the circle and the text next to it
+      let off = 0, prev = null;
+      list.forEach((n) => {
         const b = R.nodes[n.id];
         // across: on the bottom border, from the right; down: on the right border, from the bottom
         const LR = model.dir !== 'down' && model.dir !== 'up';
-        const cx = LR ? t.x + t.w - 22 - k * (2 * r + 6) : t.x + t.w, cy = LR ? t.y + t.h : t.y + t.h - 22 - k * (2 * r + 6);
+        if (prev) off += boundaryStep(prev, b, n, LR);
+        prev = b;
+        const cx = LR ? t.x + t.w - 22 - off : t.x + t.w, cy = LR ? t.y + t.h : t.y + t.h - 22 - off;
         b.x = cx - b.w / 2; b.y = cy - b.h / 2;
         // its ways out: out of the circle (down, or right) to where the line left the old place, then as before
         for (const e of model.edges) {
@@ -478,5 +506,5 @@
     return R;
   }
 
-  W.languages.bpmn = { build, place: placeBpmn, diagramOptions: { colors: ['none', 'bizagi'] }, words: ['start', 'event', 'end', 'task', 'subprocess', 'call', 'gateway', 'data', 'store', 'pool', 'lane', 'group', 'note', 'style', 'rank', 'place', 'align'] };
+  W.languages.bpmn = { build, place: placeBpmn, grow: growBpmn, diagramOptions: { colors: ['none', 'bizagi'] }, words: ['start', 'event', 'end', 'task', 'subprocess', 'call', 'gateway', 'data', 'store', 'pool', 'lane', 'group', 'note', 'style', 'rank', 'place', 'align'] };
 })(globalThis.Wombat = globalThis.Wombat || {});

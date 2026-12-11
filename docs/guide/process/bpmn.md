@@ -302,39 +302,29 @@ assess -> end
 
 <!-- picture: process/bpmn-boundary -->
 ```wombat
-diagram bpmn "A timer that stops the task"
+diagram bpmn "Boundary events"
 start
 task pack "Pack the goods"
 event late "48 hours" timer on=pack
-task ship "Ship"
-task cancel "Cancel"
-end
-end cancelled "Cancelled"
-start -> pack -> ship -> end
-late -> cancel -> cancelled
-```
-
-![The task Pack the goods with a timer on its border, 48 hours, leading to Cancel](../img/process/bpmn-boundary.svg)
-
-A **boundary event** sits on the border of a task, a sub-process or a call: `event late "48 hours" timer on=pack`. When it happens, the task stops, and the path leaves by the event's own line.
-
-<!-- picture: process/bpmn-boundary-on -->
-```wombat
-diagram bpmn "A timer that does not stop the task"
-start
-task pack "Pack the goods"
 event remind "24 hours" timer on=pack interrupting=no
 task ship "Ship"
+task cancel "Cancel"
 task mail "Remind the warehouse"
 end
+end cancelled "Cancelled"
 end reminded "Reminded"
 start -> pack -> ship -> end
+late -> cancel -> cancelled
 remind -> mail -> reminded
 ```
 
-![The same task with a dashed timer, 24 hours, leading to Remind the warehouse while the packing goes on](../img/process/bpmn-boundary-on.svg)
+![The task Pack the goods with two timers on its bottom border: 48 hours, solid, leading to Cancel; and 24 hours, dashed, leading to Remind the warehouse while the packing goes on](../img/process/bpmn-boundary.svg)
+
+A **boundary event** sits on the border of a task, a sub-process or a call: `event late "48 hours" timer on=pack`. When it happens, the task stops, and the path leaves by the event's own line.
 
 `interrupting=no` draws it **dashed**: the task goes on, and the event's path runs beside it.
+
+A task can have several boundary events. They sit side by side on its border, the first one written at the right, and the task grows wide enough to hold them.
 
 ## Data
 

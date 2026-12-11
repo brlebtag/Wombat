@@ -50,3 +50,10 @@ Stage 1 first: it is small, changes no picture, and catches a real mistake. Then
 - It works when the components are declared after the line, as the rest of the language does.
 - A line whose name is no interface of either end stays quiet, as recommended.
 - No picture changed. The component page shows the warning in "What Wombat checks", and the reference says it.
+
+### Stage 3: boundary events side by side (0.40.0)
+
+- Wombat already put the boundary events of one task in a row, but only 6 points apart: the circles nearly touched, and their texts and boxes were on each other (the warning "the boxes … are on each other").
+- Now each event is far enough from the one before it for its text: `boundaryStep` in `js/bpmn/bpmn.js`. Across, the first one written is at the right; going down, at the bottom of the right border.
+- **The task grows** to hold them (`growBpmn`, through a new hook of the layout, `grow`, called in `js/layout/place.js` right after the boxes are measured). A task with one boundary event keeps its size: no picture in `test/ref` or the guide changed.
+- The guide shows both timers on one task again (`process/bpmn.md`, "Boundary events").

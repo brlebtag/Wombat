@@ -75,6 +75,8 @@
     const gById = new Map(model.groups.map((g) => [g.id, g]));
     // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
     for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
+    // a sub-language may make some boxes larger before the layout (BPMN: a task wide enough for its boundary events)
+    if (lang && lang.grow) lang.grow(model);
     // a class with qualifiers (UML) is wide enough for them side by side (tall enough, across)
     for (const n of model.nodes) {
       const qs = [];
