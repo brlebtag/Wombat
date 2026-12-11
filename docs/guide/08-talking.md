@@ -91,6 +91,8 @@ The two versions of the checkout, `a` and then `b` (the one the file draws):
 
 ![Version b of the checkout: the payments as a hexagon and the bank in a box](img/talk-side-b.svg)
 
+To see every version at once, side by side, with the name of each under it: `--use side=all --sheet -o versions.png` ([checking a diagram](03-checking.md#side-by-side---sheet)).
+
 When you have chosen, the versions that lost can go, and the lines of the winner can leave their block.
 
 ## lock: what you approved

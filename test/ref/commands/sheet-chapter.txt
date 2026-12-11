@@ -1,0 +1,3 @@
+$ wombat docs/guide/03-checking.md --sheet -o test/out/sheet-chapter.png
+test/out/sheet-chapter.png (584×316, 2 pictures: check-team, check-team-fixed)
+(exit 0)

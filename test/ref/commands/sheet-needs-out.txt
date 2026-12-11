@@ -1,0 +1,3 @@
+$ wombat examples/deploy.wombat --sheet
+wombat: --sheet writes one picture: add -o sheet.png (or sheet.svg)
+(exit 2)

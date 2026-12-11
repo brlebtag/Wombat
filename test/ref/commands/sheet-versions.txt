@@ -1,0 +1,3 @@
+$ wombat test/cases/talk.wombat --use side=all --sheet -o test/out/sheet-versions.svg
+test/out/sheet-versions.svg (1284×188, 2 pictures: talk.wombat side=a, talk.wombat side=b)
+(exit 0)

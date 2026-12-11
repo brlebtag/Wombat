@@ -1,0 +1,3 @@
+$ wombat examples/deploy.wombat examples/lines.wombat --sheet -o test/out/sheet-files.png -s 0.5
+test/out/sheet-files.png (506×333, 2 pictures: deploy.wombat, lines.wombat)
+(exit 0)

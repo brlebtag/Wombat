@@ -151,6 +151,22 @@ size: 190×324 -> 262×324
 
 It says the boxes and lines added or removed, which boxes moved and by how much (in pixels, right and down), and how the numbers changed. A small change in the code should give a small change in the picture; `--diff` shows when it does not. `--diff HEAD` compares with the file in the last commit, when the file is in git.
 
+## Side by side: --sheet
+
+`--diff` says what moved; to see it, put the two pictures side by side:
+
+```
+node cli/wombat.js orders-before.wombat orders.wombat --sheet -o compare.png
+```
+
+```
+compare.png (508×374, 2 pictures: orders-before.wombat, orders.wombat)
+```
+
+`--sheet` writes one picture (`.png` or `.svg`) with the pictures of the files given, left to right in the order given, the name of each under it, on a gray background. Many pictures make several rows. Besides `.wombat` files, a sheet takes the `.svg` pictures that Wombat wrote, and a chapter of this guide (`docs/guide/04-uml-structure.md`): its pictures. `-s` and `--crop` work as for one picture.
+
+With [versions](08-talking.md#versions-two-ways-side-by-side), `--use side=all` puts every version of `side` on the sheet.
+
 ## Text as curves
 
 The SVG names the font Inter, with common fonts after it for computers that do not have Inter; the letters can then be a little wider or narrower than Wombat measured. `--text-curves` draws the letters of the SVG as curves, from the font inside Wombat, so the SVG looks the same everywhere (the text can no longer be selected or searched). The pictures of this guide are made that way:

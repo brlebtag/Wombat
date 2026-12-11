@@ -1,0 +1,4 @@
+$ wombat examples/deploy.wombat --use side=all --sheet -o none.png
+wombat: --use side=all: "examples/deploy.wombat" has no "choose side" line.
+wombat: there is no picture to put on the sheet.
+(exit 1)

@@ -7,6 +7,8 @@ Wombat is a language for diagrams. You declare the parts and how they connect, o
 
 **[Open the studio online →](https://brlebtag.github.io/Wombat/)** It runs in your browser, with nothing to install.
 
+**[Read the guide →](docs/guide/README.md)** Step by step, from your first diagram to UML, with the picture of every example. Also: [the reference](docs/guide/20-reference.md) (everything on one page), [common problems](docs/guide/21-problems.md) and [the glossary](docs/guide/22-glossary.md).
+
 ```
 diagram uml class "Shop"
 
@@ -29,10 +31,10 @@ Order "1" *-- "1..*" OrderLine
 - **Sub-languages:** `diagram free` for any diagram, with any shape and any line; `diagram uml class` (or `usecase`, `sequence`, `activity`, `state`, `component`, `deployment`…) for strict UML, following [uml-diagrams.org](https://www.uml-diagrams.org/). In UML, breaking a rule is an error that says how to fix it.
 - **Automatic layout:** no coordinates. Hints like `direction=right` or `rank same Order Invoice`, when you want them.
 - **The same picture everywhere:** a web page that opens with no installs, and a command line, give the same SVG and PNG, byte for byte.
-- **Checks for Claude:** `--check`, `--info`, `--at` and `--diff` let Claude check a diagram before a person looks at it.
+- **Checks for Claude:** `--check`, `--info`, `--at` and `--diff` let Claude check a diagram before a person looks at it, and `--sheet` puts pictures side by side (before and after, or every version).
 - **Talking in the file:** your remarks for Claude (`remark "Too crowded" on pay`), Claude's questions (`ask`), versions to compare (`version`, `choose`) and what you approved (`lock`), all in the `.wombat` file, with buttons on the page and `--notes` for Claude. The [`wombat` skill](.claude/skills/wombat/SKILL.md) teaches Claude the whole cycle.
 
-**Status:** version 0.8.0 has `diagram free`, the UML structure diagrams (`uml class`, `uml object`, `uml package`, `uml component`, `uml deployment`), the behavior diagrams (`uml usecase`, `uml activity`, `uml state`) and the interactions (`uml sequence`, `uml communication`), the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`) and the studio: the page, with menus, the views Code, Split and Diagram, many diagrams kept in the browser, themes, help, and folder mode for working with Claude; and the conversation in the file (`remark`, `ask`, `version`, `choose`, `lock`, `--notes`, `--use`, `--diff HEAD`), with the `wombat` skill for Claude; and [the guide](docs/guide/README.md), step by step, with the picture of every example, common problems and a glossary. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
+**Status:** version 0.9.0 has `diagram free`, the UML structure diagrams (`uml class`, `uml object`, `uml package`, `uml component`, `uml deployment`), the behavior diagrams (`uml usecase`, `uml activity`, `uml state`) and the interactions (`uml sequence`, `uml communication`), the layout engine, SVG and PNG (drawn by Wombat itself), the checks for Claude (`--check`, `--info`, `--at`, `--diff`, `--json`, `--sheet`) and the studio: the page, with menus, the views Code, Split and Diagram, many diagrams kept in the browser, themes, help, and folder mode for working with Claude; and the conversation in the file (`remark`, `ask`, `version`, `choose`, `lock`, `--notes`, `--use`, `--diff HEAD`), with the `wombat` skill for Claude; and [the guide](docs/guide/README.md), step by step, with the picture of every example, common problems and a glossary. Read [the guide](docs/guide/README.md), [the proposal](docs/plans/proposal.md) and [the UML sub-language](docs/plans/uml-language.md).
 
 ## Try it
 

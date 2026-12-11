@@ -24,6 +24,8 @@ node cli/wombat.js d.wombat --diff before.wombat # what changed: boxes and lines
 node cli/wombat.js d.wombat --diff HEAD          # what changed since the last commit (what the user did)
 node cli/wombat.js d.wombat --notes              # the talk: what the user asked for and answered
 node cli/wombat.js d.wombat --use side=a -o a.png   # another version, without changing the file
+node cli/wombat.js before.wombat d.wombat --sheet -o compare.png   # the pictures side by side, to look at them together
+node cli/wombat.js d.wombat --use side=all --sheet -o v.png       # every version of side, side by side
 node cli/wombat.js d.wombat --json               # the same as --info (and the talk), as JSON
 node cli/wombat.js d.wombat                      # writes d.svg next to the file (-o d.png for a PNG)
 ```
@@ -88,7 +90,7 @@ web -> api lock : orders                                   (lock goes before the
 
 **To ask (`ask`):** only what no number answers, after `--check` and the PNG are clean. One question per line, best answered with yes or no, about a few parts (`on`). The page has **Yes**, **No** and **Answer…**; the answer comes in `answer=`. When you have acted on the answer, delete the question: it is your line.
 
-**To offer versions:** put the lines that change in `version side:a { … }` and `version side:b { … }`, and write `choose side a b`. Check each version: `--use side=a --check` (the lines of a version that is not drawn are not even read). The user switches on the page with a click, and the choice stays in `use=`. The versions that lost go only when the user says so.
+**To offer versions:** put the lines that change in `version side:a { … }` and `version side:b { … }`, and write `choose side a b`. Check each version: `--use side=a --check` (the lines of a version that is not drawn are not even read), and look at them together: `--use side=all --sheet -o versions.png`. The user switches on the page with a click, and the choice stays in `use=`. The versions that lost go only when the user says so.
 
 **`lock` is the user's.** Do not change a locked line (or the lines inside a locked block) without asking first. `--diff` says at the top "attention: … locked lines were changed or removed" when you did.
 

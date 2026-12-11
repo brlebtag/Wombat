@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.8.1 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.9.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -89,7 +89,8 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--diff <old.wombat>` | boxes and lines added or removed, the boxes that moved (by their centers), and the numbers before and after; first, the locked lines that changed or went away |
 | `--diff HEAD` | the same, against the file in the last commit (it needs git, and the file in a commit) |
 | `--notes` | the conversation: what is for Claude (open remarks, answers), what waits for the user (questions, remarks done), the versions and the locked lines |
-| `--use <name=version>` | draws another version than the `choose` line says, without changing the file (`--use side=a`; more than one: `--use side=a,tidy=b`) |
+| `--use <name=version>` | draws another version than the `choose` line says, without changing the file (`--use side=a`; more than one: `--use side=a,tidy=b`). With `--sheet`, `--use side=all` draws every version of `side` |
+| `--sheet` | one picture (`-o sheet.png` or `.svg`) with the others side by side, the name of each under it: the `.wombat` files given, the `.svg` pictures that Wombat wrote, and the pictures a chapter of the guide shows (`03-checking.md`). Rows of up to 1600 pixels |
 | `-q`, `--quiet` | prints only errors and warnings |
 | `-h`, `--help` | the help |
 | `-v`, `--version` | the version |

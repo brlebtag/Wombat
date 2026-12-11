@@ -12,9 +12,10 @@ Usage:
   wombat <file.wombat> -o out.png      the picture as PNG (or .svg), drawn by Wombat itself
   wombat a.wombat b.wombat             one picture for each file
   wombat <file.wombat> --check         errors, warnings and the layout numbers; writes nothing
+  wombat a.wombat b.wombat --sheet -o compare.png    the pictures side by side, the name of each under it
 
 Options:
-  -o, --out <file>      where to write the picture: .svg or .png (only with one file)
+  -o, --out <file>      where to write the picture: .svg or .png (only with one file, or with --sheet)
   -s, --scale <n>       the PNG at n times the size (0.25 to 8; default 1)
   --crop <x,y,w,h>      only that piece of the PNG (in pixels of the picture at scale 1);
                         with -s 3, a closer look at a corner
@@ -29,6 +30,9 @@ Options:
   --notes               the conversation in the file: the remarks and answers for Claude, the questions waiting
                         for the user, the versions and the locks
   --use <name=version>  draw another version than the choose line says (--use tidy=b; more: --use tidy=b,side=a)
+  --sheet               one picture with all the others side by side, the name of each under it (needs -o):
+                        the files given (.wombat, the .svg pictures of Wombat, or a chapter .md: the pictures
+                        it shows), and --use name=all for every version of a choose
   -q, --quiet           print only errors and warnings
   -h, --help            this help
   -v, --version         the version
@@ -56,7 +60,7 @@ The usual messages and what to do: docs/guide/21-problems.md. The words: docs/gu
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'notes', 'use', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -66,7 +70,7 @@ function readFile(f) {
 
 function main(argv) {
   const files = [];
-  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, notes: false, use: {}, quiet: false };
+  const o = { out: null, scale: 1, crop: null, curves: false, check: false, info: false, json: false, at: null, diff: null, notes: false, use: {}, sheet: false, quiet: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = (what) => { const v = argv[++i]; if (v === undefined) fail(`${a} needs ${what}.`); return v; };
@@ -89,16 +93,24 @@ function main(argv) {
         o.use[m[1]] = m[2];
       }
     }
+    else if (a === '--sheet') o.sheet = true;
     else if (a === '-q' || a === '--quiet') o.quiet = true;
     else if (a.startsWith('-')) { const near = W.closest(a.replace(/^-+/, ''), OPTS); fail(`there is no option "${a}".${near ? ` Did you mean --${near}?` : ''} See wombat --help.`); }
     else files.push(a);
   }
   if (!files.length) { console.log(HELP); return 2; }
-  if (o.out && files.length > 1) fail('-o works with one file only. Without -o, each file gets its picture next to it.');
+  if (o.out && files.length > 1 && !o.sheet) fail('-o works with one file only (or with --sheet, to put the pictures side by side). Without -o, each file gets its picture next to it.');
   const ext = o.out ? path.extname(o.out).toLowerCase() : '.svg';
   if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
   if (o.crop && ext !== '.png') fail('--crop cuts a piece of the PNG: add -o piece.png');
   const report = o.info || o.json || o.notes || o.at !== null || o.diff !== null;
+  const all = Object.keys(o.use).filter((k) => o.use[k] === 'all');
+  if (o.sheet) {
+    if (!o.out) fail('--sheet writes one picture: add -o sheet.png (or sheet.svg)');
+    if (report || o.check) fail('--sheet draws the pictures side by side: it does not go with --check, --info, --json, --at, --diff or --notes');
+    return sheet(files, o, ext, all);
+  }
+  if (all.length) fail(`--use ${all[0]}=all draws every version, side by side: add --sheet -o versions.png`);
   let bad = 0;
   for (const f of files) {
     const text = readFile(f);
@@ -129,20 +141,86 @@ function main(argv) {
     }
     if (o.check || (report && !o.out)) continue;
     const dest = o.out || f.replace(/\.wombat$/i, '') + '.svg';
-    let data, size;
-    if (ext === '.png') {
-      let img = W.raster(r.svg, { scale: o.scale });
-      if (o.crop) img = crop(img, o.crop.map((v) => Math.round(v * o.scale)));
-      data = W.png.encode(img.w, img.h, img.rgb);
-      size = `${img.w}×${img.h}`;
-    } else {
-      data = o.curves ? W.textToCurves(r.svg) : r.svg;
-      size = `${r.width}×${r.height}`;
-    }
+    const { data, size } = picture(r.svg, r.width, r.height, ext, o);
     try { fs.writeFileSync(dest, data); } catch (e) { console.error(`wombat: cannot write "${dest}" (${e.code || e.message})`); bad++; continue; }
     if (!o.quiet) console.log(`${f} -> ${dest} (${size}, ${what})`);
   }
   return bad ? 1 : 0;
+}
+
+// --sheet: the pictures side by side in one picture (W.sheet), the name of each under it
+function sheet(files, o, ext, all) {
+  const items = [];
+  let bad = 0;
+  const fixed = {};
+  for (const k of Object.keys(o.use)) if (o.use[k] !== 'all') fixed[k] = o.use[k];
+  const add = (p, name) => {
+    const svg = readFile(p);
+    if (svg === null) { bad++; return; }
+    if (!/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="[\d.]+" height="[\d.]+"/.test(svg)) { console.error(`wombat: "${p}" is not a picture that Wombat wrote. A sheet takes .wombat files, the .svg pictures of Wombat and the chapters of the guide (.md).`); bad++; return; }
+    items.push({ svg, name });
+  };
+  for (const f of files) {
+    const fx = path.extname(f).toLowerCase();
+    if (fx === '.svg') { add(f, path.basename(f)); continue; }
+    if (fx === '.md') {
+      const text = readFile(f);
+      if (text === null) { bad++; continue; }
+      const pics = picturesOf(text);
+      if (!pics.length) { console.error(`wombat: "${f}" shows no .svg picture (![what it shows](img/name.svg)).`); bad++; continue; }
+      for (const p of pics) add(path.join(path.dirname(f), p), path.basename(p, '.svg'));
+      continue;
+    }
+    const text = readFile(f);
+    if (text === null) { bad++; continue; }
+    // the versions to draw: every combination of the versions of the names with =all
+    let uses = [fixed];
+    if (all.length) {
+      const r0 = W.run(text, f, { use: fixed });
+      const talk = r0.model && r0.model.talk;
+      if (!talk) { for (const d of r0.errors) console.error(W.formatDiag(d)); bad++; continue; }
+      for (const name of all) {
+        const c = talk.chooses.find((x) => x.name === name);
+        if (!c) { console.error(`wombat: --use ${name}=all: "${f}" has no "choose ${name}" line.`); bad++; uses = []; break; }
+        uses = uses.flatMap((u) => c.options.map((v) => Object.assign({}, u, { [name]: v })));
+      }
+    }
+    for (const u of uses) {
+      const r = W.run(text, f, { use: u });
+      for (const d of r.errors.concat(r.warnings)) console.error(W.formatDiag(d));
+      if (r.errors.length) { bad++; continue; }
+      const tag = all.map((k) => `${k}=${u[k]}`).join(' ');
+      items.push({ svg: r.svg, name: path.basename(f) + (tag ? ' ' + tag : '') });
+    }
+  }
+  if (!items.length) { console.error('wombat: there is no picture to put on the sheet.'); return 1; }
+  const s = W.sheet(items);
+  const { data, size } = picture(s.svg, s.width, s.height, ext, o);
+  try { fs.writeFileSync(o.out, data); } catch (e) { console.error(`wombat: cannot write "${o.out}" (${e.code || e.message})`); return 1; }
+  if (!o.quiet) console.log(`${o.out} (${size}, ${items.length} ${items.length === 1 ? 'picture' : 'pictures'}: ${items.map((i) => i.name).join(', ')})`);
+  return bad ? 1 : 0;
+}
+
+// the pictures a chapter shows (![…](….svg)), outside its code blocks, in order, each once
+function picturesOf(md) {
+  let inCode = false;
+  const out = [];
+  for (const l of md.replace(/\r\n/g, '\n').split('\n')) {
+    if (/^```/.test(l)) { inCode = !inCode; continue; }
+    if (inCode) continue;
+    for (const m of l.replace(/`[^`]*`/g, '').matchAll(/!\[[^\]]*\]\(([^)\s]+\.svg)\)/g)) if (!out.includes(m[1]) && !/^[a-z]+:/i.test(m[1])) out.push(m[1]);
+  }
+  return out;
+}
+
+// the picture as the bytes of the file: the PNG (at -s, cut by --crop) or the SVG (with --text-curves, the letters as curves)
+function picture(svg, width, height, ext, o) {
+  if (ext === '.png') {
+    let img = W.raster(svg, { scale: o.scale });
+    if (o.crop) img = crop(img, o.crop.map((v) => Math.round(v * o.scale)));
+    return { data: W.png.encode(img.w, img.h, img.rgb), size: `${img.w}×${img.h}` };
+  }
+  return { data: o.curves ? W.textToCurves(svg) : svg, size: `${width}×${height}` };
 }
 
 // the file as it is in the last commit (--diff HEAD), with git

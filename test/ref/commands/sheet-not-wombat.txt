@@ -1,0 +1,4 @@
+$ wombat docs/logo.svg --sheet -o none.png
+wombat: "docs/logo.svg" is not a picture that Wombat wrote. A sheet takes .wombat files, the .svg pictures of Wombat and the chapters of the guide (.md).
+wombat: there is no picture to put on the sheet.
+(exit 1)

@@ -36,6 +36,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |
+| **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](03-checking.md#side-by-side---sheet) |
 | **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](02-free.md#boxes) |
 | **stereotype** | a UML keyword in guillemets: `<<entity>>`, drawn «entity». [UML structure](04-uml-structure.md) |
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](07-the-studio.md) |

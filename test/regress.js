@@ -7,7 +7,7 @@
    The cases of test/cases/errors/ say what they expect on lines "# expect: …" (the start of an error or warning
    message, with file:line:col). Every message must be expected, and every expected message must come.
    test/commands.txt runs the real command line (--info, --at, --diff…) and compares what it prints with
-   test/ref/commands/<name>.txt.
+   test/ref/commands/<name>.txt; a command that writes into test/out/ (-o test/out/x.svg) has its file compared too.
 
      npm test                       compares everything
      npm run test:update            writes the references again (only after looking at the pictures that changed)
@@ -95,6 +95,7 @@ for (const f of errors.filter(pick)) {
 // the command line, for real
 const CMDS = path.join(__dirname, 'commands.txt');
 fs.mkdirSync(path.join(REF, 'commands'), { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
 for (const ln of read(CMDS).split('\n')) {
   const m = /^([\w-]+):\s+(.+)$/.exec(ln.trim());
   if (!m || !pick(m[1])) continue;
@@ -110,7 +111,19 @@ for (const ln of read(CMDS).split('\n')) {
     let i = 0; while (i < a.length && a[i] === b[i]) i++;
     return `the output changed at line ${i + 1}:\n  before: ${a[i] ?? '(nothing)'}\n  now:    ${b[i] ?? '(nothing)'}`;
   });
-  if (bad) fail('command ' + name, bad); else pass('command ' + name);
+  // a command that writes into test/out/ (-o test/out/x.svg): the file is compared too, the SVG byte for byte and
+  // the PNG by its md5; when it is the same, it is removed (test/out/ keeps only what changed)
+  const oi = argv.indexOf('-o');
+  const wrote = oi >= 0 && /^test\/out\//.test(argv[oi + 1] || '') ? path.join(ROOT, argv[oi + 1]) : null;
+  let badFile = null;
+  if (wrote) {
+    const ext = path.extname(wrote).toLowerCase();
+    const data = fs.existsSync(wrote) ? fs.readFileSync(wrote) : null;
+    const haveFile = data === null ? '(no file)\n' : ext === '.png' ? `md5 ${crypto.createHash('md5').update(data).digest('hex')}\n` : data.toString('utf8');
+    badFile = compare(name, path.join('commands', name + (ext === '.png' ? '.png.md5' : ext)), haveFile, () => `the file ${argv[oi + 1]} changed: look at it in test/out/`);
+    if (!badFile && data !== null) fs.unlinkSync(wrote);
+  }
+  if (bad || badFile) fail('command ' + name, [bad, badFile].filter(Boolean).join('\n')); else pass('command ' + name);
 }
 
 const parts = [`${res.ok} ok`];

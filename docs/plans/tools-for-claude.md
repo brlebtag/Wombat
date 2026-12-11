@@ -39,3 +39,15 @@ node cli/wombat.js docs/guide/*.md --sheet -o guide.png
 ## Order
 
 1, then 2, each as its own version, after its "go ahead". 3 waits for a decision on the open question.
+
+## How it turned out: 1, the sheet (0.9.0)
+
+Built on 10/12/2026.
+
+- **`--sheet -o compare.png`** (or `.svg`) puts the pictures side by side, left to right in the order given, the name of each under it, on a gray background; a row ends at 1600 pixels (or the widest picture). It takes `.wombat` files, the `.svg` pictures that Wombat wrote, and a chapter of the guide (`.md`), for the pictures it shows. `--use side=all` draws every version of `side` (with two names, every pair). `-s`, `--crop` and `--text-curves` work as for one picture.
+- **One SVG, no new drawing:** `js/render/sheet.js` (`W.sheet`) puts the SVG of each picture into the sheet as it is, moved to a whole pixel, so the PNG of the sheet has the same pixels as the PNG of each picture. The page could use it for **Download all versions**; it does not yet.
+- **The messages:** `--sheet` without `-o`, with `--check` or `--info`, `--use side=all` without `--sheet`, a file without that `choose`, an `.svg` that Wombat did not write, a chapter that shows no picture: each says what to do. A file with errors prints them and stays off the sheet; the others are drawn.
+- **The tests:** 7 command cases. A command case that writes into `test/out/` (`-o test/out/x.svg`) now has its file compared too: the SVG byte for byte, the PNG by its md5. The file is removed when it is the same, so `test/out/` keeps only what changed. The check of the guide from 0.8.0 found the first gap at once: the reference did not name `--sheet` yet.
+- **The guide:** a section "Side by side: --sheet" in [checking a diagram](../guide/03-checking.md), a line in the versions of [talking](../guide/08-talking.md), the reference, the glossary, the help of the command line, the skill and the README.
+
+**Not done yet:** a picture of a sheet in the guide (the pictures of the guide come from its examples; a sheet would need a new mark), and the button on the page.
