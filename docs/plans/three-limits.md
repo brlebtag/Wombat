@@ -65,3 +65,5 @@ Stage 1 first: it is small, changes no picture, and catches a real mistake. Then
 - **No picture changed:** the 182 reference diagrams and the 236 pictures of the guide are the same, as none of them had a text on a box.
 - The small use case example the guide had to drop now draws with no warning, and is back on `uml/usecase.md` ("Multiplicities").
 - **Still a limit:** when two lines end close together on an ellipse in a cramped diagram, a text can still touch its corner (the second prototype keeps 2). More room between the layers would fix it, but would move existing pictures; left for later.
+
+- **Next:** [End texts beside round shapes](round-shapes-and-end-texts.md) takes what is left.
