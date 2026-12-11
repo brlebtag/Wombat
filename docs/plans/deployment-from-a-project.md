@@ -47,3 +47,10 @@ Nothing: the diagram stays as it is. If the short form comes, the file can lose 
 - The answer to the first open question: in `--check`, always, as the plan proposed. It is what Claude reads first.
 - The bends by name were left out: no one has needed them yet.
 - The output of `--check` and `--json` changed on purpose: 4 references of `test/ref/commands` were written again, with only lines added. No picture changed.
+
+### The short environment (0.44.0)
+
+- **Nothing new was needed.** Wombat already reads a block on one line: `environment rt "Node 20" { artifact realtime "realtime-service" <<container>> }` is the same as the block on three lines. That is the shorter form the plan asked for, and it keeps UML strict.
+- **The lines can use the name of the thing.** The note said a line could not end at an artifact. In 0.43.0, `browser -- realtime` is drawn to the artifact inside its environment, with no error (it may have been so in 0.30.0 too: the note's first try was not kept). So the name in the lines can be the name of the service.
+- Neither was written in the guide. The deployment page now has "Many containers, written short", with a picture of three containers on a Docker host, and the one-line block in its table.
+- The second option of the plan (a line to an artifact drawn to its environment) was not built: lines to the artifact already read well, and the plan recommended against bending the rule.

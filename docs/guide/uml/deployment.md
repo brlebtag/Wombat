@@ -131,6 +131,30 @@ web -- db <<protocol>> : TCP/IP
 
 A communication path takes multiplicities (`"*"` many PCs, `"1"` one server), a name and a keyword, like an association.
 
+## Many containers, written short
+
+<!-- picture: uml/deployment-containers -->
+```wombat
+diagram uml deployment "Containers"
+device browser "Browser"
+node host "Docker host" {
+  environment web "Node 20" { artifact site "site" <<container>> }
+  environment rt "Node 20" { artifact realtime "realtime-service" <<container>> }
+  environment pg "PostgreSQL 16" { artifact data "orders-db" <<container>> }
+}
+browser -- site : HTTPS
+browser -- realtime : WebSocket
+site -- data : SQL
+realtime -- data : SQL
+```
+
+![A Docker host with three execution environments, each holding one container: site, realtime-service and orders-db. The browser has a line to site and one to realtime-service; both of them have a line to orders-db](../img/uml/deployment-containers.svg)
+
+A system of many containers has many environments with one artifact each. Two things keep the file short:
+
+- **A block on one line:** `environment rt "Node 20" { artifact realtime "realtime-service" <<container>> }`. It is the same as the block written on three lines.
+- **The lines use the name of the artifact:** `browser -- realtime` goes to the container itself, inside its environment, so the line says which program the network reaches. Strictly, a communication path joins nodes (`browser -- rt`); both are drawn, choose what the reader needs.
+
 ## Notes, styles and hints
 
 <!-- picture: uml/deployment-hints -->
@@ -162,6 +186,7 @@ note "Copied every night." on backup
 | `a ..> n <<deploy>>` | the same, drawn outside |
 | `a ..> C <<manifest>>` | the artifact is the file of a component |
 | `n1 "*" -- "1" n2 : HTTPS` | a communication path |
+| `environment e "Node 20" { artifact a "a" }` | a block on one line |
 | `component`, `package` | the components that artifacts manifest |
 
 ## What Wombat checks
