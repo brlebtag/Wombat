@@ -450,6 +450,34 @@ end
 
 [▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PY0xDsIwDEV3n-LjmYFOTIiRHU5giNtaSpMocVUQ4hwciIshOjC-4b0XTIYqE_qYl9so1cGnWVvbwkdNKNWSQ-ByjcrUXKpT1aLieBIwSZolwlKZHXxWCRAMvwDTC3Nyi-CVcUDTW1U_MgVrJcoDfLZh9A1TnyvY0Nc8oYNndDuGpnDgpHeH8Tr7a5cxLzB83tgzvUhToC8&name=process-flowchart-code-loops)
 
+### Lanes
+
+In a flowchart written like code, a lane has no block: the order of the code is the flow, and the steps of one lane are not together. Declare the lanes first, alone (`lane Customer`), and write `lane=` on a step: that step and the ones after it go in that lane, until another `lane=`. An `if`, a `while` and a `for` take `lane=` too.
+
+<!-- picture: process/flowchart-code-lanes -->
+```wombat
+diagram flowchart "An order"
+lane Customer
+lane Shop
+start lane=Customer
+manual input "Choose the items"
+process "Pay"
+if "Paid?" lane=Shop {
+  process "Pack the order"
+  process "Ship it"
+  display "Track the parcel" lane=Customer
+} else {
+  display "Say the card failed" lane=Customer
+}
+end
+```
+
+![Two lanes side by side, Customer and Shop. The customer chooses and pays; the question Paid? is in the Shop lane, whose yes packs and ships, and the customer tracks the parcel; no goes back to the customer, who is told the card failed; both reach End](../img/process/flowchart-code-lanes.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=ZY5dCgIxDITfe4qQe4iIFxDWC4Q2a4P9I-0ii3h36a4ui75lMvNN4oRuShHGkB_WkzbAU4KsjhVNoMRwnmrLkXVVg8_F1NaDXR82N1KaKICkMjXAs8-5MjTPII1jRVM0W64V8EIzGhn7IO6Ia02vhacB2MXsfeE_v-yswUsBaX3npJZAM-BVv_lCajngz3sv4FB5ObExA80LYUkdjCSB3R9mODnzBg&name=process-flowchart-code-lanes)
+
+A lane with lanes inside keeps a block, with only the lanes in it: `lane Shop { lane Desk  lane Office }`, each on its own line. A step in a group stays in the lane of the group.
+
 ### Names, notes and lines
 
 A step with a name can get a note, or a line from a store of data. The stores (`database`, `stored data`…) are not steps: they do not join the order, and they keep their own lines. An `if`, a `while` and a `for` take a name before the question: `if check "list[i] = x?" { … }`.

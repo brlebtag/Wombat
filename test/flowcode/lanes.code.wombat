@@ -1,0 +1,14 @@
+diagram flowchart "An order"
+lane Customer
+lane Shop
+start lane=Customer
+manual input "Choose the items"
+process "Pay"
+if "Paid?" lane=Shop {
+  process "Pack the order"
+  process "Ship it"
+  display "Track the parcel" lane=Customer
+} else {
+  display "Say the card failed" lane=Customer
+}
+end

@@ -72,7 +72,8 @@ The first line of a file says the kind of diagram:
                                     data, document, display, end; lines a -> b, answers more -> add : yes;
                                     lane Shop { lane Desk { … } } (lanes inside lanes); or written like code, the
                                     steps in order with no names: if "x > 0?" { … } else { … }, while "i <= n?" { … },
-                                    repeat { … } until "Done?", for "i from 1 to n" { … }
+                                    repeat { … } until "Done?", for "i from 1 to n" { … }; lanes: lane Shop
+                                    alone, then lane=Shop on a step
   diagram bpmn "Title"              a business process in BPMN: start, task t "Text" user, gateway g "Ok?",
                                     end, event e "48 hours" timer on=t, data, store, subprocess s "Text" { … }
                                     (drawn open; transaction, event); pool Shop { lane Sales

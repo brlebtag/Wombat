@@ -1,0 +1,19 @@
+diagram flowchart
+# expect: flowchart-code-lanes.wombat:9:3 error: in a flowchart written like code, a lane holds no steps:
+# expect: flowchart-code-lanes.wombat:12:1 error: there is no lane "Shpo". Did you mean lane=Shop?
+# expect: flowchart-code-lanes.wombat:14:3 error: a step in a group stays in the lane of its group (the
+# The mistakes of lanes in a flowchart written like code: a lane name with a typo, a lane with steps in its block,
+# a lane= inside a group, and a lane= before any lane.
+lane Customer
+lane Shop {
+  process "Pack"
+}
+start lane=Customer
+process "Pay" lane=Shpo
+group g "Group" {
+  process "In" lane=Shop
+}
+while "More?" {
+  process "Again"
+}
+end

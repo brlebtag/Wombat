@@ -52,6 +52,20 @@
       for (const p of pend) lines.push({ st: { line: st.line, col: st.col }, names: [{ v: p.id, col: st.col }, { v: n.id, col: st.col }], ops: [{ col: st.col }], label: p.label || '', look: {}, weight: p.weight, auto: true });
     }
     const steps0 = () => m.nodes.length;
+    // lanes written like code: lane Customer (no block) declares it; lane=Customer on a step puts it there, and the
+    // steps after it stay in that lane until another lane= (curLane). In a group, the step takes the group's lane.
+    let curLane = null;
+    const LANE = code ? { lane: 'text' } : {};
+    function laneOf(parent, o, st) {
+      if (!code) return parent;
+      if (parent) { if (o.lane !== undefined) err(st.line, st.col, `a step in a group stays in the lane of its group (the lane of the step before the group). Take lane= off this step, or move it out of the group.`); return parent; }
+      if (o.lane !== undefined) {
+        const g = byId.get(o.lane);
+        if (!g || !lanes.includes(g)) { const near = closest(o.lane, lanes.map((x) => x.id)); err(st.line, st.col, lanes.length ? `there is no lane "${o.lane}".${near ? ` Did you mean lane=${near}?` : ` The lanes are: ${lanes.map((x) => x.id).join(', ')}.`}` : `declare the lane first, before the steps: lane ${o.lane}`); return curLane; }
+        curLane = g.id;
+      }
+      return curLane;
+    }
     const firstStep = (from) => m.nodes.slice(from).find((n) => n.flow && !STORES.includes(n.flow));
     const wordOf = (st) => (st && st.toks[0] && st.toks[0].t === 'word' ? st.toks[0].v : null);
 
@@ -62,7 +76,8 @@
       if (!toks[k] || toks[k].t !== 'string') { err(st.line, (toks[k] || st.toks[st.toks.length - 1] || st).col, `${what} needs its question in quotes: ${what} "i <= n?" { … }`); return null; }
       const text = toks[k].v; k++;
       for (const t of toks.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${what} "Question?" { … }`);
-      const o = readOptions(st, toks.slice(k), Object.assign({ yes: 'text', no: 'text' }, LOOK), ctx, what);
+      const o = readOptions(st, toks.slice(k), Object.assign({ yes: 'text', no: 'text' }, LANE, LOOK), ctx, what);
+      parent = laneOf(parent, o, st);
       if (idt && byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return null; }
       const id = idt ? idt.v : autoId('step');
       const n = { id, label: text, shape: KINDS.decision, look: lookOf(o, ctx), parent, line: st.line, col: (idt || toks[k - 1]).col, declared: true, decl: m.nodes.length, flow: 'decision' };
@@ -136,7 +151,8 @@
       if (!t[k] || t[k].t !== 'string') { err(st.line, (t[k] || t[0]).col, 'for needs what it counts, in quotes: for "i from 1 to n" { … }'); return pend; }
       const text = t[k].v; k++;
       for (const x of t.slice(k)) if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: for "i from 1 to n" { … }`);
-      const o = readOptions(st, t.slice(k), Object.assign({ end: 'text' }, LOOK), ctx, 'a for');
+      const o = readOptions(st, t.slice(k), Object.assign({ end: 'text' }, LANE, LOOK), ctx, 'a for');
+      parent = laneOf(parent, o, st);
       if (idt && byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return pend; }
       const look = lookOf(o, ctx);
       const a = { id: idt ? idt.v : autoId('step'), label: text, shape: KINDS['loop start'], look, parent, line: st.line, col: (idt || t[k - 1]).col, declared: true, decl: m.nodes.length, flow: 'loop start' };
@@ -168,7 +184,7 @@
           if (code && n && !STORES.includes(n.flow)) { join(pend, n, st); pend = n.flow === 'end' ? [] : [{ id: n.id, label: '' }]; }
         }
         else if (w === 'lane') readLane(st, parent, inLane);
-        else if (w === 'group') pend = readGroup(st, parent, inLane, pend);
+        else if (w === 'group') pend = readGroup(st, parent || (code ? curLane : null), inLane, pend);
         else if (w === 'note') readNote(st, parent);
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the lanes and groups.'); else readStyle(st, ctx); }
         else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
@@ -202,7 +218,8 @@
       if (st.toks[k] && st.toks[k].t === 'string') { text = st.toks[k].v; k++; }
       for (const t of st.toks.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`);
       if (st.label) err(st.line, st.label.col - 2, `a box has no " : ". Put its text in quotes: ${word} ${idt ? idt.v : word} "${st.label.v}"`);
-      const o = readOptions(st, st.toks.slice(k), LOOK, ctx, `a ${word}`);
+      const o = readOptions(st, st.toks.slice(k), Object.assign({}, LANE, LOOK), ctx, `a ${word}`);
+      parent = laneOf(parent, o, st);
       const id = idt ? idt.v : !code ? word : word === 'start' || word === 'end' ? autoId(word) : autoId('step');
       if (byId.has(id)) { err(st.line, (idt || st.toks[0]).col, `"${id}" is already declared (line ${byId.get(id).line}). ${idt ? 'Use another name.' : `Give each ${word} its own name: ${word} ${word}2 "${word === 'end' ? 'End' : 'Start'}"`}`); return; }
       const label = text !== null ? text : word === 'start' ? 'Start' : word === 'end' ? 'End' : ['or', 'junction', 'parallel', 'merge'].includes(word) ? '' : id;
@@ -223,7 +240,10 @@
       if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the lane.`); return; }
       const g = { id: idt.v, label, look: lookOf(o, ctx), parent: parent || null, line: st.line, col: idt.col, isGroup: true, kind: 'uml-partition', umlKind: 'partition', uml: {} };
       m.groups.push(g); byId.set(g.id, g); lanes.push(g);
+      if (!st.block && code) return; // written like code: the steps say lane=Name
       if (!st.block) { err(st.line, st.col, `a lane needs a block, on the lines below "{": lane ${idt.v} { … }`); return; }
+      const other = code && st.block.find((x) => wordOf(x) !== 'lane');
+      if (other) { err(other.line, other.col, `in a flowchart written like code, a lane holds no steps: declare it alone (lane ${idt.v}), and write lane=${idt.v} on the first step of the lane. Its block may only hold the lanes inside it.`); return; }
       readBlock(st.block, g.id, true);
     }
 
@@ -370,6 +390,14 @@
       m.lanes = lanes.map((g) => g.id);
     }
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
+    // written like code with lanes: the boxes are declared lane by lane, as the long form writes them (the order breaks
+    // the ties of the layout), and in the order of the code inside a lane
+    if (code && lanes.length) {
+      const laneAt = (n) => { let p = n.parent; while (p && !lanes.some((g) => g.id === p)) { const x = byId.get(p); p = x && x.parent; } return p ? lanes.findIndex((g) => g.id === p) : -1; };
+      const order = m.nodes.map((n, i) => [laneAt(n), i, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+      order.forEach((n, i) => { n.decl = i; });
+      m.nodes.splice(0, m.nodes.length, ...order);
+    }
     m.styles = ctx.styles;
   }
 

@@ -1,0 +1,7 @@
+diagram flowchart
+# expect: flowchart-code-nolane.wombat:4:1 error: declare the lane first, before the steps: lane Shop
+# lane= with no lane declared.
+start lane=Shop
+if "x?" {
+}
+end

@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.48.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.49.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -299,6 +299,7 @@ The steps of an algorithm or a process ([the chapter](process/flowchart.md)). It
 | a loop that asks first | `while "i <= n?" { … }` |
 | a loop that asks after | `repeat { … } until "Done?"` |
 | the limits of a loop | `for "i from 1 to n" { … }`, `for "i from 1 to n" end="next i" { … }` |
+| lanes, written like code | `lane Customer` (no block), then `start lane=Customer`: the steps after it stay in that lane until another `lane=` |
 
 **The words of the symbols:** `start`, `end`, `process`, `decision`, `data`, `document`, `documents`, `manual input`, `manual operation`, `display`, `predefined`, `preparation`, `delay`, `database`, `stored data`, `internal storage`, `direct access`, `loop start`, `loop end`, `connector`, `page`, `merge`, `or`, `junction`, `parallel`.
 

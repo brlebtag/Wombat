@@ -112,3 +112,14 @@ Two things came up:
 - The messages: a question missing, an `else` or an `until` not right after a `}`, a block on one line, a repeat with no `until`, a block on a step. They are in `test/cases/errors/flowchart-code.wombat`.
 - `npm test` compares the four pairs of `test/flowcode/`.
 - The guide has the section "Written like code" on the flowchart page, with six pictures. The reference, the help of the command line and of the page, and the README were updated.
+
+**Stage 4, lanes (0.49.0).** This follows the recommendation.
+- Declare the lanes alone (`lane Customer`), with no block. Then `lane=Customer` on a step puts it there.
+- The steps after it stay in that lane until another `lane=`, so a lane is written once where the flow enters it.
+- `if`, `while` and `for` take `lane=` too.
+- A lane with lanes inside keeps a block that holds only lanes. A group takes the lane of the step before it.
+- In the long form the boxes are declared lane by lane, and that order breaks the ties of the layout. So the reader puts the boxes in that order too: lane by lane, and in the order of the code inside a lane. The pair `test/flowcode/lanes` gives the same picture as its long form.
+- The mistakes: a lane name with a typo (`Did you mean lane=Shop?`), steps in a lane's block, `lane=` inside a group, and `lane=` with no lane declared.
+- The guide has the subsection "Lanes" of "Written like code".
+
+All the stages are done. Still open, as the plan said: `break` and `continue`, and a command that writes the long form.

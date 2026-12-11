@@ -1,0 +1,20 @@
+diagram flowchart "An order"
+lane Customer {
+  start
+  manual input choose "Choose the items"
+  process pay "Pay"
+  display track "Track the parcel"
+  display failed "Say the card failed"
+  end
+}
+lane Shop {
+  decision paid "Paid?"
+  process pack "Pack the order"
+  process ship "Ship it"
+}
+start -> choose -> pay -> paid
+paid -> pack : yes
+pack -> ship -> track
+paid -> failed : no
+track -> end
+failed -> end
