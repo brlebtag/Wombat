@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.26.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.27.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -295,7 +295,7 @@ The steps of an algorithm or a process ([the chapter](10-flowcharts.md)). It goe
 
 ## diagram bpmn
 
-A business process in BPMN 2.0 ([the chapter](10-flowcharts.md#business-processes-in-bpmn)). It goes right unless the first line says `direction=`.
+A business process in BPMN 2.0 ([the chapter](10-flowcharts.md#business-processes-in-bpmn)). It goes right unless the first line says `direction=`. `colors=bizagi` on the first line gives each kind of element its color, as Bizagi draws BPMN ([colors](10-flowcharts.md#colors)); the colors written on an element win (`colors=none`, the default: black and white).
 
 | Statement | Example |
 |---|---|

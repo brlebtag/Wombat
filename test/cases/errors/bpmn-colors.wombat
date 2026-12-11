@@ -1,0 +1,3 @@
+diagram bpmn "Wrong" colors=bizagui
+# expect: bpmn-colors.wombat:1:22 error: colors=bizagui is not known. Did you mean colors=bizagi? Use:
+start

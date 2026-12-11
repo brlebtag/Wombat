@@ -282,6 +282,53 @@ late -> cancel -> lost
 - `event` makes an **event sub-process**, dotted: no line goes in or out; it runs when its start event happens (its start has a sign: `message`, `timer`…).
 - A boundary event with `on=pay` sits on the border of the open sub-process.
 
+### Colors
+
+With `colors=bizagi` on the first line, each kind of element gets its own color, as Bizagi draws BPMN: a green start, a red end, beige events in the middle, blue tasks and sub-processes, yellow gateways, and grey pools, lanes, data and lines. A reader finds the starts, the ends and the decisions at a glance.
+
+<!-- picture: bpmn-colors-claim -->
+```wombat
+diagram bpmn "An insurance claim" colors=bizagi
+
+start filed "Claim filed"
+task review "Review the claim" user
+gateway amount "Amount?"
+task auto "Pay at once" service
+subprocess assess "Assess the damage" loop
+call bill "Billing"
+gateway split parallel
+task inform "Tell the customer" send
+task archive "Archive" script multi
+gateway join parallel
+gateway wait event-based
+event answer "Answer" message
+event noAnswer "7 days" timer
+end closed "Closed"
+end dropped "Dropped" terminate
+store claims "Claims"
+
+group pay "Payment" {
+  task approve "Approve" rule
+}
+
+filed -> review -> amount
+amount -> auto [amount < 500]
+amount -> assess default
+assess -> approve -> bill -> split
+auto -> split
+split -> inform -> join
+split -> archive -> join
+join -> wait
+wait -> answer -> closed
+wait -> noAnswer -> dropped
+review ..> claims
+note "The customer has 7 days to answer." on wait
+```
+
+![The insurance claim in color: the start is a green circle, the tasks are blue rounded boxes, the gateways are yellow diamonds with an olive mark, the events in the middle are beige, the ends are red, and the lines and the store are grey](img/bpmn-colors-claim.svg)
+
+The colors written on an element win over the palette: `task ship "Ship" service fill=#fff4d6 stroke=#c77700` keeps its own. Without `colors=`, the diagram stays black and white (`colors=none`).
+
 ## What Wombat checks in BPMN
 
 - A sequence flow (`->`) stays in its pool; between pools, the flow is a message (`..>`). A message goes from one pool to another, never inside one.

@@ -225,8 +225,10 @@
     draw(g, b) {
       const p = lookOf(g), H = headOf(g);
       const fill = g.look && g.look.fill ? g.look.fill : '#ffffff';
-      let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="${fill}" stroke="${p.stroke}" stroke-width="${g.bpmnKind === 'pool' ? 1.6 : 1}"/>`;
+      let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="${fill}" stroke="${p.stroke}" stroke-width="${g.look && g.look.line ? g.look.line : g.bpmnKind === 'pool' ? 1.6 : 1}"/>`;
       const tp = Object.assign({}, p, H.o, { text: p.text });
+      // a palette paints the strip of the name (js/bpmn/bpmn.js, colorsOf)
+      if (g.strip) s += across(g) ? `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(g.head)}" height="${f1(b.h)}" fill="${g.strip}" stroke="${p.stroke}" stroke-width="1"/>` : `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(g.head)}" fill="${g.strip}" stroke="${p.stroke}" stroke-width="1"/>`;
       if (across(g)) s += `<path d="M${f1(b.x + g.head)},${f1(b.y)} V${f1(b.y + b.h)}" fill="none" stroke="${p.stroke}" stroke-width="1"/>` + D.label(H.lines, b.x + g.head / 2, b.y + b.h / 2, tp);
       else s += `<path d="M${f1(b.x)},${f1(b.y + g.head)} H${f1(b.x + b.w)}" fill="none" stroke="${p.stroke}" stroke-width="1"/>` + D.label(H.lines, b.x + b.w / 2, b.y + g.head / 2, tp);
       return s;
@@ -254,7 +256,7 @@
       const L = subHead(g), p = L.p, t = g.bpmn;
       const fill = g.look && g.look.fill ? g.look.fill : '#ffffff';
       const dash = t.event ? ' stroke-dasharray="2 3"' : '';
-      let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="10" fill="${fill}" stroke="${p.stroke}" stroke-width="1.2"${dash}/>`;
+      let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="10" fill="${fill}" stroke="${p.stroke}" stroke-width="${g.look && g.look.line ? g.look.line : 1.2}"${dash}/>`;
       if (t.transaction) s += `<rect x="${f1(b.x + 4)}" y="${f1(b.y + 4)}" width="${f1(b.w - 8)}" height="${f1(b.h - 8)}" rx="7" fill="none" stroke="${p.stroke}" stroke-width="1.2"/>`;
       const lh = T.lineHeight(NAME);
       s += L.lines.map((l, i) => text(b.x + 12, b.y + 8 + NAME * 0.95 + i * lh, l, Object.assign({}, p, L.o, { anchor: 'start', fill: p.text }))).join('');

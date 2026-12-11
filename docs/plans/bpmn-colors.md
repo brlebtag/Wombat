@@ -54,3 +54,14 @@ The order process and the insurance claim of chapter 10, with `colors=bizagi`, d
 ## Sources
 
 - Bizagi, [A guide to BPMN](https://www.bizagi.com/en/blog/guide-to-bpmn), and the SVG pictures it embeds (the symbols, the events, the activities, the gateways and the loan request): the colors above.
+
+## How it turned out (0.27.0)
+
+- **`colors=bizagi`** on the first line of `diagram bpmn` (`colors=none` is the default). In `js/bpmn/bpmn.js`, at the end of the build, `colorsOf` fills the look of each element from the table `BIZAGI`, where the code left it empty: the element's own options and its style win. The drawing did not change, except the pools and lanes, which paint the strip of their name, and the width of the line of a pool and an open sub-process, which now follows the look.
+- **The colors** are the ones of the table above. The open questions were decided this way:
+  - **the name:** `bizagi`, as people know the look by that name;
+  - **the width of the lines:** 2 on starts, tasks and gateways, and 1.6 on the double ring of an event in the middle: 3 pixels, as in Bizagi's pictures, were too heavy at Wombat's sizes, and the two rings of an event ran together;
+  - **data, stores, notes, groups and messages:** grey, as proposed.
+- **Not done:** the dashed lines between lanes of Bizagi's pictures (the lanes keep a solid grey line); a palette for the flowchart.
+
+No picture of before changed.

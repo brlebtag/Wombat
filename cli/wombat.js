@@ -67,7 +67,8 @@ The first line of a file says the kind of diagram:
   diagram bpmn "Title"              a business process in BPMN: start, task t "Text" user, gateway g "Ok?",
                                     end, event e "48 hours" timer on=t, data, store, subprocess s "Text" { … }
                                     (drawn open; transaction, event); pool Shop { lane Sales
-                                    { … } }; lines a -> b [cond], a -> b default, messages A ..> b
+                                    { … } }; lines a -> b [cond], a -> b default, messages A ..> b;
+                                    colors=bizagi on the first line: the colors of Bizagi
 
 Example:
   diagram free "Deploy"

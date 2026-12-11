@@ -400,6 +400,36 @@
     for (const { n } of boundary) if (n.bpmn.task && !n.bpmn.openTask) m.hints.push({ kind: 'place', rel: m.dir === 'down' || m.dir === 'up' ? 'right' : 'below', a: { id: n.id, line: n.line, col: n.col }, b: { id: n.bpmn.task, line: n.line, col: n.col } });
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
     m.styles = ctx.styles;
+    if (m.options.colors === 'bizagi') colorsOf(m, BIZAGI);
+  }
+
+  // a palette: the colors of each kind of element, read from the SVG pictures of Bizagi's guide to BPMN
+  // (docs/plans/bpmn-colors.md). The look written on an element, or its style, wins over the palette.
+  const GREY = '#8b8b8b', LABEL = '#595959';
+  const BIZAGI = {
+    start: { fill: '#effccc', stroke: '#62a516', line: 2, text: LABEL },
+    event: { fill: '#fdfdfa', stroke: '#c4c09b', line: 1.6, text: LABEL },
+    end: { fill: '#f8dadb', stroke: '#9b1302', text: LABEL },
+    task: { fill: '#fafaff', stroke: '#217ba3', line: 2 },
+    gateway: { fill: '#fffde2', stroke: '#a8a51a', line: 2, text: LABEL },
+    data: { fill: '#fafaff', stroke: GREY, text: LABEL },
+    note: { stroke: GREY },
+    pool: { stroke: GREY, line: 1.5, strip: '#f1f1f1' },
+    lane: { stroke: GREY, strip: '#f6f6f6' },
+    group: { stroke: GREY },
+    flow: { stroke: GREY, line: 1.5 },
+  };
+  function colorsOf(m, P) {
+    const put = (el, c) => { if (!c) return; const { strip, ...look } = c; el.look = Object.assign({}, look, el.look); if (strip) el.strip = strip; };
+    for (const n of m.nodes) {
+      if (n.shape === 'bpmnEvent') put(n, P[n.bpmn.position === 'start' || n.bpmn.position === 'end' ? n.bpmn.position : 'event']);
+      else if (n.shape === 'bpmnTask') put(n, P.task);
+      else if (n.shape === 'bpmnGateway') put(n, P.gateway);
+      else if (n.shape === 'bpmnData' || n.shape === 'bpmnStore') put(n, P.data);
+      else if (n.shape === 'bracket') put(n, P.note);
+    }
+    for (const g of m.groups) put(g, g.kind === 'bpmn-sub' ? P.task : g.kind === 'bpmn-group' ? P.group : P[g.bpmnKind]);
+    for (const e of m.edges) put(e, P.flow);
   }
 
   // ---- the layout: the engine, then each boundary event moved onto the bottom border of its task ----
@@ -448,5 +478,5 @@
     return R;
   }
 
-  W.languages.bpmn = { build, place: placeBpmn };
+  W.languages.bpmn = { build, place: placeBpmn, diagramOptions: { colors: ['none', 'bizagi'] } };
 })(globalThis.Wombat = globalThis.Wombat || {});
