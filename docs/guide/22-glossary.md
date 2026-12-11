@@ -30,6 +30,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](02-free.md#lines) |
 | **entry point** | in a state machine, a small circle on the border of a composite state, where a transition comes in: `entrypoint resume` in the block of the state. An **exit point** (`exitpoint x`) has an X. [UML behavior](05-uml-behavior.md#state-machine-diagrams) |
 | **entity** | a thing a database keeps data about: `entity Customer { … }`, in a logical or a conceptual model. [Databases](09-databases.md#a-logical-model) |
+| **event sub-process** | in BPMN, a sub-process drawn dotted that no line goes into: it runs when its start event happens. `subprocess help "Help" event { start asked "Question" message … }`. [Flowcharts](10-flowcharts.md#a-sub-process-drawn-open) |
 | **flowchart** | the steps of an algorithm or a process, in order, with the symbols of ISO 5807: `diagram flowchart`. [Flowcharts](10-flowcharts.md) |
 | **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](21-problems.md) |
 | **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](07-the-studio.md#folder-mode-working-with-claude) |

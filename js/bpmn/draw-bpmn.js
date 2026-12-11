@@ -41,8 +41,13 @@
     const L = T.lineHeight(SMALL);
     if (n.box.side) {
       // a boundary event: above the right of its circle, out of the way of the line that leaves it
-      const x = b.x + b.w / 2 + n.box.sw / 2 + LABEL_GAP, top = n.onBorderOf ? b.y + b.h / 2 - n.box.sh / 2 - n.box.lines.length * L + 4 : b.y + b.h / 2 - (n.box.lines.length * L) / 2;
+      const x = b.x + b.w / 2 + n.box.sw / 2 + LABEL_GAP, top = n.onBorderOf || (n.bpmn && n.bpmn.openTask) ? b.y + b.h / 2 - n.box.sh / 2 - n.box.lines.length * L + 4 : b.y + b.h / 2 - (n.box.lines.length * L) / 2;
       return n.box.lines.map((l, i) => text(x, top + SMALL * 0.95 + i * L, l, { size: SMALL, anchor: 'start', fill: p.text })).join('');
+    }
+    // an event on the right border of a sub-process drawn open: at its left, inside the sub-process, where no line goes
+    if (n.bpmn && n.bpmn.openTask && !n.box.side) {
+      const x = b.x + b.w / 2 - n.box.sw / 2 - LABEL_GAP, top = b.y + b.h / 2 - (n.box.lines.length * L) / 2;
+      return n.box.lines.map((l, i) => text(x, top + SMALL * 0.95 + i * L, l, { size: SMALL, anchor: 'end', fill: p.text })).join('');
     }
     const cy = b.y + b.h / 2 + n.box.sh / 2 + LABEL_GAP;
     const x = n.box.left ? b.x + b.w / 2 - 8 : b.x + b.w / 2;
@@ -237,6 +242,26 @@
       const p = lookOf(g), L = headOf(g);
       return `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="8" fill="none" stroke="${p.stroke}" stroke-width="1.2" stroke-dasharray="8 3 2 3"/>` +
         D.label(L.lines, b.x + b.w / 2, b.y + 8 + L.h / 2, Object.assign({}, p, { text: p.text }));
+    },
+  };
+  // a sub-process drawn open: a rounded box, its name at the top left, its marks at the bottom; dotted for an event
+  // sub-process, a double line for a transaction
+  const subHead = (g) => { const p = lookOf(g), lines = String(g.label).split('\n'), o = { size: NAME }; return { lines, w: Math.ceil(Math.max(...lines.map((l) => T.width(l, o)))), h: lines.length * T.lineHeight(NAME), o, p }; };
+  W.groupKinds['bpmn-sub'] = {
+    pad(g) { const L = subHead(g); return { top: L.h + 18, bottom: g.bpmn.marks.length ? 30 : 14, left: 14, right: 14 }; },
+    minW: (g) => subHead(g).w + 28,
+    draw(g, b) {
+      const L = subHead(g), p = L.p, t = g.bpmn;
+      const fill = g.look && g.look.fill ? g.look.fill : '#ffffff';
+      const dash = t.event ? ' stroke-dasharray="2 3"' : '';
+      let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" rx="10" fill="${fill}" stroke="${p.stroke}" stroke-width="1.2"${dash}/>`;
+      if (t.transaction) s += `<rect x="${f1(b.x + 4)}" y="${f1(b.y + 4)}" width="${f1(b.w - 8)}" height="${f1(b.h - 8)}" rx="7" fill="none" stroke="${p.stroke}" stroke-width="1.2"/>`;
+      const lh = T.lineHeight(NAME);
+      s += L.lines.map((l, i) => text(b.x + 12, b.y + 8 + NAME * 0.95 + i * lh, l, Object.assign({}, p, L.o, { anchor: 'start', fill: p.text }))).join('');
+      const marks = t.marks, w = 14, gap = 4;
+      let x = b.x + b.w / 2 - (marks.length * w + (marks.length - 1) * gap) / 2;
+      for (const m of marks) { s += mark(m, x, b.y + b.h - 20, w, p); x += w + gap; }
+      return s;
     },
   };
   W.bpmnDraw = { R, G, lc };

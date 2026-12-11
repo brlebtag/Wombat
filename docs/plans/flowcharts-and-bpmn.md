@@ -264,3 +264,14 @@ The two crossings of the order are the messages: they go from the band of the cu
 - **The signs** (the clock, the gear, the pentagon of the event-based gateway) use points written out, not `Math.sin` and `Math.cos`, so every browser draws the same bytes.
 
 The language is `js/bpmn/bpmn.js`, the shapes and bands `js/bpmn/draw-bpmn.js`; two new line ends in `js/render/svg.js` (the slash of a default way, the small circle at the start of a message). Not done here: the lanes inside a pool do not yet give the activity diagram its partitions inside partitions (that comes with stage 3 or the lines at the border of a group).
+
+### Stage 3: BPMN, the sub-process drawn open (0.22.0)
+
+- **`subprocess pay "Payment" { … }`:** with a block, the sub-process is a group of the layout, a large rounded box with its name at the top left. The lines from outside end on its border with the border points of [Lines at the border of a group](group-border.md): a point in its first layer for the line in, one in its last layer for each line out.
+- **`start` and `end` with no name** inside the block are its own (`pay.start`), as `initial` in a composite state; the lines of the block find them first.
+- **`transaction`** draws a double line; **`event`** an event sub-process, dotted.
+- **A boundary event** with `on=` an open sub-process is a border point itself, in its last layer: on the right border going across, on the bottom border going down. Its text goes inside the box, at the left of its circle going across (at the right it fell under the next task), above at the right going down.
+- **The checks:** a sequence flow does not cross the border (it goes to the sub-process); a sub-process drawn open has a start inside, with no sign; an event sub-process has a start with a sign, and no line in or out; a warning when there is no end inside.
+- **Not done:** the cancel event and compensation of a transaction, a sub-process that starts collapsed and is opened by a click. Going across, a sub-process with a boundary event and two lines out can be taller than its steps need: the points of its last layer stack one under the other.
+
+No picture of before changed.

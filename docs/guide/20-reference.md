@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.21.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.22.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -293,6 +293,7 @@ A business process in BPMN 2.0 ([the chapter](10-flowcharts.md#business-processe
 | an event (the name of a start or an end may be left out) | `start received "Order received" message`, `event late "48 hours" timer`, `event sent "Sent" message throw`, `end done "Done" terminate` |
 | a boundary event, on the border of a task | `event late "48 hours" timer on=pack`, `… interrupting=no` |
 | a task, a sub-process, a call | `task check "Check stock" user loop`, `subprocess pay "Payment"`, `call bill "Billing"` |
+| a sub-process drawn open | `subprocess pay "Payment" { start … end }`; `transaction` (a double line), `event` (an event sub-process, dotted) |
 | a gateway | `gateway ok "In stock?"` (exclusive), `gateway split parallel` |
 | data, a store | `data order "Order" collection`, `store stock "Stock"` |
 | a pool and its lanes | `pool Shop { lane Sales { … } }`; `pool Customer` alone is drawn closed |
@@ -307,9 +308,9 @@ A business process in BPMN 2.0 ([the chapter](10-flowcharts.md#business-processe
 
 **Options** of every element, pool, lane, group and note: `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`. **Of a line:** the same, and `weight`.
 
-**Checks:** a sequence flow stays in its pool; a message goes between two pools; data joins a task or an event with `..>`; nothing into a start or a boundary event, nothing out of an end; a boundary event is on a task, a sub-process or a call, and has a way out; after an event-based gateway, events or receive tasks; one default way at most; once there is a pool, every step is in one. Warnings: a gateway with one way in and one out, a way out of an exclusive or inclusive gateway with no name, condition or default, a step no start event reaches, a pool with a process and no end event.
+**Checks:** a sequence flow stays in its pool; a message goes between two pools; data joins a task or an event with `..>`; nothing into a start or a boundary event, nothing out of an end; a boundary event is on a task, a sub-process or a call, and has a way out; after an event-based gateway, events or receive tasks; one default way at most; once there is a pool, every step is in one; a sequence flow does not cross the border of a sub-process drawn open, which has a start inside with no sign (an event sub-process: a start with a sign, and no line in or out). Warnings: a gateway with one way in and one out, a way out of an exclusive or inclusive gateway with no name, condition or default, a step no start event reaches, a pool with a process and no end event.
 
-**Not drawn yet:** a sub-process drawn open, transactions, conversations, choreographies; the names of pools turned sideways.
+**Not drawn yet:** the cancel and compensation of a transaction, conversations, choreographies; the names of pools turned sideways.
 
 ## The conversation in the file
 

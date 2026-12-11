@@ -34,7 +34,8 @@
       for (const st of list) {
         const t0 = st.toks[0], w = t0 && t0.t === 'word' ? t0.v : null;
         if (!t0) { err(st.line, st.col, `a line cannot start with " : ". Write the line first: a -> b : ${st.label ? st.label.v : 'name'}`); continue; }
-        if (isLine(st)) readLine(st);
+        if (isLine(st)) readLine(st, parent);
+        else if (w === 'subprocess' && (st.block || st.inline)) readOpen(st, parent, where);
         else if (ELEMENTS.includes(w)) readElement(st, parent, where);
         else if (w === 'pool') readPool(st, parent);
         else if (w === 'lane') readLane(st, parent, where);
@@ -47,7 +48,7 @@
           const near = w ? closest(w, ELEMENTS.concat(OTHER)) : null;
           err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In BPMN, write: start, event, end, task, subprocess, call, gateway, data, store, pool, lane, group, note, style, or a line such as a -> b.`);
         }
-        if ((st.block || st.inline) && !['pool', 'lane', 'group'].includes(w)) err(st.line, st.col, 'only a pool, a lane and a group have a { } block here.');
+        if ((st.block || st.inline) && !['pool', 'lane', 'group', 'subprocess'].includes(w)) err(st.line, st.col, 'only a pool, a lane, a group and a sub-process have a { } block here.');
       }
     }
 
@@ -97,6 +98,7 @@
           const t = words[j];
           if (t.v === 'loop') B.marks.push('loop');
           else if (t.v === 'multi') { if (words[j + 1] && words[j + 1].v === 'sequential') { B.marks.push('sequential'); j++; } else B.marks.push('multi'); }
+          else if (word === 'subprocess' && (t.v === 'event' || t.v === 'transaction')) { err(st.line, t.col, `${an(t.v === 'event' ? 'event sub-process' : 'transaction')} is drawn open, with its steps inside: subprocess ${idt.v} "${label || idt.v}" ${t.v} { … }`); return; }
           else bad(t, ['loop', 'multi', 'multi sequential']);
         }
         if (word === 'subprocess') B.marks.push('subprocess');
@@ -107,7 +109,9 @@
       } else if (word === 'data') {
         for (const t of words) { if (t.v === 'collection') B.collection = true; else if (t.v === 'input' || t.v === 'output') B.io = t.v; else bad(t, ['collection', 'input', 'output']); }
       } else for (const t of words) bad(t, []);
-      const id = idt ? idt.v : word;
+      // start and end with no name, inside a sub-process drawn open: its own (pay.start), as the lines of its block say
+      const open = !idt && parent ? scopeOf(parent) : null;
+      const id = idt ? idt.v : open ? `${open}.${word}` : word;
       if (byId.has(id)) { err(st.line, (idt || st.toks[0]).col, `"${id}" is already declared (line ${byId.get(id).line}). ${idt ? 'Use another name.' : `Give each ${word} its own name: ${word} ${word}2 "${word === 'end' ? 'Done' : 'Begin'}"`}`); return; }
       const shape = { start: 'bpmnEvent', event: 'bpmnEvent', end: 'bpmnEvent', task: 'bpmnTask', subprocess: 'bpmnTask', call: 'bpmnTask', gateway: 'bpmnGateway', data: 'bpmnData', store: 'bpmnStore' }[word];
       if (B.kind === 'gateway') B.kind = B.gateway; // the shape draws the mark of its kind
@@ -117,6 +121,36 @@
       m.nodes.push(n); byId.set(id, n);
       if (B.on) boundary.push({ n, st });
     }
+    // a sub-process drawn open: subprocess pay "Payment" [event|transaction] [loop…] { start … end }. A group of the
+    // layout; the lines from outside end on its border (js/layout/place.js, onBorder), the flow inside starts at its start
+    const subs = [];
+    function readOpen(st, parent, where) {
+      const [, idt, ...rest] = st.toks;
+      const ex = 'subprocess pay "Payment" { … }';
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, (idt || st.toks[0]).col, `a sub-process needs a name, for the lines to use: ${ex}`); return; }
+      let label = idt.v, k = 0;
+      if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
+      const B = { word: 'subprocess', kind: 'subprocess', marks: [], lanes: [], open: true };
+      const opts = [];
+      const words = rest.slice(k).filter((t) => { if (t.t === 'option') { opts.push(t); return false; } return true; });
+      for (let j = 0; j < words.length; j++) {
+        const t = words[j];
+        if (t.t !== 'word') { err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`); continue; }
+        if ((t.v === 'event' || t.v === 'transaction') && !B.open2) B.open2 = t.v;
+        else if (t.v === 'loop') B.marks.push('loop');
+        else if (t.v === 'multi') { if (words[j + 1] && words[j + 1].v === 'sequential') { B.marks.push('sequential'); j++; } else B.marks.push('multi'); }
+        else { const list = ['event', 'transaction', 'loop', 'multi', 'multi sequential'], near = closest(t.v, list); err(st.line, t.col, `"${t.v}" is not a kind of sub-process.${near ? ` Did you mean ${near}?` : ''} Use one of: ${list.join(', ')}.`); }
+      }
+      if (B.open2 === 'event') B.event = true;
+      if (B.open2 === 'transaction') B.transaction = true;
+      const o = readOptions(st, opts, LOOK, ctx, 'a sub-process');
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return; }
+      if (st.inline) { err(st.line, st.inline.col, `write the steps of a sub-process on the lines below "{", one statement per line.`); return; }
+      const g = { id: idt.v, label, look: lookOf(o, ctx), parent, line: st.line, col: idt.col, isGroup: true, kind: 'bpmn-sub', bpmn: B, pool: where ? where.pool : null };
+      m.groups.push(g); byId.set(g.id, g); subs.push(g);
+      readBlock(st.block, g.id, where ? { pool: where.pool, band: where.band } : null);
+    }
+    const scopeOf = (p) => { while (p) { const g = byId.get(p); if (!g) return null; if (g.kind === 'bpmn-sub') return g.id; p = g.parent; } return null; };
     const isSign = (word, v) => ({ start: START_SIGNS, end: END_SIGNS }[word] || []).includes(v);
 
     function band(st, parent, kind, where) {
@@ -181,7 +215,7 @@
     }
 
     // a -> b -> c [condition] default [options] [: name]   or   a ..> b [: text]
-    function readLine(st) {
+    function readLine(st, parent) {
       const toks = st.toks, names = [], ops = [];
       let i = 0, cond = null, dflt = false;
       for (; i < toks.length && toks[i].t !== 'option'; i++) {
@@ -209,7 +243,7 @@
       if (cond !== null && dflt) { err(st.line, st.col, 'the default way has no condition: it is taken when no other one holds. Keep one.'); return; }
       for (const t of toks.slice(i)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Put the name after " : ".`);
       const o = readOptions(st, toks.slice(i), EDGE_OPTS, ctx, 'a line');
-      lines.push({ st, names, ops, label: st.label ? st.label.v : '', cond, dflt, look: lookOf(o, ctx), weight: o.weight });
+      lines.push({ st, parent, names, ops, label: st.label ? st.label.v : '', cond, dflt, look: lookOf(o, ctx), weight: o.weight });
     }
 
     readBlock(statements, null, null);
@@ -217,20 +251,23 @@
     // ---- the lines ----
     const elements = () => m.nodes.filter((n) => n.bpmn).map((n) => n.id);
     const said = new Set();
-    const ref = (t, st, message) => {
-      const n = byId.get(t.v);
-      if (n && (n.bpmn || (message && n.bpmnKind === 'pool'))) return n;
+    const ref = (t, st, message, parent) => {
+      const sc = (t.v === 'start' || t.v === 'end') && parent ? scopeOf(parent) : null;
+      const n = (sc && byId.get(`${sc}.${t.v}`)) || byId.get(t.v);
+      if (n && (n.bpmn || (message && n.bpmnKind === 'pool'))) return n; // (a sub-process drawn open has bpmn too)
       if (said.has(t)) return null;
       said.add(t);
       if (n) err(st.line, t.col, `"${t.v}" is ${n.isGroup ? (n.bpmnKind ? `${an(n.bpmnKind)}` : 'a group') : 'a note'}: ${n.bpmnKind === 'pool' ? 'only a message (..>) goes to a pool' : 'a line joins two elements'}.`);
       else { const near = closest(t.v, elements().concat(pools.map((g) => g.id))); err(st.line, t.col, `"${t.v}" is not declared.${near ? ` Did you mean ${near}?` : ` Declare it first: task ${t.v} "Text"`}`); }
       return null;
     };
+    const ancestors = (n) => { const out = []; let p = n.parent; while (p) { out.push(p); p = byId.get(p) ? byId.get(p).parent : null; } return out; };
+    const subOf = (n) => ancestors(n).find((id) => byId.get(id) && byId.get(id).kind === 'bpmn-sub') || null;
     const poolOf = (n) => (n.bpmnKind === 'pool' ? n.id : n.pool);
     const isData = (n) => n.bpmn && (n.bpmn.word === 'data' || n.bpmn.word === 'store');
     for (const L of lines) {
       const message = L.ops[0].v === '..>';
-      const ns = L.names.map((t) => ref(t, L.st, message));
+      const ns = L.names.map((t) => ref(t, L.st, message, L.parent));
       L.ops.forEach((op, k) => {
         const a = ns[k], b = ns[k + 1];
         if (!a || !b) return;
@@ -238,6 +275,12 @@
         const e = { id: `e${m.edges.length + 1}`, src: a.id, dst: b.id, srcLabel: '', dstLabel: '', look: L.look, weight: L.weight === undefined ? 1 : L.weight, line: L.st.line, col: op.col, op: op.v };
         if (!message) {
           if (isData(a) || isData(b)) { err(L.st.line, op.col, `data does not follow the sequence: join it with ..> (data into a task: ${isData(a) ? `${a.id} ..> ${b.id}` : `${a.id} ..> ${b.id}`}).`); return; }
+          // a sequence flow does not cross the border of a sub-process
+          if (subOf(a) !== subOf(b)) {
+            const inner = subOf(a) && !ancestors(b).includes(subOf(a)) ? a : b, s = subOf(inner);
+            err(L.st.line, op.col, `a sequence flow does not cross the border of the sub-process ${s}: draw it to ${s} itself (${a === inner ? `${s} -> ${b.id}` : `${a.id} -> ${s}`}), and inside, start from its start event.`); return;
+          }
+          if ((a.bpmn.event && a.bpmn.open) || (b.bpmn.event && b.bpmn.open)) { const s = a.bpmn.event && a.bpmn.open ? a : b; err(L.st.line, op.col, `nothing goes into or out of the event sub-process ${s.id}: its start event starts it, when it happens.`); return; }
           if (a.pool && b.pool && a.pool !== b.pool) { err(L.st.line, op.col, `a sequence flow stays in its pool, and ${a.id} (${a.pool}) and ${b.id} (${b.pool}) are in two pools. Between pools, send a message: ${a.id} ..> ${b.id}`); return; }
           const name = last ? L.label : '';
           Object.assign(e, { kind: 'sequence', left: last && L.cond !== null && ACTIVITY.includes(a.bpmn.word) ? 'diamond' : last && L.dflt ? 'slash' : null, right: 'arrowFilled', label: [name, last && L.cond !== null ? `[${L.cond}]` : ''].filter(Boolean).join(' '), cond: last ? L.cond : null, dflt: last && L.dflt });
@@ -269,8 +312,9 @@
       const t = byId.get(n.bpmn.on.v);
       if (!t) { const near = closest(n.bpmn.on.v, elements()); err(st.line, n.bpmn.on.col, `on=${n.bpmn.on.v}: there is no element "${n.bpmn.on.v}".${near ? ` Did you mean ${near}?` : ''}`); continue; }
       if (!t.bpmn || !ACTIVITY.includes(t.bpmn.word)) { err(st.line, n.bpmn.on.col, `a boundary event sits on the border of a task, a sub-process or a call, and ${t.id} is ${t.bpmn ? an(t.bpmn.word) : 'not one'}.`); continue; }
-      if (t.parent !== n.parent) n.parent = t.parent; // on the border of its task: in the same lane
       n.pool = t.pool;
+      if (t.isGroup) { n.parent = t.id; n.border = 'last'; n.bpmn.openTask = t.id; continue; } // on the border of a sub-process drawn open
+      if (t.parent !== n.parent) n.parent = t.parent; // on the border of its task: in the same lane
       n.bpmn.task = t.id;
       n.onBorderOf = t.id;
     }
@@ -279,7 +323,7 @@
       if (w === 'start') for (const e of into(n.id)) err(e.line, e.col, `nothing goes into a start event: ${n.id} is where the process begins. Point the line to the step after it.`);
       if (pos === 'boundary') {
         for (const e of into(n.id)) err(e.line, e.col, `nothing goes into a boundary event: ${n.id} waits on the border of ${n.bpmn.on.v}. Its way out starts from it.`);
-        if (n.bpmn.task && !outOf(n.id).length) err(n.line, n.col, `the boundary event ${n.id} needs a way out, the path taken when it happens: ${n.id} -> next`);
+        if ((n.bpmn.task || n.bpmn.openTask) && !outOf(n.id).length) err(n.line, n.col, `the boundary event ${n.id} needs a way out, the path taken when it happens: ${n.id} -> next`);
       }
       if (w === 'end') for (const e of outOf(n.id)) err(e.line, e.col, `nothing leaves an end event: ${n.id} is where the path stops. Start the line from the step before it.`);
       if (w === 'gateway') {
@@ -298,15 +342,28 @@
       }
     }
     // the reach from the starts (and the boundary events of what they reach); messages do not count
+    const inEventSub = (n) => ancestors(n).some((id) => byId.get(id).bpmn && byId.get(id).bpmn.event);
+    // inside a sub-process: one start, with no sign (the flow into the sub-process starts it); an event sub-process
+    // starts by its event
+    for (const g of subs) {
+      const mine = flowNodes.filter((n) => n.parent === g.id || subOf(n) === g.id);
+      const st0 = mine.filter((n) => n.bpmn.word === 'start' && subOf(n) === g.id);
+      if (!st0.length) err(g.line, g.col, `the sub-process ${g.id} needs a start event inside, where its flow begins: start`);
+      for (const s of st0) {
+        if (g.bpmn.event && !s.bpmn.sign) err(s.line, s.col, `the start of the event sub-process ${g.id} says what starts it: start ${s.id.includes('.') ? '' : s.id + ' '}"…" message (or timer, signal, error…)`);
+        if (!g.bpmn.event && s.bpmn.sign) err(s.line, s.col, `the start inside the sub-process ${g.id} has no sign: the flow into ${g.id} starts it. Remove "${s.bpmn.sign}".`);
+      }
+      if (!mine.some((n) => n.bpmn.word === 'end' && subOf(n) === g.id)) warn(g.line, g.col, `the sub-process ${g.id} has no end event inside: say where it stops (end done "Done").`);
+    }
     const starts = flowNodes.filter((n) => n.bpmn.word === 'start');
     if (starts.length) {
       const seen = new Set(starts.map((n) => n.id)), todo = starts.map((n) => n.id);
       while (todo.length) {
         const id = todo.pop();
-        const next = outOf(id).map((e) => e.dst).concat(flowNodes.filter((b) => b.bpmn.task === id).map((b) => b.id));
+        const next = outOf(id).map((e) => e.dst).concat(flowNodes.filter((b) => b.bpmn.task === id || b.bpmn.openTask === id).map((b) => b.id));
         for (const x of next) if (!seen.has(x)) { seen.add(x); todo.push(x); }
       }
-      for (const n of flowNodes) if (!seen.has(n.id) && n.bpmn.position !== 'boundary') warn(n.line, n.col, `no start event reaches ${n.id}: draw a sequence flow into it.`);
+      for (const n of flowNodes) if (!seen.has(n.id) && n.bpmn.position !== 'boundary' && !inEventSub(n)) warn(n.line, n.col, `no start event reaches ${n.id}: draw a sequence flow into it.`);
     }
     // pools: the elements of a process are inside its pool; a pool with a process ends somewhere
     if (pools.length) {
@@ -314,6 +371,16 @@
       for (const g of pools) {
         const mine = flowNodes.filter((n) => n.pool === g.id);
         if (mine.length && !mine.some((n) => n.bpmn.word === 'end')) warn(g.line, g.col, `the pool ${g.id} has a process and no end event: say where it stops (end done "Done").`);
+      }
+    }
+    // the lines to and from a sub-process drawn open end on its border: a point there, in its first or last layer
+    let bn = 0;
+    for (const e of m.edges) {
+      for (const [end, at] of [['src', 'last'], ['dst', 'first']]) {
+        const g = byId.get(e[end]);
+        if (!g || g.kind !== 'bpmn-sub') continue;
+        const n = { id: `${g.id}:border${++bn}`, label: '', shape: 'borderPoint', look: {}, parent: g.id, line: e.line, col: e.col, declared: true, decl: m.nodes.length, border: at, pool: g.pool };
+        m.nodes.push(n); e[end] = n.id;
       }
     }
     // the bands of the layout: the pools and their lanes, top to bottom, in the order of the code; an empty band
@@ -330,7 +397,7 @@
     for (const g of pools) walk(g, pools);
     if (bands.length) m.lanes = bands;
     // a boundary event goes on its task: in the layout, under it (then js/bpmn/bpmn.js moves it onto the border)
-    for (const { n } of boundary) if (n.bpmn.task) m.hints.push({ kind: 'place', rel: m.dir === 'down' || m.dir === 'up' ? 'right' : 'below', a: { id: n.id, line: n.line, col: n.col }, b: { id: n.bpmn.task, line: n.line, col: n.col } });
+    for (const { n } of boundary) if (n.bpmn.task && !n.bpmn.openTask) m.hints.push({ kind: 'place', rel: m.dir === 'down' || m.dir === 'up' ? 'right' : 'below', a: { id: n.id, line: n.line, col: n.col }, b: { id: n.bpmn.task, line: n.line, col: n.col } });
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
     m.styles = ctx.styles;
   }

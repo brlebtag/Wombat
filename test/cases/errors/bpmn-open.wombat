@@ -1,0 +1,26 @@
+diagram bpmn "Wrong"
+# expect: bpmn-open.wombat:16:9 error: a sequence flow does not cross the border of the sub-process pay:
+# expect: bpmn-open.wombat:24:12 error: a sequence flow does not cross the border of the sub-process
+# expect: bpmn-open.wombat:26:3 error: nothing goes into or out of the event sub-process help: its start
+# expect: bpmn-open.wombat:14:9 error: the start inside the sub-process pay has no sign: the flow into
+# expect: bpmn-open.wombat:19:3 error: the start of the event sub-process help says what starts it: start
+# expect: bpmn-open.wombat:13:12 warning: the sub-process pay has no end event inside: say where it stops
+# expect: bpmn-open.wombat:18:12 warning: the sub-process help has no end event inside: say where it
+# expect: bpmn-open.wombat:15:8 warning: no start event reaches card: draw a sequence flow into it.
+# expect: bpmn-open.wombat:23:5 warning: no start event reaches done: draw a sequence flow into it.
+start
+task a "A"
+subprocess pay "Payment" {
+  start s1 message
+  task card "Card"
+  start -> card
+}
+subprocess help "Help" event {
+  start
+  task x "X"
+  start -> x
+}
+end done "Done"
+start -> a -> card
+pay -> done
+a -> help

@@ -187,7 +187,7 @@ The parts:
 
 - **Events** are circles. `start` (a thin circle) is where the process begins, `end` (a thick circle) where a path stops, and `event` (a double circle) something that happens in the middle. A word after the text says what the event waits for: `message`, `timer`, `signal`, `conditional`; an end can also be `error` or `terminate` (everything stops). `event … throw` sends instead of waiting (its sign is filled).
 - **Tasks** are rounded boxes: `task check "Check stock" user`. The kinds draw a small sign at the top left: `user`, `service`, `manual`, `script`, `send`, `receive`, `rule`. `loop` repeats the task, `multi` runs it many times at once, `multi sequential` many times one after another.
-- A **sub-process** (`subprocess`) is a task made of other steps, drawn closed with a `+`. A **call** (`call`) runs a process written somewhere else (a thick border).
+- A **sub-process** (`subprocess`) is a task made of other steps, drawn closed with a `+`; with a block, it is drawn open, its steps inside (below). A **call** (`call`) runs a process written somewhere else (a thick border).
 - **Gateways** are diamonds where the path splits or joins: `gateway ok "In stock?"` is exclusive (one way out is taken), and `parallel`, `inclusive`, `event-based` and `complex` are the others.
 - **Data:** `data order "Order"` (a page; `collection`, `input`, `output`) and `store stock "Stock"` (a cylinder, data that lasts).
 - **Pools and lanes:** a `pool` is a participant (a company, a customer), with its own process. Its `lane`s split it by who does each step. A pool with nothing inside is drawn closed, as a band: a "black box" whose inside we do not show.
@@ -244,6 +244,44 @@ note "The customer has 7 days to answer." on wait
 
 ![A claim is reviewed (saved in the store Claims) and the gateway "Amount?" sends it to "Pay at once" when the amount is under 500, or by default to "Assess the damage", "Approve" in the group Payment and the call Billing. A parallel gateway tells the customer and archives at the same time; an event-based gateway then waits for an answer or 7 days](img/bpmn-claim.svg)
 
+### A sub-process drawn open
+
+A `subprocess` with a block shows its steps inside a large rounded box. Its flow begins at its own `start` (with no sign: the line into the sub-process starts it) and ends at its own `end`. The lines from outside go to its border, and leave from it.
+
+<!-- picture: bpmn-open -->
+```wombat
+diagram bpmn "Payment"
+
+start received "Order"
+subprocess pay "Payment" transaction {
+  start
+  task card "Charge the card" service
+  end paid "Paid"
+  start -> card -> paid
+}
+event late "2 days" timer on=pay
+task ship "Ship"
+task cancel "Cancel"
+end done "Done"
+end lost "Cancelled"
+subprocess help "Help the customer" event {
+  start asked "Question" message
+  task answer "Answer"
+  end answered "Answered"
+  asked -> answer -> answered
+}
+
+received -> pay -> ship -> done
+late -> cancel -> lost
+```
+
+![The order goes into the open sub-process Payment, drawn with a double line (a transaction): inside, its own start, "Charge the card" and the end Paid. From its border the flow goes on to Ship; a timer of 2 days on its border leads to Cancel. Below, the event sub-process "Help the customer", dotted, starts when a question comes](img/bpmn-open.svg)
+
+- `start` and `end` with no name, inside the block, are the sub-process's own.
+- `transaction` draws a double line: the steps succeed or are undone together.
+- `event` makes an **event sub-process**, dotted: no line goes in or out; it runs when its start event happens (its start has a sign: `message`, `timer`…).
+- A boundary event with `on=pay` sits on the border of the open sub-process.
+
 ## What Wombat checks in BPMN
 
 - A sequence flow (`->`) stays in its pool; between pools, the flow is a message (`..>`). A message goes from one pool to another, never inside one.
@@ -252,6 +290,7 @@ note "The customer has 7 days to answer." on wait
 - After an event-based gateway come the events it waits for, or `receive` tasks.
 - Data is joined with `..>` to a task or an event. A default way has no condition, and a step has one default way at most.
 - Once there is a pool, every step is in one.
+- A sequence flow does not cross the border of a sub-process drawn open: it goes to the sub-process, and inside, the flow begins at its start. A sub-process drawn open has a start inside, with no sign; an event sub-process has a start with a sign, and no line in or out.
 - Warnings:
   - a gateway with one way in and one way out (it does nothing);
   - a way out of an exclusive or inclusive gateway that does not say when it is taken;
@@ -260,7 +299,7 @@ note "The customer has 7 days to answer." on wait
 
 ## Not drawn yet
 
-In a flowchart: a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves). In BPMN: a sub-process drawn open with its steps inside, transactions, conversations and choreographies, and the names of pools turned sideways (Wombat writes them across, in a strip at the left).
+In a flowchart: a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves). In BPMN: the cancel and compensation of a transaction, conversations and choreographies, and the names of pools turned sideways (Wombat writes them across, in a strip at the left).
 
 ## Next
 

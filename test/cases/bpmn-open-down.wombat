@@ -1,0 +1,28 @@
+diagram bpmn "An order, with the payment open" direction=down
+pool Shop {
+  start received "Order received"
+  task check "Check stock"
+  subprocess pay "Payment" transaction {
+    start
+    task card "Charge the card" service
+    gateway ok "Paid?"
+    end paid "Paid"
+    end failed "Not paid" error
+    start -> card -> ok
+    ok -> paid : yes
+    ok -> failed : no
+  }
+  event late "2 days" timer on=pay
+  task ship "Ship"
+  task cancel "Cancel the order"
+  end done "Done"
+  end lost "Cancelled"
+  subprocess help "Help the customer" event {
+    start asked "Question" message
+    task answer "Answer"
+    end answered "Answered"
+    asked -> answer -> answered
+  }
+  received -> check -> pay -> ship -> done
+  late -> cancel -> lost
+}
