@@ -1,0 +1,30 @@
+diagram db logical "Mistakes"
+# expect: db-logical.wombat:15:3 error: "name" says both null and not null. Keep one.
+# expect: db-logical.wombat:18:3 error: a primary key cannot be null: remove null from "id".
+# expect: db-logical.wombat:19:12 error: fk=Customer: write the entity and the attribute it points to,
+# expect: db-logical.wombat:20:3 error: an index belongs to the physical model (diagram db physical).
+# expect: db-logical.wombat:22:1 error: a logical model has entities: write entity Product { … } (table
+# expect: db-logical.wombat:26:7 error: "2..5" cannot be drawn in crow's foot. Use 1, 0..1, 0..* (or
+# expect: db-logical.wombat:27:11 error: only -- joins two entities: Order "0..*" -- "1" Customer. The
+# expect: db-logical.wombat:28:1 error: write how many at each end, in quotes, around --: Order "0..*"
+# expect: db-logical.wombat:30:27 error: one line joins two entities. Write a line for each pair: Order
+# expect: db-logical.wombat:29:18 error: there is no entity "Custome". Did you mean Customer?
+# the mistakes of a logical model: the ends of a line, the entities it joins, an index, a table
+entity Customer {
+  id pk
+  name not null null
+}
+entity Order {
+  id pk null
+  customer fk=Customer
+  index (customer)
+}
+table Product {
+  id int
+}
+Order "0..*" -- "1" Customer
+Order "2..5" -- "1" Customer : places
+Order "1" -> "1" Customer
+Order -- Customer
+Order "1" -- "1" Custome
+Order "0..*" -- "1" Order "1" -- "1" Customer

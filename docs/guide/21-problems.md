@@ -11,7 +11,7 @@ shop.wombat:1:1 error: the first line must say the kind of diagram, for example:
 The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
 
 ```
-shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication.
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical.
 ```
 
 Use one of the kinds of the list. For a flow chart with any shapes, `diagram free`.
@@ -81,6 +81,32 @@ shop.wombat:5:1 error: a sequence diagram keeps the order of the code: "place" d
 In a sequence diagram, the order of the lines is the order of time, from the top down. Move the lines in the code to change the picture.
 
 A UML rule broken (an arrow that UML does not allow between two elements, two initial states in one block…) is an error that says what to write instead. The chapters [4](04-uml-structure.md), [5](05-uml-behavior.md) and [6](06-uml-interactions.md) say "What Wombat checks" for each kind of diagram, and end with "Not drawn yet".
+
+## Databases
+
+```
+shop.wombat:1:9 error: "diagram db" needs one more word: physical, logical. For example: diagram db physical
+```
+
+A database diagram says which model it is: `diagram db physical` for the tables, `diagram db logical` for the entities.
+
+```
+shop.wombat:12:1 error: in a physical model, the lines come from the foreign keys. Add a column that points to the other table: customer_id bigint not null fk=customers.id
+```
+
+In a physical model, every line is a foreign key. Remove the line, and write `fk=table.column` on the column that holds the key of the other table.
+
+```
+shop.wombat:7:18 error: "precision" is not a mark of a column. A type of several words goes in quotes: "double precision". …
+```
+
+After the name, the first word is the type; the words after it are marks. Put a type of several words in quotes.
+
+```
+shop.wombat:14:23 warning: orders.total_id points to customers.name, which is not a key. …
+```
+
+A foreign key holds the key of a row of the other table, so it points to that table's `pk`, or to a column marked `unique`. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
 
 ## The picture is drawn, but…
 

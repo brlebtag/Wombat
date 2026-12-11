@@ -1,0 +1,37 @@
+diagram db physical "Bank services" direction=left
+# from right to left: the tables that are pointed to come first, on the right
+
+table customer {
+  customer_id  int           pk
+  first_name   varchar(50)   not null
+  last_name    varchar(50)   not null
+  email        varchar(100)  unique
+}
+table account_type {
+  account_type_id  int          pk
+  name             varchar(50)  not null
+}
+table account {
+  account_id       int            pk
+  customer_id      int            not null fk=customer.customer_id
+  account_type_id  int            not null fk=account_type.account_type_id
+  opened_on        date           not null
+  balance          decimal(12,2)  not null default=0
+}
+table service_type {
+  service_type_id  int          pk
+  name             varchar(50)  not null
+}
+table bank_service {
+  bank_service_id  int           pk
+  service_type_id  int           not null fk=service_type.service_type_id
+  name             varchar(100)  not null
+  fee              decimal(8,2)
+}
+table purchase {
+  purchase_id      int            pk
+  account_id       int            not null fk=account.account_id
+  bank_service_id  int            not null fk=bank_service.bank_service_id
+  purchased_at     timestamp      not null
+  amount           decimal(12,2)  not null
+}

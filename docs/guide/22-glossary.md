@@ -6,19 +6,24 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 |---|---|
 | **align** | a hint: `align a b c` puts these boxes on one line across the layers. [Free diagrams](02-free.md#layout-hints) |
 | **ask** | a question of Claude's, in the file: `ask "…" on a`. You answer with `answer="…"`. [Talking](08-talking.md#a-question-claude-to-you) |
+| **attribute** | a value an entity keeps, in a logical model: `price not null`. [Databases](09-databases.md#a-logical-model) |
 | **bend** | a corner of a line. `--check` counts them. [Checking](03-checking.md#the-numbers) |
 | **block** | the lines between `{` (at the end of a line) and `}` (alone on its line): the boxes of a group, the members of a class. [Free diagrams](02-free.md#groups) |
 | **box** | a part of the diagram, drawn as a shape: `node api "API"`. In UML, a class, a component, a state… [Your first diagram](01-first-diagram.md) |
 | **chain** | several lines in one: `a -> b -> c`. [Your first diagram](01-first-diagram.md#five-lines) |
 | **choose** | which version of some lines is drawn: `choose side a b use=b`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
+| **column** | a row of a table, in a physical model: its name, its type and its marks: `email varchar(255) unique`. [Databases](09-databases.md#a-physical-model) |
 | **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](01-first-diagram.md#when-something-is-wrong) |
 | **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](03-checking.md) |
+| **crow's foot** | the symbols at the ends of a line in a database diagram: a bar is one, a circle zero, the foot many. [Databases](09-databases.md#the-lines-and-their-ends) |
 | **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](20-reference.md#the-first-line) |
 | **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](01-first-diagram.md#left-to-right) |
 | **done** | Claude's mark on a remark it did: `done="what I did"`. [Talking](08-talking.md#a-remark-you-to-claude) |
 | **end texts** | texts at the two ends of a line: `a "1" -- "0..*" b`. [Free diagrams](02-free.md#lines) |
+| **entity** | a thing a logical model keeps data about: `entity Customer { … }`. [Databases](09-databases.md#a-logical-model) |
 | **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](21-problems.md) |
 | **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](07-the-studio.md#folder-mode-working-with-claude) |
+| **foreign key** | a column that holds the key of a row of another table: `customer_id bigint fk=customers.id`. Each one is a line. [Databases](09-databases.md#the-lines-and-their-ends) |
 | **fragment** | in a sequence diagram, a frame around some messages: `loop`, `alt`, `opt`, `par`… [UML interactions](06-uml-interactions.md) |
 | **frame** | the UML frame around a whole diagram, with its kind and name in a tab: `frame=on`. [UML structure](04-uml-structure.md) |
 | **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](02-free.md#groups) |
@@ -34,14 +39,16 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **note** | a box with a folded corner, part of the picture: `note "…" on prod`. Not a message to Claude: that is a remark. [Free diagrams](02-free.md#notes) |
 | **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](20-reference.md) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
+| **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](09-databases.md#a-physical-model) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](08-talking.md#a-remark-you-to-claude) |
-| **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](03-checking.md#side-by-side---sheet) |
 | **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](02-free.md#boxes) |
+| **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](03-checking.md#side-by-side---sheet) |
 | **stereotype** | a UML keyword in guillemets: `<<entity>>`, drawn «entity». [UML structure](04-uml-structure.md) |
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](07-the-studio.md) |
 | **style** | a name for a set of options: `style warn fill=#fde2e1`, then `style=warn`. [Free diagrams](02-free.md#styles) |
 | **swimlane** | in an activity diagram, a column (a partition) for who does the actions. [UML behavior](05-uml-behavior.md) |
+| **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
 | **warning** | something Wombat understands but that is probably not what you want, or a problem of the picture. The picture is still drawn. [Checking](03-checking.md) |

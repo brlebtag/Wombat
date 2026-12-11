@@ -2,8 +2,10 @@
    in a layer (network simplex), order each layer to cut crossings, give the x (network simplex again, as Graphviz
    dot does), and route the lines with horizontal and vertical pieces only. Ties follow the order of the code.
 
-   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
-                edges: [{ id, u, v, weight, label: {w,h}|null, bus, kind, endU, endV }],   (u is meant above v)
+   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort, portW }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
+                edges: [{ id, u, v, weight, label: {w,h}|null, bus, kind, endU, endV, portAt }],   (u is meant above v)
+                (portAt: { nodeId: offset }, a fixed place for the line's end on that box's side, from the middle of the
+                side; portW: the part of its side a box spreads its other lines on, and the box does not grow for them)
                 hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] },
                 lanes: [cid…] }   (lanes: top-level groups that run the whole height, in this order: UML's partitions)
    Output { nodes: {id: {x,y,w,h}}, clusters: {id: {x,y,w,h}}, edges: {id: {points, label: {x,y,w,h}|null, loop}},
@@ -22,7 +24,7 @@ function layered(G, opt = {}) {
 
   // ---- the working graph (layout space: ranks go down) ----
   const nodes = new Map();
-  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [], onePort: !!n.onePort }); });
+  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [], onePort: !!n.onePort, portW: n.portW || 0 }); });
   const clusters = new Map();
   for (const c of G.clusters) {
     const p = c.pad;
@@ -39,7 +41,7 @@ function layered(G, opt = {}) {
   for (const e of G.edges) {
     if (e.u === e.v) { nodes.get(e.u).loops.push(e); continue; }
     const lab = e.label ? T(e.label.w, e.label.h) : null;
-    edges.push({ id: e.id, u: e.u, v: e.v, kind: e.kind, weight: e.weight === undefined ? 1 : e.weight, label: lab ? { w: lab[0], h: lab[1] } : null, bus: !!e.bus, rev: false, endU: e.endU || 0, endV: e.endV || 0 });
+    edges.push({ id: e.id, u: e.u, v: e.v, kind: e.kind, weight: e.weight === undefined ? 1 : e.weight, label: lab ? { w: lab[0], h: lab[1] } : null, bus: !!e.bus, rev: false, endU: e.endU || 0, endV: e.endV || 0, portAt: e.portAt || null });
   }
 
   // ---- 1. break cycles: first between groups (so each group can stay compact), then between boxes ----
@@ -304,11 +306,14 @@ function layered(G, opt = {}) {
       const res = fix(null, L); L.length = 0; L.push(...res); setPos(L);
     }
   };
+  // a line's end at a fixed place on its box (the row of a table) counts there: a little left or right of the box
+  const fr = (it, e) => (it.kind === 'node' && e.portAt && e.portAt[it.id] !== undefined ? 0.9 * e.portAt[it.id] / Math.max(1, it.w) : 0);
+  const P = (n) => n.it.pos + fr(n.it, n.e);
   const crossings = () => {
     let total = 0;
     for (let r = 0; r + 1 < layers.length; r++) {
       const segs = [];
-      for (const it of layers[r]) for (const d of it.down) segs.push([it.pos, d.it.pos, d.w]);
+      for (const it of layers[r]) for (const d of it.down) segs.push([it.pos + fr(it, d.e), P(d), d.w]);
       for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
         const a = segs[i], b = segs[j];
         if ((a[0] - b[0]) * (a[1] - b[1]) < 0) total += a[2] * b[2];
@@ -320,13 +325,13 @@ function layered(G, opt = {}) {
     const ns = dir === 'down' ? it.up : it.down;
     if (!ns.length) return null;
     let s = 0, w = 0;
-    for (const n of ns) { s += n.it.pos * n.w; w += n.w; }
+    for (const n of ns) { s += (P(n) - fr(it, n.e)) * n.w; w += n.w; }
     return s / w;
   };
   const transpose = () => {
     const pairCross = (a, b) => { // crossings if a is left of b
       let c = 0;
-      for (const side of ['up', 'down']) for (const x of a[side]) for (const y of b[side]) if (x.it.pos > y.it.pos) c += x.w * y.w;
+      for (const side of ['up', 'down']) for (const x of a[side]) for (const y of b[side]) if (P(x) > P(y)) c += x.w * y.w;
       return c;
     };
     let improved = true, rounds = 0;
@@ -340,7 +345,7 @@ function layered(G, opt = {}) {
     }
   };
   const median = (it, dir) => {
-    const ns = (dir === 'down' ? it.up : it.down).map(n => n.it.pos).sort((a, b) => a - b);
+    const ns = (dir === 'down' ? it.up : it.down).map(n => P(n) - fr(it, n.e)).sort((a, b) => a - b);
     if (!ns.length) return null;
     const m = Math.floor(ns.length / 2);
     return ns.length % 2 ? ns[m] : (ns[m - 1] + ns[m]) / 2;
@@ -375,7 +380,7 @@ function layered(G, opt = {}) {
     const between = (r) => { // weighted crossings between rank r and r+1
       if (r < 0 || r + 1 >= layers.length) return 0;
       const segs = [];
-      for (const it of layers[r]) for (const d of it.down) segs.push([it.pos, d.it.pos, d.w]);
+      for (const it of layers[r]) for (const d of it.down) segs.push([it.pos + fr(it, d.e), P(d), d.w]);
       let t = 0;
       for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
         const a = segs[i], b = segs[j];
@@ -419,7 +424,7 @@ function layered(G, opt = {}) {
   }
   // ties follow the code: two boxes side by side swap back to declaration order when that adds no crossing
   {
-    const pairCross = (a, b) => { let c = 0; for (const side of ['up', 'down']) for (const x of a[side]) for (const y of b[side]) if (x.it.pos > y.it.pos) c += x.w * y.w; return c; };
+    const pairCross = (a, b) => { let c = 0; for (const side of ['up', 'down']) for (const x of a[side]) for (const y of b[side]) if (P(x) > P(y)) c += x.w * y.w; return c; };
     let moved = true, rounds = 0;
     while (moved && rounds++ < 20) {
       moved = false;
@@ -492,17 +497,19 @@ function layered(G, opt = {}) {
     // a small box with many lines grows, so its ports (and arrowheads) keep apart
     const sides = [downs.filter(d => !d.e.bus || d.key).length + (it.down.some(d => d.e.bus) ? 1 : 0), it.up.length];
     const need = (Math.max(...sides) - 1) * O.portGap + 20;
-    if (n.w < need) { n.w = need; it.w = need; }
+    if (!n.portW && n.w < need) { n.w = need; it.w = need; }
     for (const [list, map, nextOf] of [[downs, portOut, d => d.it], [it.up, portIn, d => d.it]]) {
       const groups = [];
       const busG = { bus: true, list: [] };
-      for (const d of list) { if (d.e.bus && !d.key && map === portOut) busG.list.push(d); else groups.push({ list: [d] }); }
+      const fixed = (d) => d.e.portAt && d.e.portAt[n.id] !== undefined;
+      for (const d of list) if (fixed(d)) map.set(d.key || d.e.id, d.e.portAt[n.id]);
+      for (const d of list) { if (fixed(d)) continue; if (d.e.bus && !d.key && map === portOut) busG.list.push(d); else groups.push({ list: [d] }); }
       if (busG.list.length) groups.push(busG);
       // a line along the layer turns outermost, on the side of the other box, so it crosses none of this box's lines
       for (const g of groups) g.k = g.list[0].key ? (g.list[0].it.pos < it.pos ? -1e9 + g.list[0].it.pos : 1e9 + g.list[0].it.pos) : g.list.reduce((s, d) => s + nextOf(d).pos, 0) / g.list.length;
       groups.sort((a, b) => a.k - b.k);
       const k = groups.length;
-      const step = k > 1 ? Math.min(28, (n.w - 20) / (k - 1)) : 0;
+      const step = k > 1 ? Math.min(28, ((n.portW || n.w) - 20) / (k - 1)) : 0;
       groups.forEach((g, i) => { const off = Math.round((i - (k - 1) / 2) * step); for (const d of g.list) map.set(d.key || d.e.id, off); });
     }
   }

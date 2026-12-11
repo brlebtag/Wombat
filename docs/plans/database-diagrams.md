@@ -158,18 +158,18 @@ Two things are new, and both are uncertain, so they start with a prototype:
 ## The stages
 
 0. **The prototype, with measurements** (in `.claude/prototypes/`): the ovals around their entities, on four conceptual diagrams (GeeksforGeeks' student, the bank of "how to draw", the company above, a university with a ternary relationship); and the tables with lines at their rows against lines spread along the side, `direction=right` against `down`, on four schemas (the shop above, GoodData's bank services, Visual Paradigm's appointments, a schema of twelve tables). Numbers (crossings, bends, length, size) and the pictures side by side (`--sheet`). **The gate:** you look and decide. *Done: see "How it turned out: stage 0" below.*
-1. **Logical and physical** (0.12.0): the two kinds, the crow's feet, the boxes with rows, the checks, examples, test cases, a chapter of the guide (`09-databases.md`), the reference and the skill.
+1. **Logical and physical** (0.12.0): the two kinds, the crow's feet, the boxes with rows, the checks, examples, test cases, a chapter of the guide (`09-databases.md`), the reference and the skill. *Done: see "How it turned out: stage 1" below.*
 2. **Conceptual** (0.13.0): Chen, with its checks, examples, tests and the chapter.
 
 Each stage is one version, waits for its own "go ahead", and ends with a "How it turned out" section here.
 
 ## What is still open
 
-- **The first line: `diagram db …`, `diagram er …` or `diagram data …`?** I recommend `db`: short, and it says what it is for. `er` fits Chen but not a physical model.
+- **The first line: `diagram db …`, `diagram er …` or `diagram data …`?** *Decided in stage 1: `db`.* I recommended `db`: short, and it says what it is for. `er` fits Chen but not a physical model.
 - **Three kinds, or two?** You asked for the conceptual and the physical. I recommend the logical too: it is the physical without types and indexes, so it costs little, and it is the level the three sources draw the most.
 - **Chen for the conceptual model, or crow's foot?** I recommend Chen (GeeksforGeeks teaches it, and it is the only one with attributes of every kind); the conceptual model in crow's foot is `diagram db logical` with names only.
-- **The ends: multiplicities (`"0..*" -- "1"`) or Mermaid's crow's foot (`}o--||`)?** I recommend the multiplicities: Wombat reads and checks them already, they are the same in UML, and they are drawn as crow's feet. Mermaid's `{` and `}` would fight with the blocks of Wombat.
-- **Nullable by default, as SQL, or `not null` by default?** I recommend SQL's rule (a column can be null unless `not null`; a `pk` never is), so what is written means what `CREATE TABLE` means. The cost: `not null` on many lines.
+- **The ends: multiplicities (`"0..*" -- "1"`) or Mermaid's crow's foot (`}o--||`)?** *Decided in stage 1: the multiplicities.* I recommended the multiplicities: Wombat reads and checks them already, they are the same in UML, and they are drawn as crow's feet. Mermaid's `{` and `}` would fight with the blocks of Wombat.
+- **Nullable by default, as SQL, or `not null` by default?** *Decided in stage 1: SQL's rule, in both models.* I recommended SQL's rule (a column can be null unless `not null`; a `pk` never is), so what is written means what `CREATE TABLE` means. The cost: `not null` on many lines.
 - **The attributes of Chen inside the box?** GeeksforGeeks says attributes may be written inside the rectangle instead of in ovals. If the ovals take too much room, `attributes=inside` on the first line could list them in the box. *The prototype says yes, as an option:* it is the smallest picture (the students in 133×462 against 395×368), at the cost of the Chen look.
 - **Which direction by default?** *From the prototype:* `right` for the three kinds. The tables then show which row each line comes from, and Chen reads like the sentence (Student — EnrolledIn — Course). `down` stays possible.
 - **Warn about names that are SQL words** (`order`, `user`, `group`), as Visual Paradigm advises? A short list, as a warning, in physical only. I recommend yes, later.
@@ -240,6 +240,33 @@ No crossings, no overlaps and no line through a shape in any of them. Each layou
 
 - **Stage 1 (logical and physical):** `rows-right` with the two additions to the engine. `direction=right` by default for the database diagrams; `direction=down` also works, with the lines spread along the top and bottom. In the logical model, a line written by hand (`Order "0..*" -- "1..*" Product`) has no column, so it arrives at the row of the name, at the top of the box.
 - **Stage 2 (conceptual):** the ring. `direction=right` by default, `direction=down` also works, and `attributes=inside` as an option.
+
+## How it turned out: stage 1, logical and physical (0.12.0)
+
+Done on 10/12/2026. `diagram db physical` and `diagram db logical` are in `js/db/db.js` (the reading, the checks, the lines and the layout) and `js/db/draw-db.js` (the box of a table); the four crow's feet are line ends in `js/render/svg.js`, next to the UML ones. The two additions to the engine (`portAt` and `portW`, in `js/layout/layered.js`) act only when a database diagram gives them: the 79 references of before did not change.
+
+**The four schemas of the prototype, now in Wombat** (`--check`):
+
+| Schema | Prototype (rows-right) | Stage 1 |
+|---|---|---|
+| shop (5 tables) | 788×324, 0 crossings | 788×334, 0 crossings, 4 bends |
+| bank services (6) | 859×386, 0 | 859×396, 0, 6 bends |
+| appointments (6) | 709×446, 1 | 709×456, 1, 6 bends |
+| community (12) | 762×680, 6 | 766×690, 6, 28 bends |
+
+The pictures are 10 pixels taller: the tables have a small margin at the bottom, so the last row does not touch the border. The layout takes 1.5 ms for the shop and 5 ms for the twelve tables. No overlaps, no line through a table, no texts on things.
+
+**What changed from the prototype:**
+
+- **Two ends at one row** with different symbols are 12 pixels apart, not 10. A foot is 12 pixels tall, so at 10 the feet of "zero or more" and "one or more" touched (seen on the band of an entity in the logical shop).
+- **A loop goes on the side where it crosses fewer lines.** On the right side, the loop of `Employee.manager` crossed two lines that leave the band; on the left it crosses none. When both sides cross as many, the loop stays on the side the lines leave from.
+- **A line written from an entity to itself** (`Department "0..1" -- "0..1" Department : merges into`) has both ends on the band: they are 14 pixels apart, so the two symbols do not land on each other.
+- **The ordering that counts the rows** is in, as the prototype had it. The 12 tables still have 6 crossings (3 with the lines spread along the side). The warning of many crossings now suggests `direction=down` for a diagram that already goes right; before, it always said `direction=right`.
+- **"diagram db" alone** says which word is missing (`physical, logical`); so does `diagram uml` alone (the ten kinds).
+
+**What is in:** tables and entities, columns with a type (or none, in logical), the marks `pk`, `unique`, `not null`, `null`, `fk=`, `default=`; `pk (a, b)`, `unique (a, b)`, `index [name] (a, b)`; a line for each foreign key, with its ends from the column; lines written by hand in logical; groups, notes, styles and the hints; the checks of the plan, each with a message that says what to write. Two examples (`shop-tables`, `shop-entities`), five cases and two error cases with 26 messages, and the chapter `09-databases.md`.
+
+**Not done, still open:** the warning for names that are SQL words (`order`, `user`); a type with spaces is written in quotes (`"double precision"`), as the first word after the name is always the type.
 
 ## Later
 

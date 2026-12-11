@@ -15,6 +15,8 @@
     const nx = -dy, ny = dx;
     const at = (a, b) => `${f1(P[0] - dx * a + nx * b)},${f1(P[1] - dy * a + ny * b)}`;
     const sw = `stroke="${p.stroke}" stroke-width="${p.line}"`;
+    const ring = (a) => `<circle cx="${f1(P[0] - dx * a)}" cy="${f1(P[1] - dy * a)}" r="4" fill="${COLORS.fill}" ${sw}/>`;
+    const foot = () => `<path d="M${at(0, 6)} L${at(12, 0)} L${at(0, -6)}" fill="none" ${sw}/>`;
     switch (kind) {
       case 'arrow': return `<polyline points="${at(11, 6)} ${at(0, 0)} ${at(11, -6)}" fill="none" ${sw}/>`;
       case 'arrowFilled': return `<polygon points="${at(0, 0)} ${at(11, 5)} ${at(11, -5)}" fill="${p.stroke}" ${sw}/>`;
@@ -27,6 +29,11 @@
         return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="7" fill="${COLORS.fill}" ${sw}/><path d="M${f1(cx - 7)},${f1(cy)} H${f1(cx + 7)} M${f1(cx)},${f1(cy - 7)} V${f1(cy + 7)}" fill="none" ${sw}/>`;
       }
       case 'circle': return `<circle cx="${f1(P[0] - dx * 6)}" cy="${f1(P[1] - dy * 6)}" r="6" fill="${COLORS.fill}" ${sw}/>`;
+      // crow's foot (the database diagrams): a bar is one, a circle zero, the foot many. Next to the box: the most; farther: the least
+      case 'one': return `<path d="M${at(6, 5)} L${at(6, -5)} M${at(11, 5)} L${at(11, -5)}" fill="none" ${sw}/>`;
+      case 'zeroOne': return `<path d="M${at(6, 5)} L${at(6, -5)}" fill="none" ${sw}/>` + ring(16);
+      case 'zeroMany': return foot() + ring(19);
+      case 'oneMany': return foot() + `<path d="M${at(16, 5)} L${at(16, -5)}" fill="none" ${sw}/>`;
     }
     return '';
   }

@@ -1,0 +1,26 @@
+diagram db logical "Shop entities"
+# The same shop one level up: the entities and their keys, no types. Run: wombat examples/shop-entities.wombat
+
+entity Customer {
+  id     pk
+  email  unique not null
+  name
+}
+entity Order {
+  id        pk
+  date      not null
+  customer  not null fk=Customer.id
+}
+entity Product {
+  id     pk
+  name   not null
+  price  not null
+}
+entity Category {
+  id    pk
+  name  not null
+}
+
+# Without a foreign key, a line says how many at each end
+Order "0..*" -- "1..*" Product : contains
+Product "0..*" -- "0..1" Category : is in

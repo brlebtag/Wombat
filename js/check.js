@@ -104,7 +104,7 @@
       else if (p.kind === 'labelOnLabel' && once('lt' + p.e.id + p.other.id)) warn(p.other.line, p.other.col, `the texts "${p.txt}" and "${p.txt2}" are on each other (lines ${p.e.line} and ${p.other.line}).`);
     }
     const many = Math.max(4, Math.ceil(stats.lines / 3));
-    if (stats.crossings >= many) warn(1, 1, `${stats.crossings} crossings. Try another direction (direction=right), or rank same and place for the boxes that belong together.`);
+    if (stats.crossings >= many) warn(1, 1, `${stats.crossings} crossings. Try another direction (direction=${m.dir === 'right' ? 'down' : 'right'}), or rank same and place for the boxes that belong together.`);
     // text too small to read
     const small = (look) => look && look.size && look.size < 9;
     for (const n of m.nodes) if (small(n.look)) warn(n.line, n.col, `the text of "${n.id}" has size ${n.look.size}: too small to read. Use 9 or more.`);

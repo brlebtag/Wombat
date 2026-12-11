@@ -1,0 +1,48 @@
+diagram db physical "Mistakes"
+# expect: db-physical.wombat:22:31 error: "notnull" is not a mark of a column. Did you mean not null?
+# expect: db-physical.wombat:23:3 error: the column "name" needs a type: name int. A type of several
+# expect: db-physical.wombat:24:18 error: "precision" is not a mark of a column. A type of several words
+# expect: db-physical.wombat:25:3 error: the column "id" is already in customers (line 21). Use another
+# expect: db-physical.wombat:34:3 error: the key of orders is written twice: keep pk on its column, or
+# expect: db-physical.wombat:33:23 error: the index names "missing", which is not a column of orders.
+# expect: db-physical.wombat:36:1 error: the table "empty" has no columns. Write them in its block, one
+# expect: db-physical.wombat:38:1 error: a physical model has tables: write table Wrong { … } (entity
+# expect: db-physical.wombat:41:1 error: in a physical model, the lines come from the foreign keys. Add
+# expect: db-physical.wombat:42:1 error: "tabel" does not start a statement. Did you mean table? In a
+# expect: db-physical.wombat:29:32 error: there is no table "customer". Did you mean customers?
+# expect: db-physical.wombat:30:36 error: customers has no column "emial". Did you mean email?
+# expect: db-physical.wombat:45:17 error: there is nothing named "nobody".
+# expect: db-physical.wombat:31:23 warning: orders.third_id points to customers.name, which is not a
+# expect: db-physical.wombat:32:20 warning: orders.fourth_id is int, but customers.id is bigint. A foreign
+# expect: db-physical.wombat:46:7 warning: the table "logs" has no primary key: mark a column pk, or
+# the mistakes of a physical model: marks, types, names, keys, foreign keys, lines
+
+table customers {
+  id      bigint pk
+  email   varchar(255) unique notnull
+  name
+  kind    double precision
+  id      int
+}
+table orders {
+  id           bigint pk
+  customer_id  int not null fk=customer.id
+  other_id     bigint fk=customers.emial
+  third_id     bigint fk=customers.name
+  fourth_id    int fk=customers.id
+  index (customer_id, missing)
+  pk (id)
+}
+table empty {
+}
+entity Wrong {
+  x int
+}
+orders "0..*" -- "1" customers
+tabel things {
+  a int
+}
+note "Hello" on nobody
+table logs {
+  message text not null
+}

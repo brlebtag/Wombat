@@ -1,0 +1,20 @@
+diagram db logical "Staff"
+# lines written by hand (one to itself), an entity with no attributes, a type, a style, a one-line block
+
+style hr fill=#fdebd0
+entity Employee style=hr {
+  id       pk
+  name     not null
+  manager  fk=Employee.id
+  salary   decimal
+}
+entity Department { code pk; name not null }
+entity Skill
+entity Project {
+  id     pk
+  title  not null
+}
+Employee "0..*" -- "1" Department : works in
+Employee "1..*" -- "0..*" Skill : has
+Employee "0..*" -- "0..*" Project stroke=#3a6ea5 : works on
+Department "0..1" -- "0..1" Department : merges into

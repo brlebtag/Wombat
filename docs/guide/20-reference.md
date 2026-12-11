@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.11.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.12.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -30,6 +30,8 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml state` | states, transitions, pseudostates, regions |
 | `uml sequence` | lifelines, messages in the order of time, fragments (its own layout; always down; in the frame `sd` unless `frame=off`) |
 | `uml communication` | objects, links, numbered messages along the links |
+| `db physical` | the tables of a database: columns with types, keys, defaults, indexes; a line for each foreign key (goes right by default) |
+| `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
 
 ## diagram free
 
@@ -187,6 +189,32 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 
 **The warnings of the layout** (on the page and on the command line, also without `--check`): boxes or groups on each other, a box inside a group not its own, a line over a box, two lines on top of each other, a label on a box, a line or another label, many crossings (at least 4, and more than a third of the lines), text smaller than 9, and letters the font inside Wombat does not have.
+
+## diagram db physical, logical
+
+The database diagrams ([the chapter](09-databases.md)), in crow's foot notation. They go from left to right unless the first line says `direction=`.
+
+| Statement | Example |
+|---|---|
+| a table (physical) | `table orders { … }`, with its columns inside, one per line |
+| an entity (logical) | `entity Order { … }`, or `entity Order` with no attributes |
+| a column | `name type marks`: `customer_id bigint not null fk=customers.id`; a type of several words in quotes: `"double precision"` |
+| an attribute | the same, the type optional: `customer not null fk=Customer.id` |
+| a key of several columns | `pk (order_id, product_id)` |
+| unique together | `unique (user_id, name)` |
+| an index (physical) | `index (customer_id, created_at)`, `index by_date (created_at)` |
+| a line (logical) | `Order "0..*" -- "1..*" Product : contains` |
+| a group, a note, a style, the hints | as in `diagram free`: `group sales "Sales" { … }`, `note "Text." on orders` |
+
+**The marks of a column:** `pk` (the primary key, never empty), `unique`, `not null`, `null` (the default: the column can be empty, drawn with `?` after the type), `fk=table.column` (a foreign key: a line to that table), `default=value` (drawn as `= value`).
+
+**The ends of a line:** `1` two bars (exactly one), `0..1` a bar and a circle (zero or one), `0..*` or `*` a foot and a circle (zero or more), `1..*` a foot and a bar (one or more). A foreign key's line has zero or more at the table of the key (zero or one when the column is `unique` or the whole `pk`), and exactly one at the table it points to (zero or one when the column can be empty).
+
+**Options of a table or an entity:** `style`, `fill` (the band with the name), `stroke`, `text`, `line`. **Of a line:** `style`, `stroke`, `text`, `line`.
+
+**Checks:** names used once; `fk=` names a table and a column that exist; a foreign key points to a `pk` or a `unique` column (warning) and has its type (warning; `int` = `integer` = `int4` = `serial`, `bigint` = `int8` = `bigserial`, `smallint` = `int2` = `smallserial`); every table has a primary key (warning); every physical column has a type; `pk ( )`, `unique ( )` and `index ( )` name columns of their table; a line written by hand has how many at both ends, and one that repeats a foreign key gets a warning; `table` only in physical, `entity` only in logical; no lines written in physical, no indexes in logical.
+
+**Not drawn yet:** the conceptual model (Chen's notation), views, schemas, check constraints; reading or writing SQL.
 
 ## The conversation in the file
 

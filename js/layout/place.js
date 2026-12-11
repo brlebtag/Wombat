@@ -76,7 +76,7 @@
     // boxes (a box on a line, as UML's association class, is placed after the layout, in the room of the line's label)
     for (const n of model.nodes) { n.layoutDir = dir; n.box = D.sizeOf(n); }
     for (const g of model.groups) g.layoutDir = dir;
-    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(W.shapes[n.shape] && W.shapes[n.shape].onePort) }));
+    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(W.shapes[n.shape] && W.shapes[n.shape].onePort), portW: n.portW || 0 }));
     const clusters = model.groups.map((g) => {
       const lw = Math.ceil(T.width(g.label, { size: 12, bold: true }));
       g.tw = lw;
@@ -109,7 +109,7 @@
       const u = e.srcRep || repOf(e.src), v = e.dstRep || repOf(e.dst); // a sub-language may pick the box inside a group
       return {
         id: e.id, u: e.flipped ? v : u, v: e.flipped ? u : v, kind: e.kind,
-        weight: w * (HEAD_WEIGHT[head] || 1), label: lab, bus: head === 'triangle',
+        weight: w * (HEAD_WEIGHT[head] || 1), label: lab, bus: head === 'triangle', portAt: e.portAt || null,
       };
     });
     const G = { dir: G0.dir, nodes, clusters, edges, hints: hintsOf(model), lanes: model.lanes || [] };
@@ -363,6 +363,7 @@
   }
 
   W.place = place;
+  W.place.bounds = bounds;
   W.place.LABEL_SIZE = LABEL_SIZE;
   W.place.END_SIZE = END_SIZE;
 })(globalThis.Wombat = globalThis.Wombat || {});

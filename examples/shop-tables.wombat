@@ -1,0 +1,33 @@
+diagram db physical "Shop tables"
+# The tables of a shop, as the database keeps them. Run: wombat examples/shop-tables.wombat
+
+table customers {
+  id          bigint        pk
+  email       varchar(255)  unique not null
+  name        varchar(100)
+  created_at  timestamp     not null default=now()
+}
+table orders {
+  id           bigint         pk
+  customer_id  bigint         not null fk=customers.id
+  created_at   timestamp      not null
+  total        decimal(10,2)  not null default=0
+  index (customer_id, created_at)
+}
+table order_items {
+  order_id    bigint  not null fk=orders.id
+  product_id  bigint  not null fk=products.id
+  quantity    int     not null default=1
+  pk (order_id, product_id)
+}
+table products {
+  id           bigint         pk
+  category_id  int            fk=categories.id
+  name         varchar(200)   not null
+  price        decimal(10,2)  not null
+}
+table categories {
+  id         int           pk
+  parent_id  int           fk=categories.id
+  name       varchar(100)  not null
+}

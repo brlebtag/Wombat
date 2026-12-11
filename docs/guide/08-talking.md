@@ -144,4 +144,4 @@ In folder mode, the studio shows the `.wombat` files of the folder `diagrams/`. 
 
 ## Next
 
-The [reference](20-reference.md) has every statement, option and command on one page.
+[Databases](09-databases.md): the tables of a database, their keys, and the lines between them.

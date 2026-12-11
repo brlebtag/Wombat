@@ -163,6 +163,12 @@
     if (!lang) {
       const asked = words.slice(1, 3).join(' ') || '(nothing)';
       const near = closest(asked, langs) || closest(words[1] || '', langs);
+      // diagram db, diagram uml: the family is right, its second word is missing
+      const family = isWord(1) && !isWord(2) ? langs.filter((l) => l.startsWith(words[1] + ' ')) : [];
+      if (family.length) {
+        model.errors.push(diag('error', file, first.line, first.toks[1].col, `"diagram ${words[1]}" needs one more word: ${family.map((l) => l.split(' ')[1]).join(', ')}. For example: diagram ${family[0]}`));
+        return model;
+      }
       model.errors.push(diag('error', file, first.line, (first.toks[1] || first.toks[0]).col,
         `"${asked}" is not a kind of diagram Wombat knows.${near ? ` Did you mean "diagram ${near}"?` : ''} Known: ${langs.join(', ')}.`));
       return model;

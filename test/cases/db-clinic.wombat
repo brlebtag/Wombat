@@ -1,0 +1,35 @@
+diagram db physical "Appointments"
+# a one-to-one table (pk and fk), a foreign key that can be null, serial against int
+
+table customer {
+  id     serial        pk
+  name   varchar(100)  not null
+  phone  varchar(20)
+}
+table staff {
+  id    serial        pk
+  name  varchar(100)  not null
+}
+table staff_profile {
+  staff_id  int   pk fk=staff.id
+  bio       text
+  photo     varchar(255)
+}
+table appointment {
+  id           serial     pk
+  customer_id  int        not null fk=customer.id
+  staff_id     int        fk=staff.id
+  starts_at    timestamp  not null
+  index (staff_id, starts_at)
+}
+table service {
+  id        serial        pk
+  name      varchar(100)  not null
+  minutes   int           not null
+  price     decimal(8,2)  not null
+}
+table appointment_service {
+  appointment_id  int  not null fk=appointment.id
+  service_id      int  not null fk=service.id
+  pk (appointment_id, service_id)
+}
