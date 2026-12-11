@@ -6,7 +6,7 @@ A diagram language with automatic layout: you declare the parts and how they con
 
 ## How the work goes
 
-- **Every new idea becomes a plan** in [`docs/plans/`](docs/plans/README.md): what changes in Wombat, the recommendations and what is still open. The plan gets a line in "Still open" in the folder's README.
+- **Every new idea becomes a plan** in [`docs/plans/`](docs/plans/README.md): what changes in Wombat, the recommendations and what is still open. The plan gets a line in "Still open" in the folder's README, which moves to "Done" when all its stages are done.
 - **Nothing starts without the user's "go ahead".** The proposal is explained again first, and each stage of a plan waits for its own "go ahead".
 - **First a prototype, with measurements,** when the idea is uncertain (in `.claude/prototypes/`, which git ignores). The result goes back into the plan. The user looks at the diagrams and decides; the numbers (crossings, bends, overlaps, time) only point where to look.
 - **Each stage is a version:** `package.json` and the `?v=` of `index.html` change together (`npm run bump 0.x.y`, not `version`, which is an npm command). The commit is `Wombat 0.x.y: what changed`, with the detail in the body; a new plan is `Plans: plan name`. At the end of each stage, the plan gets a "How it turned out" section.
