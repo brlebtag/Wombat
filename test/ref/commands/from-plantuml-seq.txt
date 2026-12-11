@@ -1,0 +1,4 @@
+$ wombat --from-plantuml test/plantuml/seq.puml -o test/out/plantuml-seq.wombat
+test/plantuml/seq.puml:22:1 warning: "== later ==" is left out: Wombat has no such thing in a sequence diagram.
+test/plantuml/seq.puml -> test/out/plantuml-seq.wombat (a sequence diagram, 4 lifelines, 8 messages)
+(exit 0)

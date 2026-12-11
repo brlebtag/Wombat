@@ -1,0 +1,14 @@
+@startuml
+package Front {
+  [Web] as web
+}
+component Orders
+() IOrders
+interface IPay
+Orders - IOrders
+web ..> IOrders
+[Bank] - IPay
+Orders --> IPay
+Orders --> [Mail]
+skinparam monochrome true
+@enduml

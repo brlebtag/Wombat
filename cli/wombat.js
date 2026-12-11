@@ -14,6 +14,7 @@ Usage:
   wombat <file.wombat> --check         errors, warnings and the layout numbers; writes nothing
   wombat a.wombat b.wombat --sheet -o compare.png    the pictures side by side, the name of each under it
   wombat --from-sql schema.sql         a diagram of the tables of a SQL file: writes schema.wombat
+  wombat --from-plantuml old.puml      a PlantUML diagram brought over: writes old.wombat
   wombat shop.wombat --to-sql postgres the CREATE TABLE lines of a physical diagram (mysql, sqlite too)
   wombat order.wombat --to-communication -o links.wombat   the communication diagram of a sequence diagram
 
@@ -27,6 +28,8 @@ Options:
   --from-sql            read SQL files (PostgreSQL, MySQL, SQLite: CREATE TABLE, ALTER TABLE, CREATE INDEX,
                         CREATE VIEW) and write a diagram db physical of each, next to it or at -o x.wombat
   --from-dbml           the same from the DBML files of dbdiagram.io
+  --from-plantuml       read PlantUML files (sequence, class, use case, activity, state, component) and
+                        write the .wombat of each, with a warning for each line left out
   --to-sql <database>   print the SQL that creates the tables of a physical diagram: postgres, mysql or sqlite
                         (-o file.sql writes it to a file)
   --to-communication    print the communication diagram of a sequence diagram: a link for each pair of
@@ -87,7 +90,7 @@ The usual messages and what to do: docs/guide/21-problems.md. The words: docs/gu
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'from-sql', 'from-dbml', 'to-sql', 'to-communication', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'from-sql', 'from-dbml', 'from-plantuml', 'to-sql', 'to-communication', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -111,6 +114,7 @@ function main(argv) {
     else if (a === '--time') o.time = true;
     else if (a === '--from-sql') o.from = 'sql';
     else if (a === '--from-dbml') o.from = 'dbml';
+    else if (a === '--from-plantuml') o.from = 'plantuml';
     else if (a === '--to-communication') o.toComm = true;
     else if (a === '--to-sql') { o.toSql = val('a database: --to-sql postgres (or mysql, sqlite)'); if (!W.sql.DIALECTS.includes(o.toSql)) { const near = W.closest(o.toSql, W.sql.DIALECTS); fail(`--to-sql ${o.toSql}: Wombat writes the SQL of ${W.sql.DIALECTS.join(', ')}.${near ? ` Did you mean ${near}?` : ''}`); } }
     else if (a === '--info') o.info = true;
@@ -188,15 +192,15 @@ function main(argv) {
 // --sheet: the pictures side by side in one picture (W.sheet), the name of each under it
 // --from-sql and --from-dbml: a .wombat from each file, next to it or at -o; then checked, as any diagram
 function fromFiles(files, o) {
-  const what = o.from === 'sql' ? '--from-sql' : '--from-dbml';
-  if (o.out && files.length > 1) fail(`-o works with one file only. Without -o, each ${o.from.toUpperCase()} file gets its .wombat next to it.`);
+  const what = `--from-${o.from}`;
+  if (o.out && files.length > 1) fail(`-o works with one file only. Without -o, each ${o.from === "plantuml" ? "PlantUML" : o.from.toUpperCase()} file gets its .wombat next to it.`);
   if (o.out && path.extname(o.out).toLowerCase() !== '.wombat') fail(`${what} writes a diagram: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.wombat`);
   if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes) fail(`${what} writes a .wombat: check it after, with wombat file.wombat --check`);
   let bad = 0;
   for (const f of files) {
     const text = readFile(f);
     if (text === null) { bad++; continue; }
-    const r = o.from === 'sql' ? W.sql.fromSql(text, f) : W.sql.fromDbml(text, f);
+    const r = o.from === 'sql' ? W.sql.fromSql(text, f) : o.from === 'plantuml' ? W.plantuml.fromPlantuml(text, f) : W.sql.fromDbml(text, f);
     for (const w of r.warnings) console.error(`${f}:${w.line}:${w.col} warning: ${w.text}`);
     for (const n of r.notes) console.error(`${f}: ${n}`);
     const dest = o.out || f.replace(/\.[^.\\/]*$/, '') + '.wombat';

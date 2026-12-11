@@ -1,0 +1,3 @@
+$ wombat --from-plantuml test/plantuml/act.puml -o test/out/plantuml-act.wombat
+test/plantuml/act.puml -> test/out/plantuml-act.wombat (an activity diagram, 16 nodes, 19 flows)
+(exit 0)

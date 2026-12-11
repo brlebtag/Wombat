@@ -1,0 +1,3 @@
+$ wombat --from-plantuml test/plantuml/cls.puml -o test/out/plantuml-cls.wombat
+test/plantuml/cls.puml -> test/out/plantuml-cls.wombat (a class diagram, 7 classes, 6 lines)
+(exit 0)

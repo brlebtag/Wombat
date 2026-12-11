@@ -1,0 +1,15 @@
+@startuml
+skinparam monochrome true
+autonumber
+participant A
+participant B
+[-> A : from outside
+A -> B : ask()
+A ->x B : lost
+group retry
+  A -> B : again()
+end
+B --> C : stray reply
+... later ...
+A -> B : unknown ~~~
+@enduml

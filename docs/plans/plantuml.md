@@ -33,3 +33,11 @@ The `.wombat` is checked as soon as it is written, as `--from-sql` does: its err
 ## Recommendation
 
 Build it as written, in `js/uml/plantuml.js` (a plain script, so the page can use it later), with test cases for each kind.
+
+## How it turned out (0.29.0)
+
+- **Built as written,** in `js/uml/plantuml.js` (a plain script, loaded by the page too, for a menu item later), with `--from-plantuml` in the command line, beside `--from-sql`.
+- **The sequence diagram** keeps a stack of open calls: a reply that answers one closes it and becomes its `return`; calls nobody answered give their messages back to the level above. A fragment goes inside the calls that are open around it.
+- **The activity diagram** is built as a flow with its open ends: an `if` ends in a merge, a `while` and a `repeat` come back to a merge (the one an `endif` just made, when the loop follows it), a `fork` ends in a join. A flow that stops at a join or a merge gets a final node. A decision keeps its question as its text.
+- **Test:** a sample of each kind, and a sequence diagram with the things that are left out, in `test/plantuml/`; the `.wombat` written is compared in `test/commands.txt`.
+- **Not done:** the old activity syntax (`(*) --> "A"`), which gets a warning; notes outside a sequence diagram; object, deployment and timing diagrams.

@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.28.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.29.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -93,6 +93,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--check` | prints the errors, the warnings and the layout numbers; writes nothing |
 | `--from-sql` | reads SQL files (PostgreSQL, MySQL, SQLite) and writes a `diagram db physical` of each, next to it or at `-o x.wombat`; never over a `.wombat` that is there without `-o` |
 | `--from-dbml` | the same from a DBML file (dbdiagram.io) |
+| `--from-plantuml` | reads PlantUML files (sequence, class, use case, activity, state, component) and writes the `.wombat` of each, next to it or at `-o x.wombat`, with a warning for each line it leaves out ([the chapter](04-uml-structure.md#from-plantuml)) |
 | `--to-communication` | prints the communication diagram of a sequence diagram (a link for each pair of lifelines that talk, the messages numbered as they nest); `-o links.wombat` writes it |
 | `--to-sql <database>` | prints the SQL that creates the tables of a physical diagram: `postgres`, `mysql` or `sqlite`; `-o shop.sql` writes it |
 | `--time` | with `--check`: how long reading, the layout and the drawing took, in ms (it changes from run to run, so it is never in a picture) |

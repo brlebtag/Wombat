@@ -1,0 +1,11 @@
+# From problems.puml (PlantUML), by wombat --from-plantuml
+diagram uml sequence
+
+lifeline A
+lifeline B
+lifeline C
+
+A -> B : ask()
+A -> B : again()
+B ->> C : stray reply
+A -> B : unknown ~~~

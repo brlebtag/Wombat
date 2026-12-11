@@ -1,0 +1,15 @@
+# From uc.puml (PlantUML), by wombat --from-plantuml
+diagram uml usecase direction=right
+
+actor Customer
+actor Bank "Bank system"
+subject Shop {
+  usecase browse "Browse catalog"
+  usecase checkout "Check out"
+  usecase pay "Pay by card"
+}
+
+Customer -- browse
+Customer -- checkout
+checkout ..> pay <<include>>
+pay -- Bank

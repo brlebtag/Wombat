@@ -1,0 +1,17 @@
+@startuml
+[*] --> Open
+Open : entry / reserveStock()
+Open --> Paid : pay [ok] / receipt()
+state Shipping {
+  [*] --> Packing
+  Packing --> InTransit : handedOver
+  InTransit --> [*]
+}
+state "Cancelled order" as Cancelled
+state c <<choice>>
+Paid --> c
+c --> Shipping : [paid]
+c --> Cancelled : [else]
+Shipping --> [*]
+Cancelled --> [*]
+@enduml

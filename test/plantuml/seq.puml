@@ -1,0 +1,23 @@
+@startuml
+title Checkout
+actor Customer as c
+participant "Web Shop" as web
+participant Orders
+database Bank
+c -> web : checkout(cart)
+activate web
+web -> Orders : place(cart)
+loop 1..3 times
+  Orders -> Bank : charge(total)
+  Bank --> Orders : result
+end
+alt result ok
+  Orders ->> Bank : log()
+else failed
+  Orders -> Orders : cancel()
+end
+note right of Orders : the order is kept
+Orders --> web : order
+web --> c : page
+== later ==
+@enduml

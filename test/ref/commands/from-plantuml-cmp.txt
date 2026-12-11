@@ -1,0 +1,4 @@
+$ wombat --from-plantuml test/plantuml/cmp.puml -o test/out/plantuml-cmp.wombat
+test/plantuml/cmp.puml:13:1 warning: "skinparam monochrome true" is left out.
+test/plantuml/cmp.puml -> test/out/plantuml-cmp.wombat (a component diagram, 4 components, 2 interfaces, 3 lines)
+(exit 0)

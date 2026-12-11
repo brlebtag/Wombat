@@ -1,0 +1,3 @@
+$ wombat --from-plantuml test/plantuml/st.puml -o test/out/plantuml-st.wombat
+test/plantuml/st.puml -> test/out/plantuml-st.wombat (a state diagram, 7 states, 10 transitions)
+(exit 0)

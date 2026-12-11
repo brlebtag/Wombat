@@ -1,0 +1,26 @@
+# From cls.puml (PlantUML), by wombat --from-plantuml
+diagram uml class
+
+abstract class Party {
+  - id : UUID
+  + name : String
+}
+class Customer {
+  + email : String
+  + age() : int
+  static + count : int
+}
+interface Payable {
+  + pay(amount : Money) : Receipt
+}
+enum Status { OPEN, PAID }
+class Order
+class Line
+class Company
+
+Customer --|> Party
+Order ..|> Payable
+Customer "1" -- "*" Order : places >
+Order *-- "many" Line
+Company --|> Party
+Order --> Status

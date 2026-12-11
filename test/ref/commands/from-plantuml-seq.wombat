@@ -1,0 +1,25 @@
+# From seq.puml (PlantUML), by wombat --from-plantuml
+diagram uml sequence "Checkout"
+
+actor c "Customer"
+lifeline web "Web Shop"
+lifeline Orders
+lifeline Bank
+
+c -> web : checkout(cart) {
+  web -> Orders : place(cart) {
+    loop [1..3 times] {
+      Orders -> Bank : charge(total) {
+        return result
+      }
+    }
+    alt [result ok] {
+      Orders ->> Bank : log()
+    } else [failed] {
+      Orders -> Orders : cancel()
+    }
+    note "the order is kept" on Orders
+    return order
+  }
+  return page
+}

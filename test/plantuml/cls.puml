@@ -1,0 +1,23 @@
+@startuml
+abstract class Party {
+  -id : UUID
+  +String name
+}
+class Customer extends Party {
+  +email : String
+  +int age()
+  {static} +count : int
+}
+interface Payable {
+  +pay(amount : Money) : Receipt
+}
+enum Status {
+  OPEN
+  PAID
+}
+Order ..|> Payable
+Customer "1" -- "*" Order : places >
+Order *-- "many" Line
+Party <|-- Company
+Order -up-> Status
+@enduml

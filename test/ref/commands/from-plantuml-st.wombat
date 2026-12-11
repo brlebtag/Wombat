@@ -1,0 +1,27 @@
+# From st.puml (PlantUML), by wombat --from-plantuml
+diagram uml state
+
+initial
+state Open {
+  entry / reserveStock()
+}
+state Paid
+state Shipping {
+  initial
+  state Packing
+  state InTransit
+  final
+  initial -> Packing
+  Packing -> InTransit : handedOver
+  InTransit -> final
+}
+state Cancelled "Cancelled order"
+choice c
+final
+initial -> Open
+Open -> Paid : pay [ok] / receipt()
+Paid -> c
+c -> Shipping : [paid]
+c -> Cancelled : [else]
+Shipping -> final
+Cancelled -> final

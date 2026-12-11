@@ -1,0 +1,20 @@
+# From cmp.puml (PlantUML), by wombat --from-plantuml
+diagram uml component
+
+package Front {
+  component web "Web" {
+    requires IOrders
+  }
+}
+component Orders {
+  provides IOrders
+  requires IPay
+}
+component Bank {
+  provides IPay
+}
+component Mail
+
+Orders --> Mail
+web -- Orders : IOrders
+Orders -- Bank : IPay

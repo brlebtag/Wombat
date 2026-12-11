@@ -1,0 +1,10 @@
+$ wombat --from-plantuml test/plantuml/problems.puml -o test/out/plantuml-problems.wombat
+test/plantuml/problems.puml:2:1 warning: "skinparam monochrome true" is left out: Wombat has no such thing in a sequence diagram.
+test/plantuml/problems.puml:3:1 warning: "autonumber" is left out: Wombat has no such thing in a sequence diagram.
+test/plantuml/problems.puml:6:1 warning: "[-> A : from outside": a gate, a lost or a found message is left out.
+test/plantuml/problems.puml:8:1 warning: "A ->x B : lost": a gate, a lost or a found message is left out.
+test/plantuml/problems.puml:9:1 warning: PlantUML's "group" has no frame in Wombat: its messages are kept, without the frame.
+test/plantuml/problems.puml:12:1 warning: "B --> C : stray reply": a reply from B to C, and no call from C to B is open: written as a signal (->>).
+test/plantuml/problems.puml:13:1 warning: "... later ..." is left out: Wombat has no such thing in a sequence diagram.
+test/plantuml/problems.puml -> test/out/plantuml-problems.wombat (a sequence diagram, 3 lifelines, 4 messages)
+(exit 0)

@@ -39,3 +39,10 @@ to-sql-logical: test/sql/logical.wombat --to-sql postgres
 to-sql-dialect: examples/shop-schemas.wombat --to-sql postgresql
 to-communication: examples/checkout-sequence.wombat --to-communication
 to-communication-not-sequence: examples/sum-to-n.wombat --to-communication
+from-plantuml-seq: --from-plantuml test/plantuml/seq.puml -o test/out/plantuml-seq.wombat
+from-plantuml-cls: --from-plantuml test/plantuml/cls.puml -o test/out/plantuml-cls.wombat
+from-plantuml-uc: --from-plantuml test/plantuml/uc.puml -o test/out/plantuml-uc.wombat
+from-plantuml-act: --from-plantuml test/plantuml/act.puml -o test/out/plantuml-act.wombat
+from-plantuml-st: --from-plantuml test/plantuml/st.puml -o test/out/plantuml-st.wombat
+from-plantuml-cmp: --from-plantuml test/plantuml/cmp.puml -o test/out/plantuml-cmp.wombat
+from-plantuml-problems: --from-plantuml test/plantuml/problems.puml -o test/out/plantuml-problems.wombat

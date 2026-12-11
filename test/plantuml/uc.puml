@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+actor Customer
+actor "Bank system" as Bank
+rectangle Shop {
+  usecase (Browse catalog) as browse
+  (Check out) as checkout
+  usecase "Pay by card" as pay
+}
+Customer --> browse
+Customer --> checkout
+checkout .> pay : <<include>>
+pay -- Bank
+@enduml

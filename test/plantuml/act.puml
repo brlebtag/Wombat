@@ -1,0 +1,23 @@
+@startuml
+|Customer|
+start
+:Place order;
+|Shop|
+:Check stock;
+if (In stock?) then (yes)
+  fork
+    :Ship;
+  fork again
+    :Send the bill;
+  end fork
+else (no)
+  :Notify the delay;
+endif
+while (More items?) is (yes)
+  :Pack an item;
+endwhile (no)
+repeat
+  :Try to charge;
+repeat while (Failed?) is (yes) not (no)
+stop
+@enduml

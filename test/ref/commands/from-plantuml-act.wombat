@@ -1,0 +1,43 @@
+# From act.puml (PlantUML), by wombat --from-plantuml
+diagram uml activity
+
+partition Customer {
+  initial start
+  action a1 "Place order"
+}
+partition Shop {
+  action a2 "Check stock"
+  decision d3 "In stock?"
+  fork f4
+  action a5 "Ship"
+  action a6 "Send the bill"
+  join j7
+  action a8 "Notify the delay"
+  merge m9
+  decision d10 "More items?"
+  action a11 "Pack an item"
+  merge m12
+  action a13 "Try to charge"
+  decision d14 "Failed?"
+  final done
+}
+
+start -> a1
+a1 -> a2
+a2 -> d3
+d3 -> f4 [yes]
+f4 -> a5
+f4 -> a6
+a5 -> j7
+a6 -> j7
+d3 -> a8 [no]
+j7 -> m9
+a8 -> m9
+m9 -> d10
+d10 -> a11 [yes]
+a11 -> m9
+d10 -> m12 [no]
+m12 -> a13
+a13 -> d14
+d14 -> m12 [yes]
+d14 -> done [no]

@@ -1,0 +1,3 @@
+$ wombat --from-plantuml test/plantuml/uc.puml -o test/out/plantuml-uc.wombat
+test/plantuml/uc.puml -> test/out/plantuml-uc.wombat (a use case diagram, 2 actors, 3 use cases, 4 lines)
+(exit 0)
