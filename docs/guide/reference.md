@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.32.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.33.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -93,7 +93,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--check` | prints the errors, the warnings and the layout numbers; writes nothing |
 | `--from-sql` | reads SQL files (PostgreSQL, MySQL, SQLite) and writes a `diagram db physical` of each, next to it or at `-o x.wombat`; never over a `.wombat` that is there without `-o` |
 | `--from-dbml` | the same from a DBML file (dbdiagram.io) |
-| `--from-plantuml` | reads PlantUML files (sequence, class, use case, activity, state, component) and writes the `.wombat` of each, next to it or at `-o x.wombat`, with a warning for each line it leaves out ([the chapter](04-uml-structure.md#from-plantuml)) |
+| `--from-plantuml` | reads PlantUML files (sequence, class, use case, activity, state, component) and writes the `.wombat` of each, next to it or at `-o x.wombat`, with a warning for each line it leaves out ([the chapter](uml/from-plantuml.md)) |
 | `--to-communication` | prints the communication diagram of a sequence diagram (a link for each pair of lifelines that talk, the messages numbered as they nest); `-o links.wombat` writes it |
 | `--to-sql <database>` | prints the SQL that creates the tables of a physical diagram: `postgres`, `mysql` or `sqlite`; `-o shop.sql` writes it |
 | `--time` | with `--check`: how long reading, the layout and the drawing took, in ms (it changes from run to run, so it is never in a picture) |
@@ -116,7 +116,7 @@ Messages look like `shop.wombat:12:5 error: …`. The exit code is 0 when all is
 
 ## diagram uml …
 
-The seven structure diagrams share one language ([the chapter](04-uml-structure.md)). Every name is declared; a declaration may come after the line that uses it.
+The seven structure diagrams share one language ([the chapter](uml/README.md)). Every name is declared; a declaration may come after the line that uses it.
 
 | Element | Written | Block |
 |---|---|---|

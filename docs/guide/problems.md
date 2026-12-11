@@ -80,7 +80,7 @@ shop.wombat:5:1 error: a sequence diagram keeps the order of the code: "place" d
 
 In a sequence diagram, the order of the lines is the order of time, from the top down. Move the lines in the code to change the picture.
 
-A UML rule broken (an arrow that UML does not allow between two elements, two initial states in one block…) is an error that says what to write instead. The chapters [4](04-uml-structure.md), [5](05-uml-behavior.md) and [6](06-uml-interactions.md) say "What Wombat checks" for each kind of diagram, and end with "Not drawn yet".
+A UML rule broken (an arrow that UML does not allow between two elements, two initial states in one block…) is an error that says what to write instead. The chapters [4](uml/README.md), [5](05-uml-behavior.md) and [6](06-uml-interactions.md) say "What Wombat checks" for each kind of diagram, and end with "Not drawn yet".
 
 ## Databases
 

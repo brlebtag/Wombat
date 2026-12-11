@@ -100,3 +100,12 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
 - New examples for what the old chapter only listed: the box without a `node` line, texts on several lines, the 18 flowchart shapes, each option of a box and of a line, every body (solid, dashed, with and without a head), the `+` head, chains, colors, a colored group, the four directions side by side, the four sides of `place`, `align` and `weight=0`.
 - **The check adds up the pages of one kind:** the free diagram has five pages, all marked `<!-- diagram: free -->`; every statement word (`node`, `group`, `style`, `note`, `rank`, `place`, `align`) has an example among them. "1 of 20" kinds now.
 - `02-free.md` is a pointer, and the glossary, problems, reference, the other chapters and the skill link to the new pages.
+
+### Stage 3: UML structure (0.33.0)
+
+- **`docs/guide/uml/`**: a README (the three families, the rules every UML diagram shares) and one page per structure diagram: class, object, package, component, deployment, composite, profile, plus from-plantuml (moved now, since it was in the same chapter). 62 pictures in `img/uml/`.
+- **"What Wombat checks"** shows real messages: each wrong example is in the page with `<!-- expect: … -->`, so `npm test` fails if a message changes and the page does not.
+- New examples for what the old chapter only named: the kinds of class side by side, each part of an attribute and of an operation, navigability and `x-->`, `+--`, dependencies with keywords, packages in a class diagram, objects without a name, `<<instanceOf>>`, every package dependency, models, artifacts and instances in deployment, the multiplicity of a part, components with parts, tagged values, `{required}`, the types of a profile, and notes, styles and hints on every page.
+- **Found while writing:** the old chapter said Wombat checks that one end of an assembly requires the interface and the other provides it. It does not: `Web -- Orders : IOrders` without a matching `requires` and `provides` is a plain association named IOrders (valid UML). The page now says so. A warning there could help; it is not in this stage.
+- Three examples of the first draft broke rules (an artifact without a name, two unnamed objects of one class); the guide check caught them.
+- `04-uml-structure.md` is a pointer; every link to it goes to the new pages.

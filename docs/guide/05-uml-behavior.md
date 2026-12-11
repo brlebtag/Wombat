@@ -1,6 +1,6 @@
 # UML: what a system does
 
-The [previous chapter](04-uml-structure.md) drew what a system is made of. This one draws what it does, with three UML diagrams:
+The [structure diagrams](uml/README.md) draw what a system is made of. This one draws what it does, with three UML diagrams:
 
 | First line | Shows |
 |---|---|

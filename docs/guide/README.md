@@ -22,9 +22,9 @@ The first line of a file says the kind: `diagram free`, `diagram uml class`, `di
 | Sub-language | For | The diagrams |
 |---|---|---|
 | **Free** | any boxes and lines: an architecture, a plan, a mind map | [diagram free](free/README.md) |
-| **UML: structure** | what a system is made of | [class](04-uml-structure.md#class-diagrams), [object](04-uml-structure.md#object-diagrams), [package](04-uml-structure.md#package-diagrams), [component](04-uml-structure.md#component-diagrams), [deployment](04-uml-structure.md#deployment-diagrams), [composite structure](04-uml-structure.md#composite-structure-diagrams), [profile](04-uml-structure.md#profile-diagrams) |
+| **UML: structure** | what a system is made of | [class](uml/class.md), [object](uml/object.md), [package](uml/package.md), [component](uml/component.md), [deployment](uml/deployment.md), [composite structure](uml/composite.md), [profile](uml/profile.md) |
 | **UML: behavior** | what a system does | [use case](05-uml-behavior.md#use-case-diagrams), [activity](05-uml-behavior.md#activity-diagrams), [state machine](05-uml-behavior.md#state-machine-diagrams) |
-| **UML: interactions** | who talks to whom, and when | [sequence](06-uml-interactions.md#sequence-diagrams), [communication](06-uml-interactions.md#communication-diagrams), [interaction overview](06-uml-interactions.md#interaction-overview-diagrams), [timing](06-uml-interactions.md#timing-diagrams); [from PlantUML](04-uml-structure.md#from-plantuml) |
+| **UML: interactions** | who talks to whom, and when | [sequence](06-uml-interactions.md#sequence-diagrams), [communication](06-uml-interactions.md#communication-diagrams), [interaction overview](06-uml-interactions.md#interaction-overview-diagrams), [timing](06-uml-interactions.md#timing-diagrams); [from PlantUML](uml/from-plantuml.md) |
 | **Databases** | the data of a system, at three levels | [physical](09-databases.md#a-physical-model), [logical](09-databases.md#a-logical-model), [conceptual (Chen)](09-databases.md#a-conceptual-model); [from SQL](09-databases.md#from-sql-and-back) |
 | **Processes** | the steps of a task or a business | [flowchart](10-flowcharts.md#a-first-flowchart), [BPMN](10-flowcharts.md#business-processes-in-bpmn) |
 
