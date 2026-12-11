@@ -1,0 +1,6 @@
+$ wombat --from-sql test/sql/shop-sqlite.sql -o test/out/shop-sqlite.wombat
+test/sql/shop-sqlite.sql:9:14 warning: the table "Order Line" is written Order_Line: a name of Wombat has only letters, digits and _.
+test/sql/shop-sqlite.sql:21:34 warning: the view all_orders has a "*": its columns are not known, and are not drawn.
+test/sql/shop-sqlite.sql: skipped (nothing to draw): BEGIN, COMMIT, PRAGMA
+test/sql/shop-sqlite.sql -> test/out/shop-sqlite.wombat (3 tables, 1 view; the diagram has 1 warning: wombat test/out/shop-sqlite.wombat --check)
+(exit 0)

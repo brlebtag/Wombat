@@ -1,0 +1,4 @@
+$ wombat --from-sql test/ref/commands/to-sql-file.sql -o test/out/shop-roundtrip.wombat
+test/ref/commands/to-sql-file.sql: skipped (nothing to draw): CREATE SCHEMA ×2
+test/ref/commands/to-sql-file.sql -> test/out/shop-roundtrip.wombat (4 tables)
+(exit 0)

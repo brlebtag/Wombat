@@ -1,0 +1,26 @@
+diagram db physical "shop-mysql"
+# From shop-mysql.sql by wombat --from-sql (2 tables, 1 view).
+
+table customers {
+  id "int unsigned" pk
+  email varchar(255) unique not null
+  key varchar(32)
+  created_at timestamp not null default=CURRENT_TIMESTAMP
+  index by_date (created_at)
+}
+
+table orders {
+  id "bigint unsigned" pk
+  customer_id "int unsigned" not null fk=customers.id
+  state enum('new','paid','sent') not null default='new'
+  total decimal(10,2) not null default='0.00'
+  index fk_customer (customer_id)
+  index notes (state)
+  check positive_total (total >= 0)
+}
+
+view big_orders from=orders,customers {
+  id "bigint unsigned"
+  email varchar(255)
+  total decimal(10,2)
+}

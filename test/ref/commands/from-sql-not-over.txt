@@ -1,0 +1,3 @@
+$ wombat --from-sql test/sql/logical.sql
+wombat: "test/sql/logical.wombat" is already there, and Wombat does not write over a diagram. Give the name: -o test/sql/logical.wombat (to write over it) or -o another.wombat
+(exit 1)

@@ -1,0 +1,3 @@
+$ wombat test/sql/logical.wombat --to-sql postgres
+wombat: --to-sql writes the tables of a physical model (diagram db physical), and test/sql/logical.wombat is diagram db logical.
+(exit 2)

@@ -1,0 +1,32 @@
+diagram db physical "shop"
+# From shop.dbml by wombat --from-dbml (4 tables).
+
+group catalog {
+  table customers {
+    id serial pk
+    email varchar(255) unique not null
+    created_at timestamp default=now()
+  }
+  table tags {
+    id int pk
+    name text
+  }
+}
+
+schema sales {
+  table orders {
+    id bigint pk
+    customer_id integer not null fk=customers.id
+    total numeric(10,2) not null default=0
+    state order_state default='new'
+    unique (id, state)
+    index orders_by_customer (customer_id)
+  }
+  table order_lines {
+    order_id bigint fk=sales.orders.id
+    product text
+    quantity int default=1
+    pk (order_id, product)
+  }
+}
+note "The people who buy." on customers

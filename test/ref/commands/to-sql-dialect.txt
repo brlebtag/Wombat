@@ -1,0 +1,3 @@
+$ wombat examples/shop-schemas.wombat --to-sql postgresql
+wombat: --to-sql postgresql: Wombat writes the SQL of postgres, mysql, sqlite. Did you mean postgres?
+(exit 2)

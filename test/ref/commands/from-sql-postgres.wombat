@@ -1,0 +1,30 @@
+diagram db physical "shop-postgres"
+# From shop-postgres.sql by wombat --from-sql (3 tables, 1 view).
+
+table customers {
+  id serial pk
+  email varchar(255) unique not null
+  created_at timestamp not null default=now()
+}
+
+schema sales {
+  table orders {
+    id bigint pk
+    customer_id integer not null fk=customers.id
+    state order_state not null default='new'
+    total numeric(10,2) not null default=0
+    index orders_by_customer (customer_id)
+    check positive_total (total >= (0)::numeric)
+  }
+  table order_lines {
+    order_id bigint not null fk=sales.orders.id
+    product text not null
+    quantity integer not null default=1
+    pk (order_id, product)
+  }
+  view big_orders from=orders,customers {
+    id bigint
+    email varchar(255)
+    total numeric(10,2)
+  }
+}

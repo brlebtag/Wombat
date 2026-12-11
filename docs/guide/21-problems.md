@@ -114,6 +114,18 @@ company.wombat:29:10 error: a line joins an entity and a relationship, and Emplo
 
 In Chen's notation, two entities are always joined through a relationship (a diamond): declare it, `relationship WorksFor`, and write the line through it. The [database chapter](09-databases.md#what-wombat-checks) lists every check.
 
+```
+wombat: "schema.wombat" is already there, and Wombat does not write over a diagram. Give the name: -o schema.wombat (to write over it) or -o another.wombat
+```
+
+`--from-sql` keeps the diagram you may have changed by hand. To read the SQL again over it, say so with `-o schema.wombat`; to compare first, write `-o new.wombat` and use `--diff`.
+
+```
+schema.sql:66:1 warning: the index customers_lower_email of customers is on an expression (lower((email)::text)), which a diagram does not show: it is skipped.
+```
+
+`--from-sql` reads what a diagram can show; the rest is skipped, each with its warning. The diagram is still written: the warnings say what is missing from it.
+
 ## Flowcharts
 
 ```

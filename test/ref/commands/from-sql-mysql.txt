@@ -1,0 +1,4 @@
+$ wombat --from-sql test/sql/shop-mysql.sql -o test/out/shop-mysql.wombat
+test/sql/shop-mysql.sql: skipped (nothing to draw): CREATE DATABASE, CREATE TRIGGER, DROP, INSERT, SET, USE
+test/sql/shop-mysql.sql -> test/out/shop-mysql.wombat (2 tables, 1 view; the diagram has 1 warning: wombat test/out/shop-mysql.wombat --check)
+(exit 0)

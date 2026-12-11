@@ -1,0 +1,4 @@
+diagram db logical
+entity A {
+  id pk
+}

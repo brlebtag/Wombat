@@ -166,6 +166,29 @@ note "Orders above 1000." on big_orders
 - **A view** is a saved query: `view big_orders from=orders,customers { … }`, with the columns it shows. It is drawn like a table, with `«view»` before its name and a dashed border, and a dashed arrow to each table (or view) of `from=`. A view has no `pk`, `fk=`, index or check: those belong to the tables it reads.
 - **Names that are SQL words,** such as `order`, `user`, `group`, `key` or `check`, get a warning: most databases accept them only in quotes. Call the table `orders`.
 
+### From SQL, and back
+
+A database that already exists is drawn with one command. `--from-sql` reads the `CREATE TABLE` lines of a SQL file and writes the `.wombat`:
+
+```text
+wombat --from-sql schema.sql                 writes schema.wombat next to it
+wombat schema.wombat -o schema.png           then draw it, as any diagram
+```
+
+- It reads PostgreSQL (also what `pg_dump` writes), MySQL (also `mysqldump`) and SQLite: `CREATE TABLE` with its columns, keys, `unique`, `REFERENCES` and `CHECK`; `ALTER TABLE … ADD CONSTRAINT`; `CREATE INDEX`; `CREATE SCHEMA`; and `CREATE VIEW`, with the columns of its `SELECT` and the tables of its `FROM` and `JOIN`.
+- What does not change the picture (functions, triggers, sequences, `INSERT`, `SET`…) is skipped, and one line says how many of each. What it cannot draw (an index on `lower(email)`, a view with `*`) gets a warning with the line and the column in the SQL file.
+- The default schema (`public`, `dbo`, `main`) is left out, `integer DEFAULT nextval(…)` is written `serial`, the partitions of a table are left out, and a name with a space becomes `Order_Details`, with a warning.
+- It does not write over a `.wombat` that is already there: give `-o` to do it on purpose.
+- `--from-dbml shop.dbml` does the same with the language of [dbdiagram.io](https://dbml.dbdiagram.io/docs/): `Table`, `Ref`, `indexes`, `TableGroup` (a group) and a table's `Note`.
+
+The other way, `--to-sql postgres` (or `mysql`, `sqlite`) prints the SQL that creates the tables of a physical diagram, or writes it with `-o shop.sql`:
+
+```text
+wombat examples/shop-schemas.wombat --to-sql postgres -o shop.sql
+```
+
+The tables come first, then the foreign keys, with `ALTER TABLE`, so their order does not matter (in SQLite, inside the tables). A diagram does not keep the query of a view, so a view is written as a comment for you to finish, with a warning. SQLite has no schemas: `sales.orders` becomes `sales_orders`.
+
 ## A logical model
 
 <!-- file: examples/shop-entities.wombat -->
@@ -430,7 +453,7 @@ In the conceptual model:
 
 ## Not drawn yet
 
-Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Wombat does not read or write SQL yet.
+Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Reading SQL Server or Oracle files, and the comments of the columns.
 
 ## Next
 

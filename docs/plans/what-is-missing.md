@@ -39,7 +39,7 @@ A file of `CREATE TABLE` lines has schemas, checks and views. Stage 3 reads that
 
 ### 3. SQL in and out (its own plan)
 
-*Its plan: [SQL in and out](sql.md).*
+*Its plan: [SQL in and out](sql.md). Done: 0.17.0.*
 
 - `wombat --from-sql schema.sql -o shop.wombat` writes a physical diagram from a SQL file. It reads `CREATE SCHEMA`, `CREATE TABLE` (the columns, types, `NOT NULL`, `DEFAULT`, `PRIMARY KEY`, `UNIQUE`, `REFERENCES`, `FOREIGN KEY`, `CHECK`), `CREATE INDEX` and `CREATE VIEW`. What it does not understand gets a warning, with the line and column in the SQL file, and is skipped.
 - `wombat shop.wombat --to-sql postgres` writes those lines from a physical diagram.

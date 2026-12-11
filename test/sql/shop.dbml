@@ -1,0 +1,50 @@
+// A shop in DBML (dbdiagram.io)
+Project shop {
+  database_type: 'PostgreSQL'
+}
+
+Table customers as C {
+  id integer [pk, increment]
+  email varchar(255) [not null, unique]
+  created_at timestamp [default: `now()`]
+  Note: 'The people who buy.'
+}
+
+Table sales.orders {
+  id bigint [pk]
+  customer_id integer [not null, ref: > C.id]
+  total "numeric(10,2)" [not null, default: 0]
+  state order_state [default: 'new']
+  indexes {
+    customer_id [name: 'orders_by_customer']
+    (id, state) [unique]
+    `lower(state)`
+  }
+}
+
+Table sales.order_lines {
+  order_id bigint
+  product text
+  quantity int [default: 1]
+  indexes {
+    (order_id, product) [pk]
+  }
+}
+
+Table tags {
+  id int [pk]
+  name text
+}
+
+Enum order_state {
+  new
+  paid
+}
+
+Ref: sales.order_lines.order_id > sales.orders.id
+Ref: sales.orders.id <> tags.id
+
+TableGroup catalog {
+  customers
+  tags
+}

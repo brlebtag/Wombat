@@ -1,0 +1,11 @@
+$ wombat --from-sql test/sql/problems.sql -o test/out/problems.wombat
+test/sql/problems.sql:2:1 warning: the table copy is made from a query or another table (AS), which Wombat does not read: it is skipped.
+test/sql/problems.sql:5:3 warning: the column "id" is twice in rooms: the second one is skipped.
+test/sql/problems.sql:8:27 warning: rooms points to people, which is not a table of this file: the foreign key is left out.
+test/sql/problems.sql:9:3 warning: the EXCLUDE constraint of rooms is not drawn: it is skipped.
+test/sql/problems.sql:10:3 warning: LIKE in the table rooms is not read: its columns are not drawn.
+test/sql/problems.sql:12:1 warning: the index is on a table that is not above (missing): it is skipped.
+test/sql/problems.sql:13:13 warning: ALTER TABLE nowhere: there is no such table above. It is skipped.
+test/sql/problems.sql:14:25 warning: a column of the view v has no name (count(*)): it is not drawn. Give it one with AS.
+test/sql/problems.sql -> test/out/problems.wombat (1 table, 1 view)
+(exit 0)

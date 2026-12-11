@@ -1,0 +1,32 @@
+diagram db physical "to-sql-file"
+# From to-sql-file.sql by wombat --from-sql (4 tables).
+
+schema sales {
+  table customers {
+    id bigint pk
+    email text unique not null
+  }
+  table orders {
+    id bigint pk
+    customer_id bigint not null fk=sales.customers.id
+    total numeric not null default=0
+    check positive_total (total >= 0)
+  }
+}
+
+schema stock {
+  table products {
+    id bigint pk
+    name text not null
+    price numeric not null
+    check (price > 0)
+  }
+}
+
+table order_lines {
+  order_id bigint fk=sales.orders.id
+  product_id bigint fk=stock.products.id
+  quantity int not null
+  pk (order_id, product_id)
+  check (quantity > 0)
+}

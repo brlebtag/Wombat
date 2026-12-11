@@ -1,0 +1,43 @@
+$ wombat examples/shop-schemas.wombat --to-sql sqlite
+examples/shop-schemas.wombat:4:1 warning: SQLite has no schemas: the tables of sales, stock are written as sales_table.
+examples/shop-schemas.wombat:31:6 warning: the view big_orders is written as a comment: the diagram does not have its query. Write the SELECT and remove the "--".
+-- From shop-schemas.wombat by wombat --to-sql sqlite.
+
+CREATE TABLE sales_customers (
+  id bigint,
+  email text NOT NULL UNIQUE,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE sales_orders (
+  id bigint,
+  customer_id bigint NOT NULL,
+  total numeric NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  CONSTRAINT positive_total CHECK (total >= 0),
+  FOREIGN KEY (customer_id) REFERENCES sales_customers (id)
+);
+
+CREATE TABLE stock_products (
+  id bigint,
+  name text NOT NULL,
+  price numeric NOT NULL,
+  PRIMARY KEY (id),
+  CHECK (price > 0)
+);
+
+CREATE TABLE order_lines (
+  order_id bigint,
+  product_id bigint,
+  quantity int NOT NULL,
+  PRIMARY KEY (order_id, product_id),
+  CHECK (quantity > 0),
+  FOREIGN KEY (order_id) REFERENCES sales_orders (id),
+  FOREIGN KEY (product_id) REFERENCES stock_products (id)
+);
+
+-- The view big_orders reads sales_orders, sales_customers. Write its query:
+-- CREATE VIEW big_orders AS
+--   SELECT id, email, total
+--   FROM sales_orders, sales_customers;
+(exit 0)

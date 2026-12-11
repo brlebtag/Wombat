@@ -1,0 +1,5 @@
+$ wombat --from-sql test/sql/shop-postgres.sql -o test/out/shop-postgres.wombat
+test/sql/shop-postgres.sql:66:1 warning: the index customers_lower_email of customers is on an expression (lower((email)::text)), which a diagram does not show: it is skipped.
+test/sql/shop-postgres.sql: skipped (nothing to draw): ALTER TABLE of a sequence, a view or a partition, COMMENT, CREATE FUNCTION, CREATE SCHEMA, CREATE SEQUENCE, CREATE TRIGGER, CREATE TYPE, GRANT, SELECT, SET, a partition of a table
+test/sql/shop-postgres.sql -> test/out/shop-postgres.wombat (3 tables, 1 view)
+(exit 0)

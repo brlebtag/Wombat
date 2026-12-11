@@ -1,0 +1,5 @@
+$ wombat --from-dbml test/sql/shop.dbml -o test/out/shop-dbml.wombat
+test/sql/shop.dbml:21:5 warning: an index of orders is on an expression, which a diagram does not show: it is skipped.
+test/sql/shop.dbml:45:1 warning: sales.orders <> tags is many to many: no column holds it. Add the table in between, with a foreign key to each side.
+test/sql/shop.dbml -> test/out/shop-dbml.wombat (4 tables)
+(exit 0)

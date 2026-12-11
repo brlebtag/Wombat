@@ -1,0 +1,12 @@
+diagram db physical "problems"
+# From problems.sql by wombat --from-sql (1 table, 1 view).
+
+table rooms {
+  id int pk
+  name text
+  booked tsrange
+  owner_id int
+}
+
+view v from=rooms {
+}

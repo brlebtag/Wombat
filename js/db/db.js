@@ -121,7 +121,7 @@
         return;
       }
       for (const c of blockOf(st)) readColumn(c, n);
-      if (physical && !T.cols.length) err(st.line, st.col, `the ${what} "${idt.v}" has no columns. Write them in its block, one per line: id bigint${view ? '' : ' pk'}`);
+      if (physical && !T.cols.length && !view) err(st.line, st.col, `the ${what} "${idt.v}" has no columns. Write them in its block, one per line: id bigint${view ? '' : ' pk'}`);
       // a check names a column of its table
       for (const k of T.checks) {
         const names = k.expr.replace(/'[^']*'/g, ' ').match(/[\p{L}_][\p{L}\p{N}_]*/gu) || [];
@@ -197,7 +197,7 @@
       let k = 1, nullWord = false;
       if (next && next.t === 'string') { c.type = next.v; k = 2; }
       else if (next && next.t === 'word' && !MARK_WORDS.includes(next.v)) { c.type = next.v; k = 2; }
-      if (physical && !c.type) err(st.line, (next || t0).col, `the column "${c.name}" needs a type: ${c.name} int. A type of several words goes in quotes: "double precision".`);
+      if (physical && !c.type && !T.view) err(st.line, (next || t0).col, `the column "${c.name}" needs a type: ${c.name} int. A type of several words goes in quotes: "double precision".`);
       for (; k < toks.length; k++) {
         const t = toks[k];
         if (t.t === 'option') {

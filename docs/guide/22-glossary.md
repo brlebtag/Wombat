@@ -18,6 +18,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](01-first-diagram.md#when-something-is-wrong) |
 | **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](03-checking.md) |
 | **crow's foot** | the symbols at the ends of a line in a database diagram: a bar is one, a circle zero, the foot many. [Databases](09-databases.md#the-lines-and-their-ends) |
+| **DBML** | the language of dbdiagram.io for the tables of a database. `wombat --from-dbml shop.dbml` reads it. [Databases](09-databases.md#from-sql-and-back) |
 | **diagram line** | the first line of a file: `diagram free "Title" direction=right`. [The reference](20-reference.md#the-first-line) |
 | **decision** | in a flowchart, a question drawn as a diamond, with a line for each answer: `more -> add : yes`. [Flowcharts](10-flowcharts.md) |
 | **direction** | where the main flow goes: `down` (the default), `right`, `up` or `left`. [Your first diagram](01-first-diagram.md#left-to-right) |

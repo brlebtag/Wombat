@@ -1,0 +1,26 @@
+diagram db physical "shop-sqlite"
+# From shop-sqlite.sql by wombat --from-sql (3 tables, 1 view).
+
+table Customer {
+  CustomerId integer pk
+  Email nvarchar(255) unique not null
+  Note any
+}
+
+table Order_Line {
+  order_id integer not null fk=Order.id
+  product text not null
+  pk (order_id, product)
+}
+
+table Order {
+  id integer pk
+  customer integer not null fk=Customer.CustomerId
+  total real not null default=0
+  placed text default=datetime('now')
+  index order_by_customer (customer)
+  check (total >= 0)
+}
+
+view all_orders from=Order {
+}

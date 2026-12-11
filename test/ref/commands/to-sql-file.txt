@@ -1,0 +1,4 @@
+$ wombat examples/shop-schemas.wombat --to-sql postgres -o test/out/shop-roundtrip.sql
+examples/shop-schemas.wombat:31:6 warning: the view big_orders is written as a comment: the diagram does not have its query. Write the SELECT and remove the "--".
+examples/shop-schemas.wombat -> test/out/shop-roundtrip.sql (postgres)
+(exit 0)

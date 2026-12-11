@@ -13,6 +13,8 @@ Usage:
   wombat a.wombat b.wombat             one picture for each file
   wombat <file.wombat> --check         errors, warnings and the layout numbers; writes nothing
   wombat a.wombat b.wombat --sheet -o compare.png    the pictures side by side, the name of each under it
+  wombat --from-sql schema.sql         a diagram of the tables of a SQL file: writes schema.wombat
+  wombat shop.wombat --to-sql postgres the CREATE TABLE lines of a physical diagram (mysql, sqlite too)
 
 Options:
   -o, --out <file>      where to write the picture: .svg or .png (only with one file, or with --sheet)
@@ -21,6 +23,11 @@ Options:
                         with -s 3, a closer look at a corner
   --text-curves         the SVG draws the letters as curves: the same on every computer, even without Inter
   --check               check the file and print the layout numbers (crossings, bends, overlaps…)
+  --from-sql            read SQL files (PostgreSQL, MySQL, SQLite: CREATE TABLE, ALTER TABLE, CREATE INDEX,
+                        CREATE VIEW) and write a diagram db physical of each, next to it or at -o x.wombat
+  --from-dbml           the same from the DBML files of dbdiagram.io
+  --to-sql <database>   print the SQL that creates the tables of a physical diagram: postgres, mysql or sqlite
+                        (-o file.sql writes it to a file)
   --time                with --check: how long reading, the layout and the drawing took (it changes from
                         run to run)
   --info                the boxes, lines and groups with their places, the numbers and the warnings
@@ -68,7 +75,7 @@ The usual messages and what to do: docs/guide/21-problems.md. The words: docs/gu
 The positions of --info, --at and --json are pixels of the picture (the SVG, or the PNG at scale 1).
 The exit code is 1 when a file has errors, 2 when the command is wrong.`;
 
-const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
+const OPTS = ['out', 'scale', 'crop', 'text-curves', 'check', 'time', 'from-sql', 'from-dbml', 'to-sql', 'info', 'json', 'at', 'diff', 'notes', 'use', 'sheet', 'quiet', 'help', 'version'];
 function fail(msg) { console.error(`wombat: ${msg}`); process.exit(2); }
 const many = (n, w) => `${n} ${w}${n === 1 ? '' : w.endsWith('x') ? 'es' : 's'}`;
 
@@ -90,6 +97,9 @@ function main(argv) {
     else if (a === '--text-curves') o.curves = true;
     else if (a === '--check') o.check = true;
     else if (a === '--time') o.time = true;
+    else if (a === '--from-sql') o.from = 'sql';
+    else if (a === '--from-dbml') o.from = 'dbml';
+    else if (a === '--to-sql') { o.toSql = val('a database: --to-sql postgres (or mysql, sqlite)'); if (!W.sql.DIALECTS.includes(o.toSql)) { const near = W.closest(o.toSql, W.sql.DIALECTS); fail(`--to-sql ${o.toSql}: Wombat writes the SQL of ${W.sql.DIALECTS.join(', ')}.${near ? ` Did you mean ${near}?` : ''}`); } }
     else if (a === '--info') o.info = true;
     else if (a === '--json') o.json = true;
     else if (a === '--at') o.at = val('a point or a name: --at 120,80 or --at Order');
@@ -108,6 +118,8 @@ function main(argv) {
     else files.push(a);
   }
   if (!files.length) { console.log(HELP); return 2; }
+  if (o.from) return fromFiles(files, o);
+  if (o.toSql) return toSqlFiles(files, o);
   if (o.out && files.length > 1 && !o.sheet) fail('-o works with one file only (or with --sheet, to put the pictures side by side). Without -o, each file gets its picture next to it.');
   const ext = o.out ? path.extname(o.out).toLowerCase() : '.svg';
   if (o.out && ext !== '.svg' && ext !== '.png') fail(`"${o.out}": Wombat writes .svg and .png pictures. Use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.png`);
@@ -160,6 +172,51 @@ function main(argv) {
 }
 
 // --sheet: the pictures side by side in one picture (W.sheet), the name of each under it
+// --from-sql and --from-dbml: a .wombat from each file, next to it or at -o; then checked, as any diagram
+function fromFiles(files, o) {
+  const what = o.from === 'sql' ? '--from-sql' : '--from-dbml';
+  if (o.out && files.length > 1) fail(`-o works with one file only. Without -o, each ${o.from.toUpperCase()} file gets its .wombat next to it.`);
+  if (o.out && path.extname(o.out).toLowerCase() !== '.wombat') fail(`${what} writes a diagram: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.wombat`);
+  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes) fail(`${what} writes a .wombat: check it after, with wombat file.wombat --check`);
+  let bad = 0;
+  for (const f of files) {
+    const text = readFile(f);
+    if (text === null) { bad++; continue; }
+    const r = o.from === 'sql' ? W.sql.fromSql(text, f) : W.sql.fromDbml(text, f);
+    for (const w of r.warnings) console.error(`${f}:${w.line}:${w.col} warning: ${w.text}`);
+    for (const n of r.notes) console.error(`${f}: ${n}`);
+    const dest = o.out || f.replace(/\.[^.\\/]*$/, '') + '.wombat';
+    if (!o.out && fs.existsSync(dest)) { console.error(`wombat: "${dest}" is already there, and Wombat does not write over a diagram. Give the name: -o ${dest} (to write over it) or -o another.wombat`); bad++; continue; }
+    try { fs.writeFileSync(dest, r.text); } catch (e) { console.error(`wombat: cannot write "${dest}" (${e.code || e.message})`); bad++; continue; }
+    const back = W.run(r.text, dest);
+    for (const d of back.errors) console.error(W.formatDiag(d));
+    if (back.errors.length) { bad++; continue; }
+    const warns = back.warnings.length;
+    if (!o.quiet) console.log(`${f} -> ${dest} (${r.counts}${warns ? `; the diagram has ${many(warns, 'warning')}: wombat ${dest} --check` : ''})`);
+  }
+  return bad ? 1 : 0;
+}
+
+// --to-sql: the CREATE lines of a physical diagram, printed or at -o
+function toSqlFiles(files, o) {
+  if (files.length > 1) fail('--to-sql writes the SQL of one diagram: give one file.');
+  if (o.out && path.extname(o.out).toLowerCase() !== '.sql') fail(`--to-sql writes SQL: use -o ${o.out.replace(/\.[^.\\/]*$/, '')}.sql`);
+  if (o.check || o.info || o.json || o.sheet || o.at !== null || o.diff !== null || o.notes || o.from) fail('--to-sql writes SQL: it does not go with the other options, except -o.');
+  const f = files[0];
+  const text = readFile(f);
+  if (text === null) return 1;
+  const r = W.run(text, f, { use: o.use });
+  for (const d of r.errors) console.error(W.formatDiag(d));
+  if (r.errors.length) return 1;
+  if (r.model.db !== 'physical') fail(`--to-sql writes the tables of a physical model (diagram db physical), and ${f} is diagram ${r.model.lang}.`);
+  const q = W.sql.toSql(r.model, o.toSql, f);
+  for (const w of q.warnings) console.error(`${f}:${w.line}:${w.col} warning: ${w.text}`);
+  if (!o.out) { process.stdout.write(q.text); return 0; }
+  try { fs.writeFileSync(o.out, q.text); } catch (e) { console.error(`wombat: cannot write "${o.out}" (${e.code || e.message})`); return 1; }
+  if (!o.quiet) console.log(`${f} -> ${o.out} (${o.toSql})`);
+  return 0;
+}
+
 function sheet(files, o, ext, all) {
   const items = [];
   let bad = 0;

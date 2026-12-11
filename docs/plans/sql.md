@@ -73,3 +73,37 @@ A logical or conceptual model gets an error: `--to-sql` needs the tables of a ph
 - PostgreSQL, [CREATE TABLE](https://www.postgresql.org/docs/current/sql-createtable.html); MySQL, [CREATE TABLE](https://dev.mysql.com/doc/refman/8.0/en/create-table.html); SQLite, [CREATE TABLE](https://www.sqlite.org/lang_createtable.html).
 - DBML, [the language](https://dbml.dbdiagram.io/docs/).
 - The sample databases: [Pagila](https://github.com/devrimgunduz/pagila), [Sakila](https://dev.mysql.com/doc/sakila/en/), [Chinook](https://github.com/lerocha/chinook-database).
+
+## How it turned out
+
+### Stage 0: the prototype
+
+The reader on three sample databases (in `.claude/prototypes/sql/`):
+
+| Database | Read in | Drawn | Warnings | Size of the picture |
+|---|---|---|---|---|
+| Pagila (PostgreSQL, `pg_dump`) | 32 ms | 16 tables, 8 views | 3 | 2316×1920, 51 crossings |
+| Sakila (MySQL) | 8 ms | 16 tables, 7 views | 2 | 3782×1552, 74 crossings |
+| Chinook (SQLite) | 80 ms (it has 15 000 lines of `INSERT`) | 11 tables | 0 | 1245×758, 1 crossing |
+
+What the samples taught:
+
+- `pg_dump` writes the partitions of a table as tables, then `ALTER TABLE … ATTACH PARTITION`: Pagila had 55 of them. They are left out (one line says how many).
+- `pg_dump` also writes `ALTER TABLE` for sequences and views (`OWNER TO`): that is quiet now, and only an `ALTER TABLE … ADD` of an unknown table gets a warning.
+- Sakila starts with `USE sakila`, and its views say `sakila.film`: the database of `USE` counts as a default schema.
+- A column named `fulltext` (Pagila) is not MySQL's `FULLTEXT KEY`: `KEY`, `INDEX`, `FULLTEXT` and `SPATIAL` start an index only when a list of names follows.
+- An index with an operator class (`embedding vector_cosine_ops`) is an index on the column.
+- The views make a big picture busy: each one has dashed arrows to all its tables, and most of the crossings of Pagila and Sakila are theirs. They are kept, because they are part of the database; an option to leave them out can come if someone asks.
+- In Pagila, the foreign keys of `payment` are on its partitions, so `payment` has no lines. That is what the file says.
+
+### Stage 1: `--from-sql`, `--from-dbml`, `--to-sql` (0.17.0)
+
+As planned, in `js/db/sql.js` (loaded by the command line; the page can use it later):
+
+- The reader splits the file into statements itself, with the strings, the comments, `$$` bodies of PostgreSQL, the `DELIMITER` lines and the `/*!50001 … */` comments of MySQL. A `;` inside a function or a trigger does not cut it.
+- An expression (a check, a default) loses the brackets around all of it and MySQL's back quotes: `CHECK ((\`total\` >= 0))` is `check (total >= 0)`. The casts of PostgreSQL are left out of the defaults (`'new'::order_state` is `'new'`).
+- A column with no type (SQLite) is `any`. A view whose columns are not known (`SELECT *`) is drawn with no columns: a view no longer needs columns, nor types for them.
+- `--from-sql` checks the diagram it wrote, and says how many tables and views it has, and whether the diagram has warnings (the SQL words, for example). It does not write over a `.wombat` that is there, unless `-o` names it.
+- `--to-sql` writes `PRIMARY KEY (…)` at the end of each table, the foreign keys with `ALTER TABLE` (inside the table in SQLite), names that are SQL words or have capitals (PostgreSQL) in quotes, and a view as a comment.
+- The round trip is a test: the SQL that `--to-sql postgres` writes for the shop of the guide is read back by `--from-sql`, and gives the same tables, keys and checks (the view and the note have no SQL).
+- Test files for each dialect and for DBML are in `test/sql/`, with a file of the things that are skipped (`problems.sql`); 13 command tests.

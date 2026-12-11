@@ -24,3 +24,16 @@ sheet-all-needs-sheet: examples/checkout-talk.wombat --use side=all
 sheet-no-choose: examples/deploy.wombat --use side=all --sheet -o none.png
 sheet-not-wombat: docs/logo.svg --sheet -o none.png
 time-needs-check: examples/sum-to-n.wombat --time
+from-sql-postgres: --from-sql test/sql/shop-postgres.sql -o test/out/shop-postgres.wombat
+from-sql-mysql: --from-sql test/sql/shop-mysql.sql -o test/out/shop-mysql.wombat
+from-sql-sqlite: --from-sql test/sql/shop-sqlite.sql -o test/out/shop-sqlite.wombat
+from-sql-problems: --from-sql test/sql/problems.sql -o test/out/problems.wombat
+from-dbml: --from-dbml test/sql/shop.dbml -o test/out/shop-dbml.wombat
+from-sql-not-over: --from-sql test/sql/logical.sql
+to-sql-postgres: examples/shop-schemas.wombat --to-sql postgres
+to-sql-mysql: examples/shop-schemas.wombat --to-sql mysql
+to-sql-sqlite: examples/shop-schemas.wombat --to-sql sqlite
+to-sql-file: examples/shop-schemas.wombat --to-sql postgres -o test/out/shop-roundtrip.sql
+to-sql-back: --from-sql test/ref/commands/to-sql-file.sql -o test/out/shop-roundtrip.wombat
+to-sql-logical: test/sql/logical.wombat --to-sql postgres
+to-sql-dialect: examples/shop-schemas.wombat --to-sql postgresql
