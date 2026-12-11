@@ -1,0 +1,27 @@
+diagram uml timing "Wrong" direction=down
+# expect: uml-timing.wombat:1:1 error: a timing diagram always goes right, with the time: remove direction=.
+# expect: uml-timing.wombat:15:10 error: "door" is already declared (line 14). Use another name.
+# expect: uml-timing.wombat:16:17 error: lamp needs its states, top to bottom: lifeline lamp : Lamp {
+# expect: uml-timing.wombat:17:14 error: door has no state "Opne". Did you mean Open? Its states: Open,
+# expect: uml-timing.wombat:19:1 error: door already changes at 5 (line 18): one change at a time.
+# expect: uml-timing.wombat:20:4 error: "x" is not a time. A time is a number: at 10 virus is Active
+# expect: uml-timing.wombat:21:4 error: 9..3: the end comes before the start. Write 3..9
+# expect: uml-timing.wombat:22:6 error: "dor" is not declared. Did you mean door? Declare it at the top:
+# expect: uml-timing.wombat:23:15 error: 8..2: the end comes before the start. Write 2..8
+# expect: uml-timing.wombat:27:1 error: "wait" does not start a statement. In a timing diagram, write:
+# expect: uml-timing.wombat:25:1 error: door is destroyed at 7 (line 24): nothing happens to it after
+# expect: uml-timing.wombat:26:7 error: until 2 is before the last time of the diagram (9): the axis
+lifeline door : Door { Open, Closed }
+lifeline door : Door { Open }
+lifeline lamp : Lamp
+at 5 door is Opne
+at 5 door is Closed
+at 5 door is Open
+at x door is Open
+at 9..3 door -> lamp : on
+at 4 dor -> door : hit
+duration door 8..2 "{1..2}"
+at 7 destroy door
+at 9 door is Open
+until 2
+wait 3

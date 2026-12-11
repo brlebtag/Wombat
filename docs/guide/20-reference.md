@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.27.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.28.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -33,6 +33,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `uml sequence` | lifelines, messages in the order of time, fragments (its own layout; always down; in the frame `sd` unless `frame=off`) |
 | `uml communication` | objects, links, numbered messages along the links |
 | `uml overview` | an interaction overview: the flow of an activity whose steps are `ref` frames and small sequence diagrams |
+| `uml timing` | a timing diagram: one band per lifeline, its states, and a line that steps along a time axis |
 | `db conceptual` | entities, weak entities, relationships (diamonds), attributes in ovals, in Chen's notation (goes right by default; `attributes=inside` lists the attributes in the box) |
 | `db physical` | the tables of a database: columns with types, keys, defaults, indexes; a line for each foreign key (goes right by default) |
 | `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
@@ -209,7 +210,9 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 
 **Interaction overview** (`diagram uml overview`): `ref login "Log in"` (a frame with ref), `interaction browse "Browse" { … }` (a sequence diagram written in place, its own frame sd), and the nodes and lines of an activity: `initial`, `final`, `flowfinal`, `decision`, `merge`, `fork`, `join`, `a -> b [guard]`.
 
-**Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints.
+**Timing** (`diagram uml timing`, [the chapter](06-uml-interactions.md#timing-diagrams)): `lifeline virus : Virus { Dormant, Active }` (or `: Load values`, a row of hexagons), `at 10 virus is Active`, `at 25 a ->> b : text` (`at 25..27`: it arrives at 27; `->`, `->>`, `-->`), `duration virus 10..25 "{5..20}"`, `at 45 destroy virus`, `until 50`. Checks: the state is one of the lifeline's, one change at a time, nothing after `destroy`, times are numbers, `T..U` in order, `until` after the last time; no `direction`.
+
+**Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints beside the messages of a sequence diagram; in a timing diagram, a time constraint on one moment and the compact form with all lifelines in one band.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 

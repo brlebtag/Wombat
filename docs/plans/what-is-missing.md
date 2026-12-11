@@ -222,3 +222,7 @@ No picture of before changed.
 - **Not done:** a `ref` that names an interaction of the same file and checks it exists; gates of an inner interaction joined to the flow.
 
 No picture of before changed.
+
+### Stage 11: the timing diagram (0.28.0)
+
+It has [its own plan](timing.md), with "How it turned out". `diagram uml timing`: bands, states, values, messages, durations, destruction and a time axis.

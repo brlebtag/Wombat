@@ -1,0 +1,17 @@
+diagram uml timing "A virus"
+
+lifeline virus : Virus { Dormant, Propagation, Triggering, Execution }
+lifeline system : System { Idle, Infected }
+lifeline load : Load values
+
+at 0 load is 10%
+at 10 virus is Propagation
+at 25 virus is Triggering
+at 25 virus ->> system : attack
+at 30 system is Infected
+at 30 load is 95%
+at 35 virus is Execution
+at 38..42 system --> virus : done
+duration virus 10..25 "{5..20}"
+at 45 destroy virus
+until 50

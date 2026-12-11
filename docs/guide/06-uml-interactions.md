@@ -195,6 +195,44 @@ buy -> final
 
 **What Wombat checks:** the rules of the flow of an activity diagram, and in each interaction the rules of a sequence diagram; an interaction has a block.
 
+## Timing diagrams
+
+A timing diagram shows how the state of each part changes over time. Each lifeline is a band across the page, with its states at the side; its line steps from one state to the next along the time axis at the bottom.
+
+<!-- picture: uml-timing -->
+```wombat
+diagram uml timing "A virus"
+
+lifeline virus : Virus { Dormant, Propagation, Triggering, Execution }
+lifeline system : System { Idle, Infected }
+lifeline load : Load values
+
+at 0 load is 10%
+at 10 virus is Propagation
+at 25 virus is Triggering
+at 25 virus ->> system : attack
+at 30 system is Infected
+at 30 load is 95%
+at 35 virus is Execution
+at 38..42 system --> virus : done
+duration virus 10..25 "{5..20}"
+at 45 destroy virus
+until 50
+```
+
+![Three bands. The virus steps down from Dormant at 0 to Propagation at 10, Triggering at 25 and Execution at 35, and ends with an X at 45; a measure from 10 to 25 says 5..20. At 25 an arrow "attack" goes down to the system, which goes from Idle to Infected at 30; a dashed arrow "done" goes back from 38 to 42. The load is a row of hexagons, 10% then 95%. The axis at the bottom has a number at each time](img/uml-timing.svg)
+
+- `lifeline virus : Virus { Dormant, Propagation, … }` is a band with its states, top to bottom. It starts in its first state at time 0.
+- `lifeline load : Load values` is a lifeline of values, drawn as a row of hexagons with the value inside.
+- `at 10 virus is Propagation`: from that time, the lifeline is in that state (or has that value). A time is a number, and the lines may come in any order.
+- `at 25 virus ->> system : attack` is a message at that time. `at 38..42` makes it arrive later. `->` is a call, `->>` a signal, `-->` a reply.
+- `duration virus 10..25 "{5..20}"` is a duration constraint: a measure under the band, with its text.
+- `at 45 destroy virus` ends the lifeline with an X, and `until 50` is where the axis ends (without it, a little after the last time).
+
+Time always goes right: `direction=` is not used. Every time the code uses gets a number on the axis.
+
+**What Wombat checks:** a state the lifeline has ("Did you mean …?"), one change of a lifeline at a time, nothing after its `destroy`, times that are numbers, `T..U` with U after T, and `until` after the last time.
+
 ## Not drawn yet
 
 In a sequence diagram: a lifeline drawn with its own parts inside (a decomposition is only named, with `ref`), and the duration and time constraints written beside the messages (`{0..2s}`). Wombat turns a sequence diagram into a communication diagram, not the other way.

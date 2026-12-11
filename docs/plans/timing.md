@@ -50,3 +50,12 @@ until 50
 ## Recommendation
 
 Build it as written, with its own layout (like the sequence diagram) and its own drawing, in a new file `js/uml/timing.js`.
+
+## How it turned out (0.28.0)
+
+- **Built as written,** in `js/uml/timing.js`, with its own layout and drawing: each lifeline is a group of kind `uml-timeline` (its band, name, states and line), the messages are lines between two points, and the measures and the axis are drawn on top.
+- **The width of a unit of time** is the largest of: 40 pixels between the two closest times, 360 pixels for the whole axis, and room for the text of each message that takes time; at most 1600 pixels for the whole axis (then a number that would touch the one before is left out).
+- **A band with a duration** gets 26 pixels more at the bottom, for the measure and its text.
+- **Not done:** the ruler's unit, a time constraint on one moment, the compact form, as the plan said.
+
+No picture of before changed.

@@ -78,6 +78,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](05-uml-behavior.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](03-checking.md#text-as-curves) |
+| **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](06-uml-interactions.md#timing-diagrams) |
 | **union type** | in a conceptual model, an entity that is one of several others with keys of their own: `union Owner { Person; Bank; Company }`, a circle with ∪. [Databases](09-databases.md#union-types) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](08-talking.md#versions-two-ways-side-by-side) |
 | **view** | in a database, a saved query, shown like a table with a dashed border: `view big_orders from=orders { … }`. [Databases](09-databases.md#schemas-checks-and-views) |
