@@ -669,7 +669,7 @@
     { label: 'Help', items: [
       { label: 'The language in one minute', icon: 'help', key: 'F1', run: () => toggleHelp(true) },
       { label: 'Keyboard shortcuts', icon: 'keys', key: 'Shift+F1', run: () => toggleKeys(true) },
-      { label: 'The guide', icon: 'book', run: () => window.open('docs/guide/README.md', '_blank', 'noopener') },
+      { label: 'The guide', icon: 'book', run: () => window.open('https://github.com/brlebtag/Wombat/blob/master/docs/guide/README.md', '_blank', 'noopener') },
       '-',
       { label: () => `Wombat ${W.version} on GitHub`, icon: 'link', run: () => window.open('https://github.com/brlebtag/Wombat', '_blank', 'noopener') },
     ] },
