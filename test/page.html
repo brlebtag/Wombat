@@ -27,6 +27,7 @@
    want is the whole code after it. The steps run in order, in the studio inside the frame. */
 const head = (lines) => lines.join('\n') + '\n';
 const VERSIONS = (last) => head(['diagram free', 'version side:a {', '  node a "A"', '}', 'version side:b {', '  node a "A" shape=cloud', '}', last]);
+const LINKED = head(['diagram free "From a link"', 'a -> b : yes']);
 const STEPS = [
   { name: 'Looks good deletes a remark that Claude did',
     code: head(['diagram free', 'a -> b', 'remark "Too far apart" on a, b done="moved b"']),
@@ -75,6 +76,12 @@ const STEPS = [
     code: head(['diagram free', 'a -> b']),
     act: () => rightClick('b', 'A remark on b', 'Should be bigger'),
     want: head(['diagram free', 'a -> b', 'remark "Should be bigger" on b']) },
+  { name: 'A link with a diagram opens it beside the others, and the address goes back to normal',
+    act: () => openLink(LINKED, 'from-a-link', { name: 'from-a-link', more: 1 }),
+    want: LINKED },
+  { name: 'The same link again only opens it',
+    act: () => openLink(LINKED, 'from-a-link', { name: 'from-a-link', more: 0 }),
+    want: LINKED },
 ];
 
 const frame = document.getElementById('frame'), resultEl = document.getElementById('result'), stepsEl = document.getElementById('steps');
@@ -159,6 +166,18 @@ async function rightClick(id, label, reply) {
   await withPrompt(reply, async () => { row.click(); await sleep(DRAWN); });
 }
 
+// opens a link with a diagram (#code=…), as a click on a link of the guide does; then the diagram on the screen
+// must be name, the list must have grown by more, and the address must be back to normal
+async function openLink(text, name, want) {
+  const before = $('#fileSel').options.length;
+  const url = await win().Wombat.link.encode(text, name);
+  win().location.hash = url.slice(url.indexOf('#'));
+  await sleep(DRAWN);
+  const sel = $('#fileSel'), shownName = sel.options[sel.selectedIndex].textContent;
+  if (shownName !== want.name) throw new Error(`the diagram on the screen is "${shownName}", not "${want.name}"`);
+  if (sel.options.length - before !== want.more) throw new Error(`the list grew by ${sel.options.length - before}, not by ${want.more}`);
+  if (win().location.hash) throw new Error(`the address still has ${win().location.hash.slice(0, 30)}…`);
+}
 // ---- the run ----
 const shown = (s) => s.replace(/\n/g, '⏎\n').split('\n').map((l) => '    ' + l).join('\n');
 async function run() {

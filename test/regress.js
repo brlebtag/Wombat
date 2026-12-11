@@ -128,6 +128,21 @@ for (const ln of read(CMDS).split('\n')) {
   if (bad || badFile) fail('command ' + name, [bad, badFile].filter(Boolean).join('\n')); else pass('command ' + name);
 }
 
+
+// the link with a diagram (js/studio/link.js): what the guide and --link write, the page reads back
+if (!only.length || only.some((o) => 'link'.includes(o))) {
+  const L = W.link, text = 'diagram free "Ação"\ndev -> repo : push\n';
+  const u = L.encodeSync(text, 'start/first');
+  const p = L.parse(u.slice(u.indexOf('#')));
+  const why = [];
+  if (!u.startsWith('https://brlebtag.github.io/Wombat/#code=')) why.push(`the link goes elsewhere: ${u.slice(0, 50)}`);
+  if (!p || p.name !== 'start/first' || L.decodeSync(p.data) !== text) why.push('the code or the name do not come back the same');
+  if (L.parse('#shop/checkout.wombat') !== null || L.parse('') !== null) why.push('a file name in folder mode is read as a link');
+  let msg = '';
+  try { L.decodeSync('AAAA'); } catch (e) { msg = e.message; }
+  if (!/broken/.test(msg)) why.push(`a broken link should say so, it says "${msg}"`);
+  if (why.length) fail('link', why.join('\n')); else pass('link');
+}
 const parts = [`${res.ok} ok`];
 if (res.fail) parts.push(paint(31, `${res.fail} failed`));
 if (res.new) parts.push(`${res.new} new references`);

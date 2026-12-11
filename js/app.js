@@ -835,13 +835,34 @@
     if (folder) for (const id of Array.from(folder.timers.keys())) { const p = projects.find((q) => q.id === id); if (p) put(id, p.text, true); }
   });
 
+  // ---- a diagram in a link (#code=…&name=…, js/studio/link.js): it opens beside the others ----
+  // The address goes back to normal, so a reload does not open it again. The same code already in the list only
+  // opens; a diagram you changed stays, and the link's one comes in with a new name. Folder mode writes nothing.
+  async function openLink(hash) {
+    const l = W.link.parse(hash);
+    if (!l) return;
+    if (W.link.parse(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (folder) { note(`A link with a diagram opens on the page without a folder (GitHub Pages, or index.html opened from the disk). Here the diagrams are the files of ${folder.name}.`, true); return; }
+    let text;
+    try { text = await W.link.decode(l.data); } catch (e) { note(`The diagram of the link did not open: ${e.message}.`, true); return; }
+    if (timer) draw();
+    const same = projects.find((p) => p.text === text);
+    if (same) { if (same.id !== curId) openProject(same.id); note(`"${same.name}" is the diagram of the link, already in your list.`); return; }
+    const name = freeName(l.name || 'From a link');
+    addProject(name, text);
+    note(`"${name}" opened from the link, beside your diagrams.`);
+  }
+  window.addEventListener('hashchange', () => { openLink(location.hash); });
+
   // ---- start ----
   (async function start() {
     $('ver').textContent = W.version;
     const l = store.get('wombat.layout');
     setLayout(LAYOUTS.includes(l) ? l : 'split');
+    const hash = location.hash; // read before folder mode puts the file's name there
     if (!(await startFolder())) loadLocal();
     fillList();
     openProject(curId);
+    openLink(hash);
   })();
 })(globalThis.Wombat);

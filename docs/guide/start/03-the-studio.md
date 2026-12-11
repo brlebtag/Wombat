@@ -16,6 +16,7 @@ The page keeps many diagrams in this browser. The list above the code shows them
 - **File › New diagram** (`Alt+N`) starts with two boxes and a line.
 - **File › Open files** (`Ctrl+O`) reads `.wombat` files from the disk: each one becomes a diagram of the list.
 - **File › Examples** opens an example as a diagram of your own, to change as you like.
+- **A link with a diagram** opens it too. The address carries the code after a `#` (`…/Wombat/#code=…&name=…`), so it is not sent to any server. The diagram comes in beside yours, with the name of the link. If you open the same link again, it only shows that diagram. If you changed it, the link's diagram comes in again with a new name (`start-first 2`), and yours stays. In folder mode the page only says that the link opens on the page without a folder.
 - **File › Download all as .zip** keeps a copy of all of them. Do it now and then: another browser, or a private window, does not see the diagrams of this one, and cleaning the browser's data deletes them.
 
 The code you wrote on the page before version 0.6.0 is the first diagram of the list, "My diagram".

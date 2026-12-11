@@ -61,3 +61,7 @@ The name is the name of the picture, with `/` turned into `-` (`start-first`). `
 ## Recommendation
 
 Stages 1 and 2 together: the link without the guide has no one to use it, and the guide without the page opens nothing. Stage 3 after, on its own go-ahead. No prototype is needed: the Ferret has already tried the idea, and the numbers above show the links are short.
+
+## How it turned out
+
+**Stage 1 (0.45.0).** `js/studio/link.js` has `parse`, `decode` and `encode`, plus `encodeSync` and `decodeSync` for Node (zlib). The page opens `#code=…&name=…` at load and on `hashchange`. It reads the address before folder mode puts a file's name there, so in folder mode it can still say why it does not open the link. A broken link says "the link is broken (is a piece of it missing?)" in the status line, and nothing changes. `npm test` checks the round trip, the names of folder mode and a broken link. `test/page.html` has two new steps: a link opens a new diagram and the address goes back to normal, and the same link again adds nothing. All 14 steps pass.
