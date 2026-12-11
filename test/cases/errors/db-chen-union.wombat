@@ -1,0 +1,20 @@
+diagram db conceptual "Wrong"
+# expect: db-chen-union.wombat:19:13 error: a union has no disjoint: its entity is one of the entities
+# expect: db-chen-union.wombat:16:26 error: Employee is already in the aggregation Assignment: an element
+# expect: db-chen-union.wombat:17:21 error: WorksOn is in the aggregation Assignment, and joins Project,
+# expect: db-chen-union.wombat:18:6 error: Uses is in the aggregation Other, and joins Machine, outside
+# expect: db-chen-union.wombat:19:1 error: a union comes from two entities or more, and Owner has one:
+# expect: db-chen-union.wombat:14:14 error: the relationship "Uses" has one line. A relationship joins
+# expect: db-chen-union.wombat:15:13 warning: the aggregation Assignment takes part in no relationship:
+# expect: db-chen-union.wombat:16:13 warning: the aggregation Other takes part in no relationship: join
+entity Employee { ssn key }
+entity Project { number key }
+entity Machine { serial key }
+relationship WorksOn
+relationship Uses
+aggregation Assignment { Employee; WorksOn }
+aggregation Other { Uses; Employee }
+Employee -- WorksOn -- Project
+Uses -- Machine
+union Owner disjoint { Employee }
+entity Owner

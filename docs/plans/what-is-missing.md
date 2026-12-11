@@ -188,3 +188,10 @@ No picture of before changed.
 ### Stage 6: lines at the border of a group (0.21.0)
 
 In [its own plan](group-border.md#how-it-turned-out): transitions into and out of a composite state, entry and exit points on the border, delegation from a port, a dependency to the group that holds an element, and partitions, lanes and subjects inside each other. The lines of an association class are left out. No picture of before changed.
+
+### Stage 7: aggregation and union types in Chen (0.23.0)
+
+- **Union types:** `union Owner [total|partial] { Person; Bank; Company }`. The circle of a specialization, with the sign ∪ drawn as a curve (not a letter of the font); the lines from Person, Bank and Company go into it, and the line from it to Owner has the subset sign (a double line when `total`). The union entity gets no "has no key" warning. The old warning about an entity that is a kind of two superclasses with different keys now says to write a union.
+- **Aggregation:** `aggregation Assignment { Employee; WorksOn; Project }` is a group around the relationship and its entities, declared outside and moved into it. Its name is used in a line as an entity's; the line ends on the border with the border points of stage 6 (a point in the last layer when the aggregation is written first in the line, in the first layer when it is written last). Checks: one relationship and all its entities, each in one aggregation; a warning when it takes part in no relationship.
+
+No picture of before changed.

@@ -198,9 +198,22 @@
     box: () => ({ w: ISA, h: ISA, lines: [] }),
     render(n, b, p) {
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      return `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ISA / 2)}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.line}"/>` + text(cx, cy + NAME * 0.35, n.chen.disjoint ? 'd' : 'o', { size: NAME, bold: true, anchor: 'middle', fill: p.text });
+      const ring = `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(ISA / 2)}" fill="${p.fill}" stroke="${p.stroke}" stroke-width="${p.line}"/>`;
+      // a union type: the sign ∪, drawn (a cubic, not a glyph of the font)
+      if (n.chen.union) return ring + `<path d="M${f1(cx - 5)},${f1(cy - 5)} V${f1(cy + 1)} C${f1(cx - 5)},${f1(cy + 7.5)} ${f1(cx + 5)},${f1(cy + 7.5)} ${f1(cx + 5)},${f1(cy + 1)} V${f1(cy - 5)}" fill="none" stroke="${p.text}" stroke-width="1.8"/>`;
+      return ring + text(cx, cy + NAME * 0.35, n.chen.disjoint ? 'd' : 'o', { size: NAME, bold: true, anchor: 'middle', fill: p.text });
     },
     inside: (b, x, y) => inEllipse(b)(x, y),
+  };
+  // an aggregation: a rectangle around a relationship and its entities, its name at the top left
+  W.groupKinds = W.groupKinds || {};
+  W.groupKinds['chen-agg'] = {
+    pad: (g) => ({ top: T.lineHeight(NAME) + 16, bottom: 14, left: 14, right: 14 }),
+    minW: (g) => Math.ceil(T.width(g.label, { size: NAME })) + 28,
+    draw(g, b) {
+      const p = D.paint(g.look, { fill: 'none', stroke: D.COLORS.ink });
+      return `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="none" stroke="${p.stroke}" stroke-width="${p.line}"/>` + text(b.x + 10, b.y + 8 + NAME * 0.95, g.label, { size: NAME, anchor: 'start', fill: p.text });
+    },
   };
   W.shapes.chenEntity = { box, render, inside, solid };
   W.shapes.chenRel = { box, render, inside, solid };

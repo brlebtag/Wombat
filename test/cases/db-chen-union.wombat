@@ -1,0 +1,9 @@
+diagram db conceptual "Owners of vehicles"
+entity Person { ssn key; name }
+entity Bank { code key; name }
+entity Company { cnpj key; name }
+entity Owner
+entity Vehicle { plate key }
+relationship Owns
+union Owner total { Person; Bank; Company }
+Owner "1" -- Owns -- "N" Vehicle

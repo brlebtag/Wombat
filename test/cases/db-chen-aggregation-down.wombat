@@ -1,0 +1,9 @@
+diagram db conceptual "Projects and machines" direction=down
+entity Employee { ssn key; name }
+entity Project { number key }
+relationship WorksOn { hours }
+entity Machine { serial key }
+relationship Uses
+aggregation Assignment { Employee; WorksOn; Project }
+Employee "N" -- WorksOn -- "M" Project
+Assignment "N" -- Uses -- "1" Machine

@@ -180,8 +180,7 @@ Done on 11/12/2026. `specialization` and `generalization` (the same statement), 
 
 ## Later
 
-- **Union types** (categories): a circle with `∪`, the lines from the superclasses, and the subset sign on the line to the union.
-- **Aggregation:** a relationship, with its entities, used as an entity in another relationship (a box around them).
+- **Union types** and **aggregation** were drawn in 0.23.0 ([What is missing](what-is-missing.md#stage-7-aggregation-and-union-types-in-chen-0230), stage 7).
 - **Generalization sets in UML class diagrams:** `{disjoint, complete}` on a group of `--|>` lines.
 - **Kinds in the logical model:** today, a logical model draws the tables a specialization becomes (a table for each kind, with a foreign key to the superclass, or one table with a column for the kind). A mark for kinds, as IDEF1X and Barker draw them, can come if someone asks.
 

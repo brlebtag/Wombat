@@ -57,7 +57,8 @@ The first line of a file says the kind of diagram:
                                     Active -> Fetching (a state inside), Web.http --> Search <<delegate>>
   diagram db physical "Title"       the tables of a database, their keys and foreign keys; also db logical,
                                     and db conceptual (Chen: entities, relationships, attributes in ovals,
-                                    specialization Employee { Secretary; Engineer }); in physical, also
+                                    specialization Employee { Secretary; Engineer }, union Owner { A; B },
+                                    aggregation X { E; R; F }); in physical, also
                                     schema sales { … }, check (total >= 0), view v from=orders { … }
   diagram flowchart "Title"         the steps of an algorithm: start, process p "Text", decision d "Question?",
                                     data, document, display, end; lines a -> b, answers more -> add : yes;

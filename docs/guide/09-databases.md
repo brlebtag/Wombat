@@ -413,6 +413,55 @@ Manager "1" -- Manages == "N" Project
 - **The attributes of a kind** are its own: it does not repeat those of its superclass. With `attributes=inside`, its box lists only its own.
 - **The direction:** a hierarchy reads best from the top down, so write `direction=down` on the first line, as above.
 
+### Union types
+
+Sometimes an entity is one of several others that have nothing in common: the owner of a vehicle is a person, a bank or a company. That is a **union type** (also called a category): `union Owner { Person; Bank; Company }`. The entities it comes from have keys of their own, and an owner is one of them.
+
+<!-- picture: chen-union -->
+```wombat
+diagram db conceptual "Owners of vehicles" direction=down
+
+entity Person { ssn key; name }
+entity Bank { code key; name }
+entity Company { cnpj key; name }
+entity Owner
+entity Vehicle { plate key }
+relationship Owns
+
+union Owner total { Person; Bank; Company }
+Owner "1" -- Owns -- "N" Vehicle
+```
+
+![Person, Bank and Company at the top, their lines joining at a circle with the sign ∪; a double line goes from the circle to Owner, with the subset sign; Owner owns N vehicles](img/chen-union.svg)
+
+- The circle has `∪`, and the subset sign is on the line to the union: every owner is one of the three.
+- `total` (a double line) says every person, bank and company is an owner; `partial` (the default) says some are. A union has no `disjoint` nor `overlapping`.
+- The union entity needs no key of its own: it has the key of the entity it comes from.
+
+### Aggregation
+
+A relationship can take part in another relationship, as if it were an entity: an employee works on a project, and that work uses a machine. **Aggregation** puts the relationship and its entities in a box, `aggregation Assignment { Employee; WorksOn; Project }`, and the box joins other relationships with its name.
+
+<!-- picture: chen-aggregation -->
+```wombat
+diagram db conceptual "Projects and machines"
+
+entity Employee { ssn key; name }
+entity Project { number key }
+relationship WorksOn { hours }
+entity Machine { serial key }
+relationship Uses
+
+aggregation Assignment { Employee; WorksOn; Project }
+Employee "N" -- WorksOn -- "M" Project
+Assignment "N" -- Uses -- "1" Machine
+```
+
+![The box Assignment holds Employee, WorksOn and Project; a line from the border of the box goes to the relationship Uses, and on to Machine](img/chen-aggregation.svg)
+
+- The block lists one relationship and all its entities, declared outside, one per line.
+- The lines of the aggregation end on its border. Its name is used in a line as an entity's would be.
+
 ## Groups, notes and styles
 
 They work as in [free diagrams](02-free.md): `group sales "Sales" { … }` around some tables, `note "Kept for 5 years." on orders` beside a table, `style`, and the hints `rank same`, `place` and `align`. A table takes the options `style`, `fill` (the color of the band with its name, or of the rectangle of an entity in a conceptual model), `stroke`, `text` and `line`:
@@ -449,11 +498,13 @@ In the conceptual model:
 - The cardinality is next to the entity, and is `1`, a letter, `*`, or `(min,max)` with the minimum not above the maximum.
 - A specialization joins declared entities, never a relationship; a kind is not a weak entity, not its own superclass, and not twice a kind of the same superclass. No circles: if Engineer is a kind of Employee, Employee is not a kind of Engineer.
 - `by=` names an attribute of the superclass, a value after a kind needs `by=`, and two kinds do not have the same value.
-- A kind does not repeat an attribute of its superclass (a warning), and gets no "has no key" warning: it has the key of its superclass. An entity that is a kind of two superclasses with different keys is a union type, which Wombat does not draw yet (a warning).
+- A kind does not repeat an attribute of its superclass (a warning), and gets no "has no key" warning: it has the key of its superclass. An entity that is a kind of two superclasses with different keys is a union type: the warning says to write it with `union`.
+- A union comes from two entities or more, and has no `disjoint`, `overlapping` nor `by=`.
+- An aggregation holds one relationship and all its entities, each in one aggregation; a warning when it takes part in no relationship.
 
 ## Not drawn yet
 
-Union types (an owner is a person, a bank or a company) and aggregation, from the extended model. Reading SQL Server or Oracle files, and the comments of the columns.
+Reading SQL Server or Oracle files, and the comments of the columns.
 
 ## Next
 
