@@ -30,9 +30,13 @@
     part: { shape: 'classifier', body: null, typed: true, inner: true },
     collaboration: { shape: 'collab', body: 'elements' },
     role: { shape: 'classifier', body: null, typed: true, inner: true },
+    // the profile diagram: a profile (a package of stereotypes), a stereotype and its tagged values, a metaclass
+    profile: { shape: 'package', body: 'elements', kw: 'profile' },
+    stereotype: { shape: 'classifier', body: 'members', kw: 'stereotype' },
+    metaclass: { shape: 'classifier', body: null, kw: 'metaclass' },
   };
   // the diagram each element belongs to (for the warning), and what each diagram is about
-  const HOME = { class: 'class', interface: 'class', datatype: 'class', primitive: 'class', enum: 'class', object: 'object', package: 'package', model: 'package', component: 'component', artifact: 'deployment', node: 'deployment', device: 'deployment', environment: 'deployment', part: 'composite', collaboration: 'composite', role: 'composite' };
+  const HOME = { class: 'class', interface: 'class', datatype: 'class', primitive: 'class', enum: 'class', object: 'object', package: 'package', model: 'package', component: 'component', artifact: 'deployment', node: 'deployment', device: 'deployment', environment: 'deployment', part: 'composite', collaboration: 'composite', role: 'composite', profile: 'profile', stereotype: 'profile', metaclass: 'profile' };
   const DIAGRAMS = {
     class: { frame: 'class', kinds: ['class', 'interface', 'datatype', 'primitive', 'enum', 'package', 'model'], example: 'class' },
     object: { frame: 'object', kinds: ['object', 'class', 'package'], example: 'object' },
@@ -40,6 +44,7 @@
     component: { frame: 'cmp', kinds: ['component', 'interface', 'class', 'artifact', 'package', 'datatype', 'enum'], example: 'component' },
     deployment: { frame: 'dep', kinds: ['node', 'device', 'environment', 'artifact', 'component', 'package'], example: 'node' },
     composite: { frame: 'class', kinds: ['class', 'component', 'collaboration', 'interface', 'part', 'role'], example: 'class' },
+    profile: { frame: 'pkg', kinds: ['profile', 'stereotype', 'metaclass', 'package', 'model', 'class', 'enum', 'datatype', 'primitive'], example: 'stereotype' },
   };
   // what may be inside the block of each kind of group
   const NODES = ['node', 'device', 'environment', 'artifact'];
@@ -48,10 +53,11 @@
     component: ['component', 'class', 'interface', 'datatype', 'enum', 'primitive', 'artifact', 'package', 'part'],
     class: ['part'], // in a composite structure diagram
     part: [], collaboration: ['role'], role: [],
+    profile: ['stereotype', 'metaclass', 'class', 'enum', 'datatype', 'primitive', 'package', 'profile'],
     node: NODES, device: NODES, environment: NODES,
   };
   // the keywords of a dependency (dashed arrow), and the ones whose ends are checked
-  const DEP_KEYWORDS = ['flow', 'use', 'create', 'call', 'send', 'instantiate', 'derive', 'refine', 'trace', 'abstraction', 'substitute', 'import', 'access', 'merge', 'deploy', 'manifest'];
+  const DEP_KEYWORDS = ['apply', 'flow', 'use', 'create', 'call', 'send', 'instantiate', 'derive', 'refine', 'trace', 'abstraction', 'substitute', 'import', 'access', 'merge', 'deploy', 'manifest'];
   const IS_CLASSIFIER = ['class', 'interface', 'datatype', 'primitive', 'enum', 'component', 'artifact', 'node', 'device', 'environment'];
 
   // a multiplicity of UML: 1, *, 0..1, 1..*, 2..5; returns what is wrong, or null
@@ -573,7 +579,7 @@
     // what is above what: the ancestors of an element (the groups it is inside)
     const ancestors = (el) => { const out = []; let p = el.parent; while (p) { out.push(p); p = byId.get(p) && byId.get(p).parent; } return out; };
     const kindOf = (el) => el.umlKind;
-    const isPkg = (el) => kindOf(el) === 'package' || kindOf(el) === 'model';
+    const isPkg = (el) => kindOf(el) === 'package' || kindOf(el) === 'model' || kindOf(el) === 'profile';
 
     // the end texts of a line: "0..* +orders {ordered}" -> the multiplicity, and the role with its properties
     function endTexts(x, st) {
@@ -649,6 +655,8 @@
         const asm = rel === 'association' && !op.left && !op.right && label && assembly(a, b, label);
         if (asm) { makeAssembly(e, asm, st, col); return; }
         if (o.class !== undefined) { if (!assocClass(e, o.class, st, col)) return; }
+        // an extension: a solid line with a filled triangle at the metaclass
+        if (rel === 'association' && (kindOf(a) === 'metaclass' || kindOf(b) === 'metaclass')) { e.rel = 'extension'; if (e.right === 'arrow') e.right = 'triangleFilled'; else e.left = 'triangleFilled'; }
         if (inside) { const bp = borderPoint(inside.outer, inside.at, st, inside.port); if (inside.at === 'first') e.src = bp.id; else e.dst = bp.id; }
         // an information flow: the items it carries beside a small black triangle in the middle of the line
         if (rel === 'dependency' && kws.includes('flow')) e.flowMark = true;
@@ -665,6 +673,15 @@
       if (kws.length && rel !== 'dependency') {
         const dep = kws.find((k) => DEP_KEYWORDS.includes(k));
         if (dep) { err(st.line, col, `«${dep}» is a dependency: draw it as a dashed arrow, ${a.id} ..> ${b.id} <<${dep}>>`); return false; }
+      }
+      if (rel === 'association' && (ka === 'metaclass' || kb === 'metaclass')) {
+        const st0 = ka === 'stereotype' ? a : kb === 'stereotype' ? b : null;
+        if (!st0) { err(st.line, col, `a metaclass is extended by stereotypes only, and ${ka === 'metaclass' ? b.id : a.id} is ${an(ka === 'metaclass' ? kb : ka)}.`); return false; }
+        const meta = st0 === a ? b : a;
+        const toMeta = meta === b ? op.right === 'arrow' && !op.left : op.left === 'arrow' && !op.right;
+        if (!toMeta) { err(st.line, col, `an extension goes from the stereotype to the metaclass, with an arrow: ${st0.id} --> ${meta.id}`); return false; }
+        for (const x of [src, dst]) if (x.mult) { err(st.line, x.col, 'an extension has no multiplicity. Write {required} after " : " when every element must have the stereotype.'); return false; }
+        return true;
       }
       if (rel === 'association') {
         if (isPkg(a) || isPkg(b)) { err(st.line, col, 'packages are joined by dependencies (..> with <<import>>, <<access>>, <<merge>>) and by containment (+--), not by associations.'); return false; }
@@ -693,6 +710,7 @@
         const from = op.right === 'arrow' ? a : b, to = from === a ? b : a;
         for (const k of kws) {
           if (k === 'import' || k === 'access') { if (!isPkg(from)) { err(st.line, col, `«${k}» goes from a package (that imports) to a package or an element, and ${from.id} is ${an(kindOf(from))}.`); return false; } }
+          else if (k === 'apply') { if (!isPkg(from) || kindOf(to) !== 'profile') { err(st.line, col, `«apply» goes from a package to the profile it uses: ${isPkg(from) ? from.id : 'shop'} ..> ${kindOf(to) === 'profile' ? to.id : 'Persistence'} <<apply>>`); return false; } }
           else if (k === 'merge') { if (!isPkg(from) || !isPkg(to)) { err(st.line, col, '«merge» joins two packages: the one that receives, and the one merged into it.'); return false; } }
           else if (k === 'deploy') { if (kindOf(from) !== 'artifact' || KINDS[kindOf(to)].shape !== 'node3d') { err(st.line, col, `«deploy» goes from an artifact to a node, a device or an execution environment: ${kindOf(from) === 'artifact' ? from.id : 'shop.war'} ..> ${KINDS[kindOf(to)] && KINDS[kindOf(to)].shape === 'node3d' ? to.id : 'server'} <<deploy>>`); return false; } }
           else if (k === 'manifest') { if (kindOf(from) !== 'artifact') { err(st.line, col, `«manifest» goes from an artifact to what it is the file of (a component, a class), and ${from.id} is ${an(kindOf(from))}.`); return false; } if (kindOf(to) === 'artifact' || KINDS[kindOf(to)] && KINDS[kindOf(to)].shape === 'node3d') { err(st.line, col, `an artifact manifests a component or a class, not ${an(kindOf(to))}. To put it on a node, use <<deploy>>.`); return false; } }

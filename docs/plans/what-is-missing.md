@@ -205,3 +205,12 @@ No picture of before changed.
 - **Not done:** a collaboration use (a dashed ellipse that binds a collaboration to parts), and parts with ports of their own.
 
 No picture of before changed.
+
+### Stage 9: the profile diagram (0.25.0)
+
+- **`diagram uml profile`:** `profile Persistence { … }` (a package with «profile»), `stereotype Entity { table : String }` (a class with «stereotype», its tagged values as attributes), `metaclass Class` (with «metaclass»).
+- **The extension** needed no new arrow in the language: `Entity --> Class`, an association from a stereotype to a metaclass, is drawn with a filled triangle at the metaclass (a new end, `triangleFilled`). `: {required}` is its text. A metaclass joins only stereotypes, with the arrow toward it and no multiplicity.
+- **`<<apply>>`** is a dependency keyword now, checked: from a package to a profile.
+- **Found on the way:** a line to a group is laid out to the first box declared inside it. When that box is deep in the group (in the first try, the metaclass Class, at the bottom), the text of the line falls inside the group. The guide says to declare the boxes of the top first. A real fix would end such lines on the border with the points of stage 6, which moves old pictures: it needs its own plan.
+
+No picture of before changed.

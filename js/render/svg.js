@@ -31,6 +31,7 @@
     switch (kind) {
       case 'arrow': return `<polyline points="${at(11, 6)} ${at(0, 0)} ${at(11, -6)}" fill="none" ${sw}/>`;
       case 'arrowFilled': return `<polygon points="${at(0, 0)} ${at(11, 5)} ${at(11, -5)}" fill="${p.stroke}" ${sw}/>`;
+      case 'triangleFilled': return `<polygon points="${at(0, 0)} ${at(15, 8)} ${at(15, -8)}" fill="${p.stroke}" ${sw}/>`;
       case 'triangle': return `<polygon points="${at(0, 0)} ${at(15, 8)} ${at(15, -8)}" fill="${COLORS.fill}" ${sw}/>`;
       case 'diamond': return `<polygon points="${at(0, 0)} ${at(9, 5.5)} ${at(18, 0)} ${at(9, -5.5)}" fill="${COLORS.fill}" ${sw}/>`;
       case 'diamondFilled': return `<polygon points="${at(0, 0)} ${at(9, 5.5)} ${at(18, 0)} ${at(9, -5.5)}" fill="${p.stroke}" ${sw}/>`;

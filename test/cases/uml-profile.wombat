@@ -1,0 +1,20 @@
+diagram uml profile "Persistence"
+profile Persistence {
+  stereotype Entity {
+    table : String
+  }
+  stereotype Id
+  stereotype Column {
+    name : String
+    length : Integer = 255
+  }
+  metaclass Class
+  metaclass Property
+  Entity --> Class : {required}
+  Id --> Property
+  Column --> Property
+}
+package shop {
+  class Order <<Entity>>
+}
+shop ..> Persistence <<apply>>

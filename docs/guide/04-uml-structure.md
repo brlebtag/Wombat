@@ -266,6 +266,45 @@ collaboration Observer {
 
 **Checks:** a part is inside a class or a component, a role inside a collaboration; a multiplicity is well formed.
 
+## Profile diagrams
+
+A profile adds a team's own words to UML: a **stereotype** is a new kind of an element of UML (a **metaclass**), with values of its own (its **tagged values**). A model then uses the profile.
+
+<!-- picture: uml-profile -->
+```wombat
+diagram uml profile "Persistence"
+
+profile Persistence {
+  stereotype Entity {
+    table : String
+  }
+  stereotype Id
+  stereotype Column {
+    name : String
+    length : Integer = 255
+  }
+  metaclass Class
+  metaclass Property
+  Entity --> Class : {required}
+  Id --> Property
+  Column --> Property
+}
+package shop {
+  class Order <<Entity>>
+}
+shop ..> Persistence <<apply>>
+```
+
+![The profile Persistence holds the stereotypes Entity (with table : String), Id and Column (with name and length); Entity extends the metaclass Class, marked {required}, and Id and Column extend Property, each with a line ending in a filled triangle. The package shop, whose class Order is an «Entity», applies the profile with a dashed arrow «apply»](img/uml-profile.svg)
+
+- `profile Persistence { … }` is a package with «profile». Inside: `stereotype Entity { table : String }`, a class with «stereotype», its tagged values in its block; `metaclass Class`, with «metaclass».
+- **An extension** goes from a stereotype to the metaclass it extends: `Entity --> Class`, drawn as a solid line with a **filled** triangle. `: {required}` says every element of that metaclass must have the stereotype.
+- A package uses the profile with `shop ..> Persistence <<apply>>`, and its elements carry the stereotypes: `class Order <<Entity>>`.
+
+**Checks:** a metaclass is extended by stereotypes only, with the arrow toward the metaclass and no multiplicity; `<<apply>>` goes from a package to a profile.
+
+A line to a group is laid out to the first box declared inside it: declare the boxes at the top of the group first (here the stereotypes), or a text on the line may fall inside the group.
+
 ## Not drawn yet
 
 The lines of an association class (its own lines, to other classes). Wombat says so with an error, and what to write for now.

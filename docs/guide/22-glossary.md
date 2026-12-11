@@ -51,6 +51,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **line** | a connection between two boxes: `a -> b`. [Free diagrams](02-free.md#lines) |
 | **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](08-talking.md#lock-what-you-approved) |
 | **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
+| **metaclass** | in a profile diagram, an element of UML itself (Class, Property) that a stereotype extends: `metaclass Class`. [UML structure](04-uml-structure.md#profile-diagrams) |
 | **name** | how the code calls a box: `api` in `node api "Public API"`. Letters, digits, `_`, `.` and `-`, starting with a letter. [Free diagrams](02-free.md#boxes) |
 | **node** | the statement that declares a box: `node api "API" shape=hexagon`. (In a UML deployment diagram, a node is also a computer or a device.) [Free diagrams](02-free.md#boxes) |
 | **note** | a box with a folded corner, part of the picture: `note "…" on prod`. Not a message to Claude: that is a remark. [Free diagrams](02-free.md#notes) |
@@ -60,6 +61,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](02-free.md#layout-hints) |
 | **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](09-databases.md#a-physical-model) |
+| **profile** | a package of stereotypes that adds a team's own words to UML: `profile Persistence { … }`, used with `..> <<apply>>`. [UML structure](04-uml-structure.md#profile-diagrams) |
 | **qualifier** | in a class diagram, a key on the side of a class that picks the other end of an association: `Bank [account : Number] -- Person`. [UML structure](04-uml-structure.md#class-diagrams) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](02-free.md#layout-hints) |
 | **relationship** | in a conceptual model, how entities are related, drawn as a diamond: `relationship Places`. [Databases](09-databases.md#a-conceptual-model) |

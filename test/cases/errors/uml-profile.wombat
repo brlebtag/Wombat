@@ -1,0 +1,15 @@
+diagram uml profile "Wrong"
+# expect: uml-profile.wombat:10:5 error: a metaclass is extended by stereotypes only, and C is a class.
+# expect: uml-profile.wombat:11:5 error: an extension goes from the stereotype to the metaclass, with
+# expect: uml-profile.wombat:12:5 error: an extension has no multiplicity. Write {required} after " :
+# expect: uml-profile.wombat:15:3 error: «apply» goes from a package to the profile it uses: q ..> Persistence
+profile P {
+  stereotype S
+  metaclass M
+  class C
+  C --> M
+  M --> S
+  S "1" --> M
+}
+package q
+q ..> S <<apply>>
