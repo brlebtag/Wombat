@@ -1,0 +1,85 @@
+# A guide by sub-language and by diagram
+
+Today the guide has 10 lessons and 3 pages to look things up. It grew with Wombat, and now it teaches 20 kinds of diagram in 5 chapters: chapter 4 alone has 7 diagrams, and most diagrams have one example and one picture. A reader who wants "everything about the state machine" has to read a long chapter, and some features are only in the reference, with no example and no picture.
+
+This plan reorganizes the guide: **one folder for each sub-language, one page for each diagram**, and on each page **every feature, with an example and its picture**, explained for beginners.
+
+## The new layout
+
+```
+docs/guide/
+  README.md                 the map: where to start, and every diagram with a small picture
+  start/                    the lessons, in order (for everyone)
+    01-first-diagram.md       five lines and a picture
+    02-checking.md            warnings, numbers, PNG, --info, --at, --diff, --sheet
+    03-the-studio.md          the page
+    04-talking.md             remarks, questions, versions and locks
+  free/                     diagram free
+    README.md                 what it is for, and the map of its pages
+    boxes.md                  every shape, names and texts
+    lines.md                  every line, heads, texts, weights
+    groups-notes-styles.md    groups, notes, styles, colors
+    layout.md                 direction, rank, place, align
+  uml/                      diagram uml …
+    README.md                 what UML is, the three families, what every UML diagram shares (frame, notes, <<keywords>>, styles)
+    class.md  object.md  package.md  component.md  deployment.md  composite.md  profile.md
+    usecase.md  activity.md  state.md
+    sequence.md  communication.md  overview.md  timing.md
+    from-plantuml.md
+  db/                       diagram db …
+    README.md                 the three models and how they relate
+    physical.md  logical.md  conceptual.md
+    from-sql.md               --from-sql, --from-dbml, --to-sql
+  process/                  flowcharts and business processes
+    flowchart.md  bpmn.md
+  reference.md  problems.md  glossary.md
+  img/
+```
+
+## Every diagram page, the same way
+
+So a reader always knows where to look:
+
+1. **What it is for:** two or three sentences, and when to choose it instead of another diagram.
+2. **At a glance:** one full example and its picture, before any detail.
+3. **Your first one:** the smallest example that works, line by line.
+4. **One section per feature**, from the most used to the least: a short explanation in plain words, a small example (only what the feature needs), and its picture. For example, the class diagram gets: classes; attributes (visibility, type, multiplicity, default, static, derived, read only); operations and parameters; abstract classes; interfaces, enumerations and data types; associations (name, reading direction, multiplicities, role names, navigability); aggregation and composition; generalization and generalization sets; realization and dependency; qualifiers; information flows; packages; notes; styles and the frame.
+5. **All of it on one table:** each statement and option of the diagram, what it draws, a link to its section.
+6. **What Wombat checks,** each rule with the message it gives (a real one, from `npm test`).
+7. **Not drawn yet,** and **Next:** the diagrams near this one.
+
+The words stay the guide's: short sentences, the common word, an example for each idea. A word of UML (lifeline, guard, multiplicity) is explained where it first appears, and is in the glossary.
+
+## The pictures
+
+Every feature gets its picture, small (an example of 3 to 6 lines makes a picture of about 10 to 30 KB). I count about 200 new pictures, so `docs/guide/img/` grows by some MB. To keep it in order, the pictures go into folders like the pages (`img/uml/class-members.svg`).
+
+## The tools
+
+- **`tools/guide.js` reads the folders,** and checks, as today: every example, every picture, every link and heading, and the reference.
+- **A new check (I suggest it, it would help me):** every statement and option that the reference lists for a diagram appears in at least one example of that diagram's page. Then "every feature, with an example" is checked by `npm test`, not by eye, and a new feature without an example in the guide fails the check.
+- **The links from outside the guide** follow: the command line help, the page's Help menu, the shortcuts (`js/studio/keys.js`, `test/keys.js`), the skill, the README, the plans. The old chapter files stay for a while as one line, "This chapter moved to …", so links from outside (GitHub, old notes) still lead somewhere.
+
+## The stages
+
+Each stage is a version, and `npm test` passes at the end of each one.
+
+1. **The frame:** the folders, the tool reading them, the new check (reporting, not failing, until the pages are written), the README map, the start lessons moved, the old files pointing to the new ones, the outside links.
+2. **Free diagrams** (4 pages).
+3. **UML structure:** class, object, package, component, deployment, composite, profile, and the UML README.
+4. **UML behavior:** use case, activity, state.
+5. **UML interactions:** sequence, communication, overview, timing, and from PlantUML.
+6. **Databases:** physical, logical, conceptual, from SQL.
+7. **Processes:** flowchart, BPMN.
+8. **The finish:** the new check now fails on a missing feature; the reference, the glossary and the problems point to the new pages.
+
+## What is still open
+
+- **The start lessons:** I recommend keeping them as they are (they work), only moved, with the free diagram taught in its own folder.
+- **The reference:** I recommend keeping one page with everything (Claude and people use it to look up), with each row linking to the section of the diagram page.
+- **The size of the pictures:** about 200 small SVGs. If the repository should stay small, the pictures of the smaller features could share one picture per section.
+- **The page's Help:** it shows the language in one minute and the shortcuts. I recommend that it links to the diagram page of the kind on the first line.
+
+## Recommendation
+
+Do it in the 8 stages above, starting with the frame, so every page is written once in its final place.
