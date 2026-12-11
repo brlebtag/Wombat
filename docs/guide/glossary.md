@@ -37,18 +37,18 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **error** | something Wombat does not understand, or a rule broken. With an error there is no picture. [Common problems](problems.md) |
 | **folder mode** | the studio on the `.wombat` files of a folder (`npm run web -- --dir folder`): what you change goes to the disk, and what Claude saves appears on the page. [The studio](start/03-the-studio.md#folder-mode-working-with-claude) |
 | **foreign key** | a column that holds the key of a row of another table: `customer_id bigint fk=customers.id`. Each one is a line. [Databases](09-databases.md#the-lines-and-their-ends) |
-| **fragment** | in a sequence diagram, a frame around some messages: `loop`, `alt`, `opt`, `par`… [UML interactions](06-uml-interactions.md) |
+| **fragment** | in a sequence diagram, a frame around some messages: `loop`, `alt`, `opt`, `par`… [UML interactions](uml/README.md) |
 | **frame** | the UML frame around a whole diagram, with its kind and name in a tab: `frame=on`. [UML structure](uml/README.md) |
-| **gate** | in a sequence diagram, a message from outside the frame or out of it: `[ -> web : start()`, `web ->> ] : done`. [UML interactions](06-uml-interactions.md#time-gates-and-parts) |
+| **gate** | in a sequence diagram, a message from outside the frame or out of it: `[ -> web : start()`, `web ->> ] : done`. [UML interactions](uml/sequence.md) |
 | **generalization** | in a conceptual model, finding what some entities share: Car and Truck are kinds of Vehicle. Drawn as a specialization. (In UML, the line `--|>`.) [Databases](09-databases.md#kinds-of-an-entity-specialization-and-generalization) |
 | **generalization set** | in a class diagram, the subclasses of one class, and whether they cover it (`complete`) and can overlap (`overlapping`): `generalization Party {disjoint, complete} { Person; Company }`. [UML structure](uml/class.md) |
 | **group** | a frame around some boxes: `group back "Back end" { … }`. [Free diagrams](free/groups-notes-styles.md#groups) |
 | **head** | the end of a line: an arrow `>`, a triangle `\|>`, a diamond `*` or `o`, a cross `x`. [Free diagrams](free/lines.md) |
 | **hint** | a line that says where you want a box, without coordinates: `rank same`, `place`, `align`, `weight=`. [Free diagrams](free/layout.md#hints) |
-| **interaction overview** | a diagram whose steps are interactions, joined by the flow of an activity: `diagram uml overview`, with `ref` frames and small sequence diagrams written in place. [UML interactions](06-uml-interactions.md#interaction-overview-diagrams) |
+| **interaction overview** | a diagram whose steps are interactions, joined by the flow of an activity: `diagram uml overview`, with `ref` frames and small sequence diagrams written in place. [UML interactions](uml/overview.md) |
 | **label** | the text of a line, after ` : `: `a -> b : push`. [Your first diagram](start/01-first-diagram.md#five-lines) |
 | **layer** | a row of boxes (a column, with `direction=right`). Lines go from one layer to the next. [Free diagrams](free/layout.md#hints) |
-| **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](06-uml-interactions.md) |
+| **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](uml/README.md) |
 | **line** | a connection between two boxes: `a -> b`. [Free diagrams](free/lines.md) |
 | **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](start/04-talking.md#lock-what-you-approved) |
 | **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](10-flowcharts.md#business-processes-in-bpmn) |
@@ -78,7 +78,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **swimlane** | in an activity diagram, a column (a partition) for who does the actions; in a flowchart, a `lane`. [UML behavior](uml/README.md), [Flowcharts](10-flowcharts.md#lanes-who-does-each-step) |
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](09-databases.md#a-physical-model) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](start/02-checking.md#text-as-curves) |
-| **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](06-uml-interactions.md#timing-diagrams) |
+| **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](uml/timing.md) |
 | **union type** | in a conceptual model, an entity that is one of several others with keys of their own: `union Owner { Person; Bank; Company }`, a circle with ∪. [Databases](09-databases.md#union-types) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](start/04-talking.md#versions-two-ways-side-by-side) |
 | **view** | in a database, a saved query, shown like a table with a dashed border: `view big_orders from=orders { … }`. [Databases](09-databases.md#schemas-checks-and-views) |

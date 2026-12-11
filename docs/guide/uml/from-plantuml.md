@@ -73,4 +73,4 @@ A few things change on the way:
 - A name with spaces gets a short name, and keeps its text: `participant "Web Shop" as web` becomes `lifeline web "Web Shop"`.
 - In a component diagram, a plain line to an interface means the component provides it, an arrow means it requires it, and two components joined by one interface become an assembly.
 
-What each kind of diagram can do once it is in Wombat is on its page: [sequence](../06-uml-interactions.md#sequence-diagrams), [class](class.md), [use case](usecase.md), [activity](activity.md), [state machine](state.md) and [component](component.md).
+What each kind of diagram can do once it is in Wombat is on its page: [sequence](sequence.md), [class](class.md), [use case](usecase.md), [activity](activity.md), [state machine](state.md) and [component](component.md).

@@ -28,10 +28,10 @@ The first line says which diagram: `diagram uml class`, `diagram uml sequence`â€
 
 | Diagram | Shows | First line |
 |---|---|---|
-| [Sequence](../06-uml-interactions.md#sequence-diagrams) | the messages between parts, in time order | `diagram uml sequence` |
-| [Communication](../06-uml-interactions.md#communication-diagrams) | the same messages, numbered, on the links between objects | `diagram uml communication` |
-| [Interaction overview](../06-uml-interactions.md#interaction-overview-diagrams) | an activity whose steps are interactions | `diagram uml overview` |
-| [Timing](../06-uml-interactions.md#timing-diagrams) | how states change along a time scale | `diagram uml timing` |
+| [Sequence](sequence.md) | the messages between parts, in time order | `diagram uml sequence` |
+| [Communication](communication.md) | the same messages, numbered, on the links between objects | `diagram uml communication` |
+| [Interaction overview](overview.md) | an activity whose steps are interactions | `diagram uml overview` |
+| [Timing](timing.md) | how states change along a time scale | `diagram uml timing` |
 
 An old diagram in PlantUML moves over with one command: [from PlantUML](from-plantuml.md).
 

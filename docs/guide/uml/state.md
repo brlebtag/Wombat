@@ -402,4 +402,4 @@ error: "go [ok": a guard is closed with "]": trigger [guard] / effect
 
 And also: nothing leaves a terminate; the lines out of a fork and into a join have no trigger and no guard; a block has one initial state and one history of each kind; in a state with regions, every state is in a region.
 
-Next: the interaction diagrams: [sequence](../06-uml-interactions.md#sequence-diagrams), [communication](../06-uml-interactions.md#communication-diagrams), [interaction overview](../06-uml-interactions.md#interaction-overview-diagrams) and [timing](../06-uml-interactions.md#timing-diagrams).
+Next: the interaction diagrams: [sequence](sequence.md), [communication](communication.md), [interaction overview](overview.md) and [timing](timing.md).

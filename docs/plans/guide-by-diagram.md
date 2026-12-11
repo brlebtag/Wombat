@@ -118,3 +118,10 @@ Do it in the 8 stages above, starting with the frame, so every page is written o
   - The end texts of a short line between an actor and a use case (`Player "2..4" -- "*" play`) fall on the boxes, with a warning, in a small diagram. The example in the bigger diagram at a glance does not have the problem, so the page points to it. A layout fix would move existing pictures: it is left for a plan of its own.
   - `send` is a word of the language (the send signal node): an action cannot be named `send`. The check caught it in a first draft.
 - `05-uml-behavior.md` is a pointer; every link to it goes to the new pages.
+
+### Stage 5: UML interactions and PlantUML (0.35.0)
+
+- **`uml/sequence.md`, `uml/communication.md`, `uml/overview.md`, `uml/timing.md`**, with 35 pictures: every message kind, create and destroy, lost and found, each of the twelve fragment operators, nested fragments, `ref`, notes, `delay=`, gates, parts and `frame=off`; the numbers, guards and repeats of communication; the flow of an overview with in-place interactions; states, values, messages that take time, durations and `destroy` on a time line. `from-plantuml.md` moved in stage 3.
+- **Found while writing:** a lifeline with a selector (`lifeline store[2] : Store`) is called `store` in the lines, not `store[2]`; the page says so.
+- All 15 UML kinds now have their statement words covered ("15 of 20").
+- `06-uml-interactions.md` is a pointer; every link to it goes to the new pages.

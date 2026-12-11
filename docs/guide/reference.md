@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.34.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](06-uml-interactions.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.35.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -186,7 +186,7 @@ The three behavior diagrams ([the chapter](uml/README.md)). Every name is declar
 
 ## diagram uml sequence, communication
 
-The two interaction diagrams ([the chapter](06-uml-interactions.md)).
+The two interaction diagrams ([the chapter](uml/README.md)).
 
 | Sequence | Means |
 |---|---|
@@ -213,7 +213,7 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 
 **Interaction overview** (`diagram uml overview`): `ref login "Log in"` (a frame with ref), `interaction browse "Browse" { … }` (a sequence diagram written in place, its own frame sd), and the nodes and lines of an activity: `initial`, `final`, `flowfinal`, `decision`, `merge`, `fork`, `join`, `a -> b [guard]`.
 
-**Timing** (`diagram uml timing`, [the chapter](06-uml-interactions.md#timing-diagrams)): `lifeline virus : Virus { Dormant, Active }` (or `: Load values`, a row of hexagons), `at 10 virus is Active`, `at 25 a ->> b : text` (`at 25..27`: it arrives at 27; `->`, `->>`, `-->`), `duration virus 10..25 "{5..20}"`, `at 45 destroy virus`, `until 50`. Checks: the state is one of the lifeline's, one change at a time, nothing after `destroy`, times are numbers, `T..U` in order, `until` after the last time; no `direction`.
+**Timing** (`diagram uml timing`, [the chapter](uml/timing.md)): `lifeline virus : Virus { Dormant, Active }` (or `: Load values`, a row of hexagons), `at 10 virus is Active`, `at 25 a ->> b : text` (`at 25..27`: it arrives at 27; `->`, `->>`, `-->`), `duration virus 10..25 "{5..20}"`, `at 45 destroy virus`, `until 50`. Checks: the state is one of the lifeline's, one change at a time, nothing after `destroy`, times are numbers, `T..U` in order, `until` after the last time; no `direction`.
 
 **Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints beside the messages of a sequence diagram; in a timing diagram, a time constraint on one moment and the compact form with all lifelines in one band.
 
