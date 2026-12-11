@@ -35,3 +35,15 @@ Only if stage 1 is not enough.
 ## Recommendation
 
 Stage 1 first, with its prototype: it is small, it fixes false warnings for every round shape, and it may be enough. Stage 2 only if the prototypes still warn after it.
+
+## How it turned out
+
+### Stage 1: the real curve of round shapes (0.42.0)
+
+- `W.draw.oval(b)` in `js/render/shapes.js` gives a round shape as 8 horizontal strips, each as wide as the curve where it is widest in that strip. It is the `solid` of the free `ellipse` and `circle`, of the UML use case, and of the BPMN events.
+- **Measured** on the prototypes of `.claude/prototypes/end-texts/`: texts on things 1 → 0 and 2 → 0 in the two use cases; 0 → 0 in the class, deployment and free diagrams. The pictures, enlarged, show every text clear of the curve.
+- **No picture changed:** the 182 reference diagrams and the 237 pictures of the guide are the same. Only warnings that were false go away.
+
+### Stage 2: not needed
+
+The plan said stage 2 only if the prototypes still warned after stage 1. They do not, so it was not built: a second layout would have had no diagram to act on. If a cramped diagram is found that still warns, it is the example to start from.

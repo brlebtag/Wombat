@@ -195,7 +195,7 @@
 
   Object.assign(W.shapes, {
     actor: { box: actorBox, render: actorDraw, inside: (b, x, y) => y > b.y + 46 || (y <= b.y + 44 && Math.abs(x - b.x - b.w / 2) <= 13) }, // below: the name
-    usecase: { box: useCaseBox, render: useCaseDraw, inside: inEllipse },
+    usecase: { box: useCaseBox, render: useCaseDraw, inside: inEllipse, solid: (n, b) => W.draw.oval(b) },
     action: { box: actionBox, render: actionDraw, inside: inRounded(10) },
     objectnode: { box: objectBox, render: objectDraw },
     send: { box: signalBox, render: sendDraw, inside: (b, x, y) => x - b.x <= b.w - b.h / 2 + (b.h / 2 - Math.abs(y - b.y - b.h / 2)) },

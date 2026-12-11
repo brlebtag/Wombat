@@ -68,11 +68,13 @@
       size: (tw, th) => [tw * 1.3 + 24, th + 26],
       draw: (b, p) => `<ellipse cx="${f1(b.x + b.w / 2)}" cy="${f1(b.y + b.h / 2)}" rx="${f1(b.w / 2)}" ry="${f1(b.h / 2)}" ${st(p)}/>`,
       inside: (b, x, y) => ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2 <= 1,
+      solid: (n, b) => oval(b),
     },
     circle: {
       size: (tw, th) => { const d = Math.max(tw + 24, th + 24); return [d, d]; },
       draw: (b, p) => `<ellipse cx="${f1(b.x + b.w / 2)}" cy="${f1(b.y + b.h / 2)}" rx="${f1(b.w / 2)}" ry="${f1(b.h / 2)}" ${st(p)}/>`,
       inside: (b, x, y) => ((x - b.x - b.w / 2) / (b.w / 2)) ** 2 + ((y - b.y - b.h / 2) / (b.h / 2)) ** 2 <= 1,
+      solid: (n, b) => oval(b),
     },
     diamond: {
       size: (tw, th) => [tw + 56, th + 40],
@@ -179,6 +181,18 @@
 
   // the parts of a placed box that are really drawn, for the checks and the end texts: the box itself, or for a
   // shape with room around it (the ovals of Chen) the pieces it says
+  // a round shape (an ellipse, a circle) as horizontal strips that follow its curve: each strip as wide as the curve
+  // where it is widest in that strip, so nothing outside the strips touches the shape, and its empty corners stay free
+  function oval(b, k = 8) {
+    const out = [], cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2, ry = b.h / 2;
+    for (let i = 0; i < k; i++) {
+      const y0 = b.y + (b.h * i) / k, y1 = b.y + (b.h * (i + 1)) / k;
+      const near = y0 <= cy && cy <= y1 ? 0 : Math.min(Math.abs(y0 - cy), Math.abs(y1 - cy)); // the edge nearest the middle
+      const hw = rx * Math.sqrt(Math.max(0, 1 - (near / ry) ** 2));
+      out.push({ x: cx - hw, y: y0, w: 2 * hw, h: y1 - y0 });
+    }
+    return out;
+  }
   function solid(n, b) {
     const S = n && shapes[n.shape];
     return S && S.solid ? S.solid(n, b) : [b];
@@ -187,5 +201,5 @@
   // the end of a line on the border of a group (js/layout/place.js, onBorder): nothing is drawn
   shapes.borderPoint = { box: () => ({ w: 2, h: 2, lines: [] }), render: () => '', solid: () => [] };
   W.shapes = shapes;
-  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, solid, esc, f1, quarter, K };
+  W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, solid, oval, esc, f1, quarter, K };
 })(globalThis.Wombat = globalThis.Wombat || {});

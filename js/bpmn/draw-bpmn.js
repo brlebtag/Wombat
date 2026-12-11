@@ -98,7 +98,7 @@
       return s + sign(e.sign, cx, cy, R, p, e.position === 'end' || e.throw) + textUnder(n, b, p);
     },
     inside: (b, x, y) => (x - b.x - b.w / 2) ** 2 + (y - b.y - b.h / 2) ** 2 <= R * R,
-    solid: (n, b) => [{ x: b.x + b.w / 2 - R, y: b.y + b.h / 2 - R, w: 2 * R, h: 2 * R }],
+    solid: (n, b) => W.draw.oval({ x: b.x + b.w / 2 - R, y: b.y + b.h / 2 - R, w: 2 * R, h: 2 * R }),
   };
 
   // ---- a gateway: a diamond and its mark ----
