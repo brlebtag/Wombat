@@ -1,0 +1,11 @@
+diagram flowchart "Count the even numbers"
+start
+process "i = 1, count = 0"
+while "i <= n?" {
+  if "i mod 2 = 0?" {
+    process "count = count + 1"
+  }
+  process "i = i + 1"
+}
+display "Show count"
+end

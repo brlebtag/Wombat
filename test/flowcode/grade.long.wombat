@@ -1,0 +1,22 @@
+diagram flowchart "A grade from a score"
+start
+manual input read "Read the score"
+decision a90 "score >= 90?"
+display ga "A"
+decision a70 "score >= 70?"
+display gb "B"
+decision a50 "score >= 50?"
+display gc "C"
+display gf "Fail"
+end
+start -> read -> a90
+a90 -> ga : yes
+a90 -> a70 : no
+a70 -> gb : yes
+a70 -> a50 : no
+a50 -> gc : yes
+a50 -> gf : no
+ga -> end
+gb -> end
+gc -> end
+gf -> end

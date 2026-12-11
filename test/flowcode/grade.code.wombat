@@ -1,0 +1,13 @@
+diagram flowchart "A grade from a score"
+start
+manual input "Read the score"
+if "score >= 90?" {
+  display "A"
+} else if "score >= 70?" {
+  display "B"
+} else if "score >= 50?" {
+  display "C"
+} else {
+  display "Fail"
+}
+end

@@ -94,3 +94,21 @@ for "i from 1 to n" { … }      # the limits of a loop
 ## Recommendation
 
 Go ahead with the prototype (stage 1) first. The rule "the same picture as the long form" keeps the layout as it is: nothing new to place, so today's diagrams do not change, and the code form gets the layout that the guide's flowcharts already have.
+
+## How it turned out
+
+**Stage 1, the prototype** (`.claude/prototypes/flow-code/`). The four examples (the sum, the grade with `else if`, an `if` inside a `while`, `repeat` and `for`) were written both ways. Each gives the same picture as its long form, in 1 to 13 ms. Not byte for byte, though: the SVG marks each box and line with `data-id` and `data-line` (its name and its line in the code), and those differ. So the check compares the SVG without those two marks. The reader is not a separate program: it is a branch of the flowchart's own reader. It makes the boxes and lines in the order the long form would.
+
+Two things came up:
+- The first answer of a decision weighs 3, so it goes straight. In `repeat … until`, the first way out is the no back up, which would then pull hardest. So the reader gives its weights itself: 3 to every yes, 1 to the no back up.
+- That rule found the first answer by the line number of the code. A line made by the reader shares its line number with others, so it now remembers which line made each edge.
+
+**Stages 2 and 3 (0.48.0), together.** The same reader does `if`, `else if`, `else`, `while`, `repeat … until` and `for`, so they came in one version.
+- Names are optional (`step1`, `step2`…), and a second `end` becomes `end2`.
+- `if`, `while` and `for` take a name before their text.
+- `yes=` and `no=` change the answers; `for … end="next i"` changes the text of the loop end.
+- Mixing: the lines `a -> b` and the stores of data stay as in the long form.
+- `break` and `continue` are not there; a named step and a line do the same.
+- The messages: a question missing, an `else` or an `until` not right after a `}`, a block on one line, a repeat with no `until`, a block on a step. They are in `test/cases/errors/flowchart-code.wombat`.
+- `npm test` compares the four pairs of `test/flowcode/`.
+- The guide has the section "Written like code" on the flowchart page, with six pictures. The reference, the help of the command line and of the page, and the README were updated.

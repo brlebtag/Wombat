@@ -129,6 +129,23 @@ for (const ln of read(CMDS).split('\n')) {
 }
 
 
+// a flowchart written like code (test/flowcode/x.code.wombat) gives the picture of its long form (x.long.wombat):
+// the same SVG, but for the marks data-id and data-line (the names and the lines of the code differ)
+{
+  const DIR = path.join(__dirname, 'flowcode');
+  const strip = (s) => s.replace(/ data-(id|line)="[^"]*"/g, '');
+  for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.code.wombat')).sort()) {
+    const name = 'flowcode ' + f.replace('.code.wombat', '');
+    if (only.length && !only.some((o) => name.includes(o))) continue;
+    const run = (x) => W.run(fs.readFileSync(path.join(DIR, x), 'utf8'), `test/flowcode/${x}`);
+    const a = run(f), b = run(f.replace('.code.', '.long.'));
+    const said = a.errors.concat(a.warnings, b.errors, b.warnings).map((d) => W.formatDiag(d));
+    if (said.length) fail(name, said.join('\n'));
+    else if (strip(a.svg) !== strip(b.svg)) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, f.replace('.wombat', '.svg')), a.svg); fs.writeFileSync(path.join(OUT, f.replace('.code.wombat', '.long.svg')), b.svg); fail(name, 'the picture is not the one of the long form: look at both in test/out/'); }
+    else pass(name);
+  }
+}
+
 // the link with a diagram (js/studio/link.js): what the guide and --link write, the page reads back
 if (!only.length || only.some((o) => 'link'.includes(o))) {
   const L = W.link, text = 'diagram free "Ação"\ndev -> repo : push\n';

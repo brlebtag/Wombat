@@ -335,6 +335,148 @@ align read sum avg
 
 [▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY-xbsMwDER3fcWBGVujQNGhi7106Ri0X0DLkixUsgxRThAU_fdCUoYsB5BHviMXzy5zhA3pqlfOBfTptyKkpNyCgU-wPoTxZN7tm7VKCueiFi6MbHgBfVXlZ8yEtjH6pFxOxw7NQYM-OOgjcPFpI_wqYM9JGxHIEUGCEYwnzPTg8MWBIkYIXvBK6q_nyZquoO-q8SGsejOLwc5SQOeq2cgR6hNmW_rJGKZ-8DC15GFqMbWqwGFCHW2IPqEybz8Qjndwbe2B9b3M3q0FybY-B--2jq9svjj1Dw&name=process-flowchart-hints)
 
+## Written like code
+
+You can also write a flowchart like a small program: the steps one after another, and blocks for the questions and the loops. Wombat draws the same symbols by itself. Here is the example at a glance, written this way:
+
+<!-- picture: process/flowchart-code-sum -->
+```wombat
+diagram flowchart "Sum from 1 to n"
+start
+manual input "Read n"
+process "sum = 0, i = 1"
+while "i <= n?" {
+  process "sum = sum + i"
+  process "i = i + 1"
+}
+display "Show sum"
+end
+```
+
+![The same picture as the example at a glance: Read n, sum = 0 and i = 1, the decision "i <= n?" with yes down to the two steps and back up, and no to Show sum and End](../img/process/flowchart-code-sum.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=XYw7CsMwEAX7PcVjW6eI-4jcIT7BYsnRgn7ogwkhdw_qQprXzMyzKs8qEUfI5-6ldvA2Io6aI1b0jMTUutROUdKQAE1ldPDDiZ2s1Ly71sBtRBhcL1AYrEyn1-DAiptBujPeBPzJcxco_5JZK5b58CGrrQR5gTefz6kzuWTpCw&name=process-flowchart-code-sum)
+
+A file is **written like code** when it has an `if`, a `while`, a `repeat` or a `for`. Then:
+
+- **The steps follow in order:** each one gets an arrow from the step before it.
+- **Names are optional.** `process "sum = 0, i = 1"` is enough. Give a name only to a step that something points to (a note, a line). Wombat names the others `step1`, `step2`… for `--info` and the messages.
+- **The picture is the same** as the long form, with boxes and lines: the same boxes and lines, in the same order.
+
+### `if`, `else if` and `else`
+
+<!-- picture: process/flowchart-code-grade -->
+```wombat
+diagram flowchart "A grade from a score"
+start
+manual input "Read the score"
+if "score >= 90?" {
+  display "A"
+} else if "score >= 70?" {
+  display "B"
+} else if "score >= 50?" {
+  display "C"
+} else {
+  display "Fail"
+}
+end
+```
+
+![Read the score, then three decisions one after the other; yes goes down to A, B or C, and the last no to Fail; all four go to End](../img/process/flowchart-code-grade.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bcpBCsIwEEbh_ZziZ07gRsSFShU8gDcYmkkbSNIySSkivbsgKJS6ezw-F6QzSfBxmNterIIbdCZO4W1IEJR2MGUqVaxSkjxJRMjjVMEPFYfa69cED_4kziccdxfGiwAXyhjlCW6YFmgsihU8bOD1P9xv4O0HV_suITItpNnRGw&name=process-flowchart-code-grade)
+
+`if "Question?" { … }` draws a decision. The **yes** way goes into the block. The **no** way goes to the `else`, or, with no `else`, on to the step after the block. `} else if "…?" {` asks the next question on the no way. The `}` that closes a block and the `else` go on the same line.
+
+**Other answers, and an end inside a block:** `yes=` and `no=` write other words on the two ways. An `end` inside a block stops that way, so nothing comes after it.
+
+<!-- picture: process/flowchart-code-answers -->
+```wombat
+diagram flowchart "Pay"
+start
+if "Card?" yes="card" no="cash" {
+  process "Swipe the card"
+  end
+}
+process "Count the cash"
+display "Give the change"
+end
+```
+
+![The decision "Card?": card goes to Swipe the card and an End; cash goes to Count the cash, Give the change and another End](../img/process/flowchart-code-answers.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PcsxCsMwDEbhXaf40T1KhwxdCz2BsJXYkNpGchtM6d1DSuj2hu_FLIvJE_Nat5DEOvgug8m7WKc8gyexeGUM9QsHscgo9ShPjA8BzWpQd_Bjy03Rk-LHCNAS6Ut_MNVX6SfwxBSzt1UG-Jbf55ikLMp0jDs&name=process-flowchart-code-answers)
+
+### `while`, `repeat … until` and `for`
+
+`while "Question?" { … }` asks first: yes runs the block and comes back to the question, no leaves the loop. The block can hold any steps, also an `if`:
+
+<!-- picture: process/flowchart-code-while -->
+```wombat
+diagram flowchart "Count the even numbers"
+start
+process "i = 1, count = 0"
+while "i <= n?" {
+  if "i mod 2 = 0?" {
+    process "count = count + 1"
+  }
+  process "i = i + 1"
+}
+display "Show count"
+end
+```
+
+![The question "i <= n?"; yes goes to the question "i mod 2 = 0?", whose yes adds 1 to count; both ways meet at i = i + 1, which goes back up to "i <= n?"; no goes to Show count and End](../img/process/flowchart-code-while.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY0xDsIwFEP3fwrrrzBQZiIGjsAJQvJLIrVJlaSNEOrdUSggJkv2s229vic9oh9iNU6nAr7EORQUJ5BFAsI83iRlplx0KjSlaCRnsIdCt4d50woHpur8IC04KYQz40mA75sxRotjgz4u8Jv59jfdoWMCVvoj2pHfkpWsz9OgH-Cri3UrMUmw9AI&name=process-flowchart-code-while)
+
+`repeat { … } until "Question?"` runs the block first and asks after it: no goes back to the start of the block, yes goes on. It runs once at least. `for "i from 1 to 10" { … }` draws the **loop limits**: `loop start` with its text above the block and `loop end` below it. The loop end shows the same text, or the one in `end="…"`.
+
+<!-- picture: process/flowchart-code-loops -->
+```wombat
+diagram flowchart "Guess, then print a table"
+start
+repeat {
+  manual input "Read a guess"
+} until "guess = secret?"
+display "Right!"
+for "i from 1 to 10" end="next i" {
+  display "Show i × 7"
+}
+end
+```
+
+![Read a guess, then "guess = secret?" with no back up to Read a guess and yes down to Right!; then the loop limits "i from 1 to 10" and "next i" around Show i × 7](../img/process/flowchart-code-loops.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=PY0xDsIwDEV3n-LjmYFOTIiRHU5giNtaSpMocVUQ4hwciIshOjC-4b0XTIYqE_qYl9so1cGnWVvbwkdNKNWSQ-ByjcrUXKpT1aLieBIwSZolwlKZHXxWCRAMvwDTC3Nyi-CVcUDTW1U_MgVrJcoDfLZh9A1TnyvY0Nc8oYNndDuGpnDgpHeH8Tr7a5cxLzB83tgzvUhToC8&name=process-flowchart-code-loops)
+
+### Names, notes and lines
+
+A step with a name can get a note, or a line from a store of data. The stores (`database`, `stored data`…) are not steps: they do not join the order, and they keep their own lines. An `if`, a `while` and a `for` take a name before the question: `if check "list[i] = x?" { … }`.
+
+<!-- picture: process/flowchart-code-names -->
+```wombat
+diagram flowchart "Find x in a list"
+start
+process "i = 1"
+database list "The list"
+while more "i <= n?" {
+  if check "list[i] = x?" {
+    display "Found at i"
+    end
+  }
+  process "i = i + 1"
+}
+display "Not found"
+end
+list -> check
+note "stops at the first match" on more
+```
+
+![The database The list beside the question about item i of the list, with an arrow into it; yes goes to Found at i and an End; a note on "i <= n?" says it stops at the first match](../img/process/flowchart-code-names.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY6xTgQxDAV7f8WT2xMFPXt0V1LRIQqTeInFbrKKje4Qun9HWU5I1G_Gnmzy3mXFvLRzKtIDfLKacYFVCBbzYPKQHrT1ltQdbJhwz5Ql5E1cdwj8XPSGn4stirV1HezDhPrI-CbAZqSi6QM8wBd7xYTLbQOy-bbIF_jUPmuGBIz3QWsm4ErAvwTDYWRc6U98aoF5yEzD2bvujr8_qbZQsEfbfNyOopite2CVSIXR6p5MPw&name=process-flowchart-code-names)
+
 ## Everything on one table
 
 | Written | What it is |
@@ -418,9 +560,5 @@ warning: the start never reaches "b": draw a line into it.
 ```
 
 And also: each box is declared once; nothing goes into a start; a decision has two ways out or more, with different answers; a warning for more than one start, for a box from which no way leads to an end, and for a connector with no partner.
-
-## Not drawn yet
-
-A flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves).
 
 Next: [BPMN](bpmn.md), for the processes of a business.

@@ -7,7 +7,7 @@
   const span = (c, s) => `<span class="t-${c}">${esc(s)}</span>`;
   // a line: the characters of a head and a body, with at least one dash, dot or angle (so a name like "ox" is not one)
   const ARROW = /^(?=[-.<>|*ox+=]*[-.<>])[-.<>|*ox+=]{2,}$/;
-  const SMALL = new Set(['on', 'of', 'below', 'above', 'left', 'right', 'same', 'over', 'else', 'and']);
+  const SMALL = new Set(['on', 'of', 'below', 'above', 'left', 'right', 'same', 'over', 'else', 'and', 'until']);
 
   // the tokens of one line: [{ c: class or '', s: text }]
   function tokens(line) {

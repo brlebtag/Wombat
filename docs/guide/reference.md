@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.47.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.48.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -295,6 +295,10 @@ The steps of an algorithm or a process ([the chapter](process/flowchart.md)). It
 | a lane | `lane Customer "The customer" { … }` (once there is a lane, every box goes in one) |
 | a comment | `note "i counts the turns." on add` |
 | a group, a style, the hints | as in `diagram free` |
+| written like code: a question, with its blocks | `if "x > 0?" { … } else if "x < 0?" { … } else { … }`, `if "Card?" yes="card" no="cash" { … }` |
+| a loop that asks first | `while "i <= n?" { … }` |
+| a loop that asks after | `repeat { … } until "Done?"` |
+| the limits of a loop | `for "i from 1 to n" { … }`, `for "i from 1 to n" end="next i" { … }` |
 
 **The words of the symbols:** `start`, `end`, `process`, `decision`, `data`, `document`, `documents`, `manual input`, `manual operation`, `display`, `predefined`, `preparation`, `delay`, `database`, `stored data`, `internal storage`, `direct access`, `loop start`, `loop end`, `connector`, `page`, `merge`, `or`, `junction`, `parallel`.
 
@@ -303,6 +307,8 @@ The steps of an algorithm or a process ([the chapter](process/flowchart.md)). It
 **Checks:** each box declared once, with its symbol; nothing into a start, nothing out of an end; a decision with two ways out or more, each with its answer, all different. Warnings: two ways out of a box that is not a decision, more than one start, a box the start never reaches, a box with no way to an end (the stores of data are not checked), a connector with no partner.
 
 **Lanes inside lanes:** `lane Shop { lane Desk { … } lane Office { … } }`; the boxes go in the inner lanes.
+
+**Written like code** ([the section](process/flowchart.md#written-like-code)): a file with an `if`, a `while`, a `repeat` or a `for`. The steps follow in the order of the code, each with an arrow from the step before; names are optional (Wombat names the others `step1`, `step2`…); an `end` inside a block stops that way; the `}` and the `else` or `until` after it go on one line. `if`, `while` and `for` take a name before their text (`if check "x?" { … }`). The stores of data and the lines `a -> b` stay as in the long form. The picture is the one of the long form, with the same boxes and lines.
 
 ## diagram bpmn
 

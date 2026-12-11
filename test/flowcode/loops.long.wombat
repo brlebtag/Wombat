@@ -1,0 +1,13 @@
+diagram flowchart "Guess, then print a table"
+start
+manual input guess "Read a guess"
+decision right "guess = secret?"
+display ok "Right!"
+loop start table "i from 1 to 10"
+display row "Show i × 7"
+loop end tableEnd "i from 1 to 10"
+end
+start -> guess -> right
+right -> guess weight=1 : no
+right -> ok : yes
+ok -> table -> row -> tableEnd -> end

@@ -1,0 +1,29 @@
+diagram flowchart
+# expect: flowchart-code.wombat:12:1 error: if needs its question in quotes: if "i <= n?" { … }
+# expect: flowchart-code.wombat:15:1 error: else goes right after the "}" of an if, on the same line:
+# expect: flowchart-code.wombat:18:1 error: write the steps of the block on the lines below "{": while
+# expect: flowchart-code.wombat:21:1 error: a repeat ends with its question, on the line of the "}":
+# expect: flowchart-code.wombat:22:9 error: if has no option "yse". Did you mean yes=? It accepts: yes,
+# expect: flowchart-code.wombat:25:1 error: for needs what it counts, in quotes: for "i from 1 to n"
+# expect: flowchart-code.wombat:27:1 error: only a lane, a group, if, else, while, repeat and for have
+# The mistakes of a flowchart written like code: a question missing, an else alone, a block on one line, a repeat
+# without until, a wrong option, a for without its text, a block on a step.
+start
+if {
+  process "a"
+}
+else {
+  process "b"
+}
+while "x?" { process "c" }
+repeat {
+  process "d"
+}
+if "q?" yse="ok" {
+  end
+}
+for {
+}
+process "e" {
+}
+end

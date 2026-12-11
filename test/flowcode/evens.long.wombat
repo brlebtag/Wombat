@@ -1,0 +1,17 @@
+diagram flowchart "Count the even numbers"
+start
+process init "i = 1, count = 0"
+decision more "i <= n?"
+decision even "i mod 2 = 0?"
+process inc "count = count + 1"
+process next "i = i + 1"
+display show "Show count"
+end
+start -> init -> more
+more -> even : yes
+even -> inc : yes
+inc -> next
+even -> next : no
+next -> more
+more -> show : no
+show -> end

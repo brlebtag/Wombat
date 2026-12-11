@@ -4,7 +4,9 @@
    symbol (process add "sum = sum + i"); the lines are arrows (a -> b -> c), and the answer of a decision goes
    after " : " (more -> add : yes). Lanes (lane Customer { … }) are drawn as the partitions of an activity. It goes
    down by default. The checks are a flowchart's: nothing into a start or out of an end, an answer on each exit
-   of a decision, every box reached from the start and able to reach an end. The shapes: js/flow/draw-flow.js. */
+   of a decision, every box reached from the start and able to reach an end. The shapes: js/flow/draw-flow.js.
+   A flowchart can also be written like code (if, else if, else, while, repeat … until, for): the steps follow in
+   order, with no names, and the reader makes the same boxes and lines as the long form (test/flowcode/). */
 (function (W) {
   'use strict';
   const { parseOp, isId, notName, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
@@ -21,12 +23,14 @@
   const WORDS = Object.keys(KINDS);
   const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
   const EDGE_OPTS = { style: 'style', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool', weight: 'number' };
-  const OTHER = ['lane', 'group', 'note', 'style', 'rank', 'place', 'align'];
+  const OTHER = ['lane', 'group', 'note', 'style', 'rank', 'place', 'align', 'if', 'while', 'repeat', 'for'];
   // the boxes that may have several ways out: a decision, parallel mode, the junctions (and a connector, which
   // only passes the flow on)
   const SPLITS = ['decision', 'parallel', 'or', 'junction', 'connector'];
   // the stores of data hold data, they are not steps: the flow need not reach them
   const STORES = ['database', 'stored data', 'internal storage', 'direct access'];
+  // the words of a flowchart written like code
+  const CODE = ['if', 'while', 'repeat', 'for'];
 
   function build(statements, ctx) {
     const m = ctx.model, err = ctx.error, warn = ctx.warn;
@@ -36,14 +40,135 @@
     let noteN = 0;
     const isLine = (st) => st.toks.some((t) => t.t === 'word' && parseOp(t.v));
 
-    function readBlock(list, parent, inLane) {
-      for (const st of list) {
+    // ---- written like code: if, else, while, repeat … until, for (the steps follow in the order of the code) ----
+    // A file with one of these words anywhere is "written like code": each step gets an arrow from the steps before
+    // it (pend: the ways still open, { id, label, weight }), names are optional, and an end closes its way. It only
+    // makes the boxes and lines the long form would, in the same order, so the picture is the same.
+    const hasCode = (list) => list.some((st) => { const t = st.toks[0]; return (t && t.t === 'word' && CODE.includes(t.v) && !st.elseOf) || (st.block && hasCode(st.block)); });
+    const code = hasCode(statements);
+    let autoN = 0;
+    const autoId = (base) => { let id = base; if (base === 'step') id = `step${++autoN}`; for (let k = 2; byId.has(id); k++) id = base === 'step' ? `step${++autoN}` : `${base}${k}`; return id; };
+    function join(pend, n, st) {
+      for (const p of pend) lines.push({ st: { line: st.line, col: st.col }, names: [{ v: p.id, col: st.col }, { v: n.id, col: st.col }], ops: [{ col: st.col }], label: p.label || '', look: {}, weight: p.weight, auto: true });
+    }
+    const steps0 = () => m.nodes.length;
+    const firstStep = (from) => m.nodes.slice(from).find((n) => n.flow && !STORES.includes(n.flow));
+    const wordOf = (st) => (st && st.toks[0] && st.toks[0].t === 'word' ? st.toks[0].v : null);
+
+    // if [name] "Question?" [yes="…"] [no="…"]: a decision. toks start after the word(s) if / else if
+    function readQuestion(st, toks, what, parent) {
+      let k = 0, idt = null;
+      if (toks[0] && toks[0].t === 'word' && isId(toks[0].v) && toks[1] && toks[1].t === 'string') { idt = toks[0]; k = 1; }
+      if (!toks[k] || toks[k].t !== 'string') { err(st.line, (toks[k] || st.toks[st.toks.length - 1] || st).col, `${what} needs its question in quotes: ${what} "i <= n?" { … }`); return null; }
+      const text = toks[k].v; k++;
+      for (const t of toks.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${what} "Question?" { … }`);
+      const o = readOptions(st, toks.slice(k), Object.assign({ yes: 'text', no: 'text' }, LOOK), ctx, what);
+      if (idt && byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return null; }
+      const id = idt ? idt.v : autoId('step');
+      const n = { id, label: text, shape: KINDS.decision, look: lookOf(o, ctx), parent, line: st.line, col: (idt || toks[k - 1]).col, declared: true, decl: m.nodes.length, flow: 'decision' };
+      m.nodes.push(n); byId.set(id, n);
+      return { n, yes: o.yes !== undefined ? o.yes : 'yes', no: o.no !== undefined ? o.no : 'no' };
+    }
+    const needBlock = (st, ex) => { if (st.block) return true; err(st.line, st.col, st.inline ? `write the steps of the block on the lines below "{": ${ex}` : `a block, on the lines below "{", holds its steps: ${ex}`); return false; };
+
+    // if … { } else if … { } else { }: returns [the index of the last statement read, the ways out]
+    function readIf(list, j, parent, inLane, pend) {
+      const st = list[j], skip = () => { let e = st; while (list[j + 1] && list[j + 1].elseOf === e && wordOf(list[j + 1]) === 'else') e = list[++j]; return [j, pend]; };
+      if (!needBlock(st, 'if "x > 0?" { … }')) return skip();
+      const q = readQuestion(st, st.toks.slice(1), 'if', parent);
+      if (!q) return skip();
+      join(pend, q.n, st);
+      let out = readBlock(st.block, parent, inLane, [{ id: q.n.id, label: q.yes, weight: 3 }]);
+      let no = [{ id: q.n.id, label: q.no }], prev = st;
+      while (list[j + 1] && list[j + 1].elseOf === prev && wordOf(list[j + 1]) === 'else') {
+        const e = list[++j];
+        if (!no.length) { err(e.line, e.col, 'an else comes once, after the last else if.'); continue; }
+        if (e.toks[1] && e.toks[1].t === 'word' && e.toks[1].v === 'if') {
+          const q2 = readQuestion(e, e.toks.slice(2), 'else if', parent);
+          if (!q2) break;
+          join(no, q2.n, e);
+          if (needBlock(e, '} else if "x < 0?" { … }')) out = out.concat(readBlock(e.block, parent, inLane, [{ id: q2.n.id, label: q2.yes, weight: 3 }]));
+          no = [{ id: q2.n.id, label: q2.no }];
+        } else {
+          for (const t of e.toks.slice(1)) err(e.line, t.col, `"${t.v || t.t}" is not expected after else. Write: } else { (or } else if "Question?" {)`);
+          if (needBlock(e, '} else { … }')) out = out.concat(readBlock(e.block, parent, inLane, no));
+          no = [];
+        }
+        prev = e;
+      }
+      return [j, out.concat(no)];
+    }
+
+    // while "Question?" { }: the question first, the block back to it, the no way out
+    function readWhile(st, parent, inLane, pend) {
+      if (!needBlock(st, 'while "i <= n?" { … }')) return pend;
+      const q = readQuestion(st, st.toks.slice(1), 'while', parent);
+      if (!q) return pend;
+      join(pend, q.n, st);
+      join(readBlock(st.block, parent, inLane, [{ id: q.n.id, label: q.yes, weight: 3 }]), q.n, st);
+      return [{ id: q.n.id, label: q.no }];
+    }
+
+    // repeat { } until "Question?": the block first, then the question; no goes back to the start of the block
+    function readRepeat(list, j, parent, inLane, pend) {
+      const st = list[j], u = list[j + 1];
+      for (const t of st.toks.slice(1)) err(st.line, t.col, `"${t.v || t.t}" is not expected after repeat. Write: repeat { … } and, after the block, } until "Done?"`);
+      if (!needBlock(st, 'repeat { … } until "Done?"')) return [j, pend];
+      const from = steps0();
+      const body = readBlock(st.block, parent, inLane, pend);
+      const first = firstStep(from);
+      if (!u || u.elseOf !== st || wordOf(u) !== 'until') { err(st.endLine || st.line, 1, 'a repeat ends with its question, on the line of the "}": } until "Done?"'); return [j, body]; }
+      const q = readQuestion(u, u.toks.slice(1), 'until', parent);
+      if (!q) return [j + 1, body];
+      if (u.block || u.inline) err(u.line, u.col, 'until ends the repeat: it has no block of its own.');
+      join(body, q.n, u);
+      if (first) join([{ id: q.n.id, label: q.no, weight: 1 }], first, u);
+      else err(st.line, st.col, 'a repeat needs a step in its block.');
+      return [j + 1, [{ id: q.n.id, label: q.yes, weight: 3 }]];
+    }
+
+    // for "i from 1 to n" { }: the limits of a loop, loop start above the block and loop end below it
+    function readFor(st, parent, inLane, pend) {
+      const t = st.toks;
+      if (!needBlock(st, 'for "i from 1 to n" { … }')) return pend;
+      let k = 1, idt = null;
+      if (t[1] && t[1].t === 'word' && isId(t[1].v) && t[2] && t[2].t === 'string') { idt = t[1]; k = 2; }
+      if (!t[k] || t[k].t !== 'string') { err(st.line, (t[k] || t[0]).col, 'for needs what it counts, in quotes: for "i from 1 to n" { … }'); return pend; }
+      const text = t[k].v; k++;
+      for (const x of t.slice(k)) if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: for "i from 1 to n" { … }`);
+      const o = readOptions(st, t.slice(k), Object.assign({ end: 'text' }, LOOK), ctx, 'a for');
+      if (idt && byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already declared (line ${byId.get(idt.v).line}). Use another name.`); return pend; }
+      const look = lookOf(o, ctx);
+      const a = { id: idt ? idt.v : autoId('step'), label: text, shape: KINDS['loop start'], look, parent, line: st.line, col: (idt || t[k - 1]).col, declared: true, decl: m.nodes.length, flow: 'loop start' };
+      m.nodes.push(a); byId.set(a.id, a);
+      join(pend, a, st);
+      const body = readBlock(st.block, parent, inLane, [{ id: a.id, label: '' }]);
+      const b = { id: autoId(`${a.id}_end`), label: o.end !== undefined ? o.end : text, shape: KINDS['loop end'], look, parent, line: st.endLine || st.line, col: 1, declared: true, decl: m.nodes.length, flow: 'loop end' };
+      m.nodes.push(b); byId.set(b.id, b);
+      join(body, b, st);
+      return [{ id: b.id, label: '' }];
+    }
+
+    function readBlock(list, parent, inLane, pend = []) {
+      for (let j = 0; j < list.length; j++) {
+        const st = list[j];
         const t0 = st.toks[0], w = t0 && t0.t === 'word' ? t0.v : null;
         if (!t0) { err(st.line, st.col, `a line cannot start with " : ". Write the line first: a -> b : ${st.label ? st.label.v : 'yes'}`); continue; }
+        if (code && (w === 'else' || w === 'until') && !isLine(st)) { err(st.line, st.col, w === 'else' ? 'else goes right after the "}" of an if, on the same line: } else {' : 'until goes right after the "}" of a repeat, on the same line: } until "Done?"'); continue; }
+        if (code && CODE.includes(w) && !isLine(st)) {
+          if (w === 'if') [j, pend] = readIf(list, j, parent, inLane, pend);
+          else if (w === 'while') pend = readWhile(st, parent, inLane, pend);
+          else if (w === 'repeat') [j, pend] = readRepeat(list, j, parent, inLane, pend);
+          else pend = readFor(st, parent, inLane, pend);
+          continue;
+        }
         if (isLine(st)) readLine(st);
-        else if (w && (KINDS[w] || TWO.includes(w))) readBox(st, parent);
+        else if (w && (KINDS[w] || TWO.includes(w))) {
+          const n = readBox(st, parent);
+          if (code && n && !STORES.includes(n.flow)) { join(pend, n, st); pend = n.flow === 'end' ? [] : [{ id: n.id, label: '' }]; }
+        }
         else if (w === 'lane') readLane(st, parent, inLane);
-        else if (w === 'group') readGroup(st, parent, inLane);
+        else if (w === 'group') pend = readGroup(st, parent, inLane, pend);
         else if (w === 'note') readNote(st, parent);
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the lanes and groups.'); else readStyle(st, ctx); }
         else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
@@ -52,8 +177,9 @@
           const near = w ? closest(w, WORDS.filter((x) => !x.includes(' ')).concat(OTHER)) : null;
           err(st.line, st.col, `"${t0.v || t0.t}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a flowchart, write a symbol (start, process, decision, data, document, display, end…) with its name, a line such as a -> b, or lane, group, note, style.`);
         }
-        if ((st.block || st.inline) && !['lane', 'group'].includes(w)) err(st.line, st.col, 'only a lane and a group have a { } block here.');
+        if ((st.block || st.inline) && !['lane', 'group'].includes(w)) err(st.line, st.col, code ? 'only a lane, a group, if, else, while, repeat and for have a { } block here.' : 'only a lane and a group have a { } block here.');
       }
+      return pend;
     }
 
     // start [name] ["Text"], process add "sum = sum + i", manual input readN "Read n" …
@@ -71,17 +197,18 @@
       const ex = `${word} ${word === 'start' || word === 'end' ? word : 'step'} "Text"`;
       let idt = st.toks[k], text = null;
       if (idt && idt.t === 'word' && isId(idt.v)) k++;
-      else if (word === 'start' || word === 'end') idt = null; // start alone, or start "Begin": the name is the word
+      else if (word === 'start' || word === 'end' || code) idt = null; // start alone, or start "Begin": the name is the word
       else { err(st.line, (idt || st.toks[k - 1]).col, idt && idt.t === 'word' ? notName(idt.v) : `${word === 'end' ? 'an' : 'a'} ${word} needs a name, for the lines to use: ${ex}`); return; }
       if (st.toks[k] && st.toks[k].t === 'string') { text = st.toks[k].v; k++; }
       for (const t of st.toks.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`);
       if (st.label) err(st.line, st.label.col - 2, `a box has no " : ". Put its text in quotes: ${word} ${idt ? idt.v : word} "${st.label.v}"`);
       const o = readOptions(st, st.toks.slice(k), LOOK, ctx, `a ${word}`);
-      const id = idt ? idt.v : word;
+      const id = idt ? idt.v : !code ? word : word === 'start' || word === 'end' ? autoId(word) : autoId('step');
       if (byId.has(id)) { err(st.line, (idt || st.toks[0]).col, `"${id}" is already declared (line ${byId.get(id).line}). ${idt ? 'Use another name.' : `Give each ${word} its own name: ${word} ${word}2 "${word === 'end' ? 'End' : 'Start'}"`}`); return; }
       const label = text !== null ? text : word === 'start' ? 'Start' : word === 'end' ? 'End' : ['or', 'junction', 'parallel', 'merge'].includes(word) ? '' : id;
       const n = { id, label, shape: KINDS[word], look: lookOf(o, ctx), parent, line: st.line, col: (idt || st.toks[0]).col, declared: true, decl: m.nodes.length, flow: word };
       m.nodes.push(n); byId.set(id, n);
+      return n;
     }
 
     function readLane(st, parent, inLane) {
@@ -100,18 +227,18 @@
       readBlock(st.block, g.id, true);
     }
 
-    function readGroup(st, parent, inLane) {
+    function readGroup(st, parent, inLane, pend) {
       const [, idt, ...rest] = st.toks;
-      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a group needs a name: group input "Input" { … }'); return; }
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a group needs a name: group input "Input" { … }'); return pend; }
       let label = idt.v, k = 0;
       if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
       for (const t of rest.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: group ${idt.v} "Label" { … }`);
       const o = readOptions(st, rest.slice(k), LOOK, ctx, 'a group');
-      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the group.`); return; }
+      if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the group.`); return pend; }
       const g = { id: idt.v, label, look: lookOf(o, ctx), parent, line: st.line, col: idt.col, isGroup: true, kind: 'group' };
       m.groups.push(g); byId.set(g.id, g);
-      if (!st.block) { err(st.line, st.col, `a group needs a block, on the lines below "{": group ${idt.v} "${label}" { … }`); return; }
-      readBlock(st.block, g.id, inLane);
+      if (!st.block) { err(st.line, st.col, `a group needs a block, on the lines below "{": group ${idt.v} "${label}" { … }`); return pend; }
+      return readBlock(st.block, g.id, inLane, pend);
     }
 
     // a comment: an open bracket, joined to its box by a dashed line
@@ -169,13 +296,15 @@
       else { const near = closest(t.v, boxes()); err(st.line, t.col, `"${t.v}" is not declared.${near ? ` Did you mean ${near}?` : ` Declare it first, with its symbol: process ${t.v} "Text"`}`); }
       return null;
     };
+    const lineOf = new Map(); // edge -> the line it came from
     for (const L of lines) {
       const ns = L.names.map((t) => ref(t, L.st));
       L.ops.forEach((op, k) => {
         const a = ns[k], b = ns[k + 1];
         if (!a || !b) return;
-        m.edges.push({ id: `e${m.edges.length + 1}`, src: a.id, dst: b.id, left: null, right: 'arrow', op: '->', label: k === L.ops.length - 1 ? L.label : '', srcLabel: '', dstLabel: '',
-          look: L.look, weight: L.weight === undefined ? 1 : L.weight, kind: 'flow', line: L.st.line, col: op.col });
+        const e = { id: `e${m.edges.length + 1}`, src: a.id, dst: b.id, left: null, right: 'arrow', op: '->', label: k === L.ops.length - 1 ? L.label : '', srcLabel: '', dstLabel: '',
+          look: L.look, weight: L.weight === undefined ? 1 : L.weight, kind: 'flow', line: L.st.line, col: op.col };
+        m.edges.push(e); lineOf.set(e, L);
       });
     }
     for (const { n, target, st } of notes) {
@@ -191,7 +320,7 @@
     const boxList = m.nodes.filter((n) => n.flow);
     const steps = boxList.filter((n) => !STORES.includes(n.flow));
     // the main path stays straight: the first way out of a decision weighs more (unless the line says weight=)
-    for (const n of boxList) if (n.flow === 'decision') { const e = outOf(n.id)[0]; const L = e && lines.find((x) => x.st.line === e.line); if (e && L && L.weight === undefined) e.weight = 3; }
+    for (const n of boxList) if (n.flow === 'decision') { const e = outOf(n.id)[0]; const L = e && lineOf.get(e); if (e && L && L.weight === undefined) e.weight = 3; }
     for (const n of boxList) {
       if (n.flow === 'start') for (const e of into(n.id)) err(e.line, e.col, `nothing goes into a start: ${n.id} is where the flowchart begins. Point the line to the step after it.`);
       if (n.flow === 'end') for (const e of outOf(n.id)) err(e.line, e.col, `nothing leaves an end: ${n.id} is where the flowchart stops. Start the line from the step before it.`);
@@ -244,5 +373,5 @@
     m.styles = ctx.styles;
   }
 
-  W.languages.flowchart = { build, words: Object.keys(KINDS).concat(['lane', 'group', 'note', 'style', 'rank', 'place', 'align']) };
+  W.languages.flowchart = { build, words: Object.keys(KINDS).concat(['lane', 'group', 'note', 'style', 'rank', 'place', 'align'], CODE) };
 })(globalThis.Wombat = globalThis.Wombat || {});

@@ -1,0 +1,10 @@
+diagram flowchart "Guess, then print a table"
+start
+repeat {
+  manual input "Read a guess"
+} until "guess = secret?"
+display "Right!"
+for "i from 1 to 10" {
+  display "Show i × 7"
+}
+end
