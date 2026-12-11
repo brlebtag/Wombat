@@ -147,6 +147,25 @@
       return { toks: guillemets(toks.slice(0, open)), inline };
     }
 
+    // the end of a line on the border of a group (js/layout/place.js moves it there): nothing is drawn
+    let borderN = 0;
+    const portPoint = new Map(); // "Web.http" -> the point on the border where its delegation starts (one per port)
+    function borderPoint(g, at, st, port) {
+      const key = port ? `${g.id}.${port.name}` : null;
+      if (key && portPoint.has(key)) return portPoint.get(key);
+      const n = { id: `${g.id}:border${++borderN}`, label: '', shape: 'borderPoint', look: {}, parent: g.id, line: st.line, col: st.col, declared: true, decl: m.nodes.length, border: at, umlKind: 'border', uml: { kind: 'border', kws: [], name: '', comps: [], ports: [] } };
+      if (key) { n.portOf = g.id; portPoint.set(key, n); }
+      m.nodes.push(n); byId.set(n.id, n);
+      return n;
+    }
+    // the lines from outside to a port that delegates go to the same point on the border
+    function samePortPoints() {
+      for (const e of m.edges) {
+        if (e.srcPort && portPoint.has(`${e.src}.${e.srcPort.name}`)) e.src = portPoint.get(`${e.src}.${e.srcPort.name}`).id;
+        if (e.dstPort && portPoint.has(`${e.dst}.${e.dstPort.name}`)) e.dst = portPoint.get(`${e.dst}.${e.dstPort.name}`).id;
+      }
+    }
+
     // a qualifier: Bank [account : Number] -- Person. The brackets hold " : ", which would cut the line: they are
     // taken out (with spaces, so the columns stay), and the line is read again
     function unqualify(st) {
@@ -590,12 +609,14 @@
         const rel = relationOf(op, a, b, st, col);
         if (!rel) return;
         if (a === b && rel !== 'association') { err(st.line, col, `${an(rel)} from ${a.id} to itself is not allowed.`); return; }
+        let inside = null; // a line between an element and the group that holds it: drawn to the border of the group
         if (rel !== 'anchor' && (ancestors(a).includes(b.id) || ancestors(b).includes(a.id))) {
           const [outer, inner] = ancestors(a).includes(b.id) ? [b, a] : [a, b];
-          err(st.line, col, rel === 'containment'
-            ? `${inner.id} is already inside ${outer.id} (its block): draw it inside the block or with +--, not both.`
-            : `${inner.id} is inside ${outer.id}: a line between them is not drawn yet. Join ${inner.id} to the elements around it instead.`);
-          return;
+          const port = outer === a ? A.port : B.port;
+          if (rel === 'containment') { err(st.line, col, `${inner.id} is already inside ${outer.id} (its block): draw it inside the block or with +--, not both.`); return; }
+          // a delegation (from a port of the component to a part inside it), or a dependency to the group
+          if (!port && rel !== 'dependency') { err(st.line, col, `${inner.id} is inside ${outer.id}: from inside, only a dependency (..>) goes to the border of ${outer.id}${KINDS[kindOf(outer)] && kindOf(outer) === 'component' ? `, or a delegation from one of its ports: ${outer.id}.port --> ${inner.id} <<delegate>>` : ''}.`); return; }
+          inside = { outer, at: outer === a ? 'first' : 'last', port };
         }
         const src = endTexts(x.before, st), dst = endTexts(x.after, st);
         const last = k === ops.length - 1;
@@ -613,6 +634,7 @@
         const asm = rel === 'association' && !op.left && !op.right && label && assembly(a, b, label);
         if (asm) { makeAssembly(e, asm, st, col); return; }
         if (o.class !== undefined) { if (!assocClass(e, o.class, st, col)) return; }
+        if (inside) { const bp = borderPoint(inside.outer, inside.at, st, inside.port); if (inside.at === 'first') e.src = bp.id; else e.dst = bp.id; }
         // an information flow: the items it carries beside a small black triangle in the middle of the line
         if (rel === 'dependency' && kws.includes('flow')) e.flowMark = true;
         for (const q of L.quals || []) {
@@ -702,6 +724,7 @@
     readBlock(statements, null, null);
     for (const L of lines) makeEdges(L);
     makeGenSets();
+    samePortPoints();
     for (const { n, st, ends } of nary) {
       for (const x of ends) {
         const r = resolve({ v: x.v, col: x.col }, st);

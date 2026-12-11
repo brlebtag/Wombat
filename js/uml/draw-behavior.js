@@ -225,8 +225,16 @@
   W.groupKinds['uml-partition'] = {
     pad(g) {
       g.L = linesOf(g, lookOf(g));
-      const all = (g.uml.lanes || [g]).map((x) => linesOf(x, lookOf(x)));
-      g.head = across(g) ? Math.max(...all.map((L) => L.w)) + 20 : Math.max(...all.map((L) => L.h)) + 14;
+      // the size of a row of headers: the largest name on that row; a header spans its rows (nested lanes)
+      const sizeAt = (lv) => {
+        const row = g.uml.all ? g.uml.all.filter((x) => x.uml.level === lv) : g.uml.lanes || [g];
+        const all = row.map((x) => linesOf(x, lookOf(x)));
+        return across(g) ? Math.max(...all.map((L) => L.w)) + 20 : Math.max(...all.map((L) => L.h)) + 14;
+      };
+      const lv = g.uml.level || 0;
+      g.head = 0;
+      for (let k = 0; k < (g.uml.rows || 1); k++) g.head += sizeAt(lv + k);
+      if (g.uml.kids) return across(g) ? { top: 0, bottom: 0, left: g.head, right: 0 } : { top: g.head, bottom: 0, left: 0, right: 0 }; // its partitions fill it
       return across(g) ? { top: 14, bottom: 14, left: g.head + 14, right: 14 } : { top: g.head + 14, bottom: 14, left: 14, right: 14 };
     },
     minW: (g) => (across(g) ? g.head + 40 : g.L.w + 28),

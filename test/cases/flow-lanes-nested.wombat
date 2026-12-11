@@ -1,0 +1,14 @@
+diagram flowchart "A refund"
+lane Shop {
+  lane Desk {
+    start
+    process ask "Ask for the receipt"
+  }
+  lane Office {
+    process refund "Refund"
+  }
+}
+lane Customer {
+  end
+}
+start -> ask -> refund -> end

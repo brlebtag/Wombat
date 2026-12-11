@@ -164,7 +164,7 @@ billing ..> base <<merge>>
 
 A package with nothing inside is a folder with its name in the middle. A package with a block holds what is inside it, and its name goes on the tab. A `model` has a small triangle.
 
-**The lines:** `..>` with `<<import>>` (public), `<<access>>` (private), `<<merge>>` or `<<use>>`; `+--` for a member drawn outside its owner. A line to a package with contents stops at its border.
+**The lines:** `..>` with `<<import>>` (public), `<<access>>` (private), `<<merge>>` or `<<use>>`; `+--` for a member drawn outside its owner. A line to a package with contents stops at its border. A dependency from an element to the package that holds it is drawn to the package's border, from inside: `Order ..> sales <<use>>`, with Order inside sales.
 
 **Checks:** `<<import>>` and `<<access>>` go from a package; `<<merge>>` joins two packages; packages are not joined by associations; an element is inside its package's block or joined with `+--`, not both.
 
@@ -195,6 +195,8 @@ A component is a box with the component icon. Inside its block:
 - `provides IOrders`: an interface it offers, drawn as a ball on a short line;
 - `requires IPayments`: an interface it needs, drawn as a cup;
 - `port http : HTTP`: a small square on its border. A line can start at a port: `Web.http -- Proxy`.
+
+**Delegation:** a port passes what comes in to a part inside the component, the one that does the work: `Web.http --> Search <<delegate>>`, with Search in the block of Web. The arrow goes from the port, on the border, down to the part. A line from outside to the same port meets it at the same square: `Browser --> Web.http`.
 
 **An assembly** joins a component that requires an interface to one that provides it: `Web -- Orders : IOrders` is drawn as the ball inside the cup. Wombat checks that one end requires the interface and the other provides it.
 
@@ -230,7 +232,7 @@ A `node`, a `device` and an execution `environment` are 3D boxes; an `artifact` 
 
 ## Not drawn yet
 
-The lines of an association class, delegation from the port of a component to a part inside it, and a line from an element to the group that holds it. Wombat says so with an error, and what to write for now.
+The lines of an association class (its own lines, to other classes). Wombat says so with an error, and what to write for now.
 
 
 Next: [UML: what a system does](05-uml-behavior.md), the use cases, activities and state machines.

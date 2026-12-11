@@ -1,0 +1,8 @@
+diagram uml package "Sales"
+package sales {
+  class Order
+  class Invoice
+}
+class Report
+Order ..> sales <<use>>
+Report ..> Invoice

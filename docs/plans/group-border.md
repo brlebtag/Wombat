@@ -62,4 +62,14 @@ Both stages fit in one version (0.21.0), if the prototype gives no surprise.
 
 ## How it turned out
 
-(Written when the stage is done.)
+Version 0.21.0, both stages in one.
+
+- **The engine** got one new mark on a box, `edge: 'first'` or `'last'`. In the network simplex, every other box of its group (and every group inside it) is at or below a `first` box, at or above a `last` one. The two rules were enough: the prototype gave no line through a box and no crossing, down and right. The border point needed no column of its own.
+- **The border point** is an invisible box (`borderPoint`, 2×2). After the layout, `onBorder` in `js/layout/place.js` moves it onto the nearer border of its group across the layers, and the end of each of its lines with it; a line that does not reach it straight gets one bend, so it still leaves the border straight.
+- **State machines:** `Active -> Fetching` starts at the top border of Active, `Saving -> Active` ends at its bottom border (going right: left and right). Entry and exit points are `first` and `last` boxes themselves, so they sit on the border. Diagrams of before with entry or exit points would move them onto the border; none of the examples or cases had one, so no picture changed.
+- **Delegation:** `Web.http --> Search <<delegate>>` gives one border point per port, shared with the lines from outside to the same port (`Browser --> Web.http`): one square, one name. Only a dependency (`..>`) or a delegation from a port goes from inside to the border; an association to the package that holds the class stays an error.
+- **Nested bands:** partitions in partitions and lanes in lanes, as the BPMN pool does: a band with bands inside has no padding of its own, its header runs across them, and a band with none inside takes the rows of headers its neighbors take with theirs, each row as large as its largest name. A node beside the inner bands is an error ("put it in one of them"). A subject inside a subject only lost its error.
+- **Left out:** the lines of an association class, as the plan recommended. It stays an error.
+- **Not done from the plan:** the warning for an entry or exit point that no line uses.
+
+No picture of before changed.

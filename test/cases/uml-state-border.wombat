@@ -1,0 +1,23 @@
+diagram uml state "A download"
+initial
+state Idle
+state Active {
+  entrypoint resume
+  initial
+  state Fetching
+  state Saving
+  exitpoint failed
+  initial -> Fetching
+  Fetching -> Saving : got all
+  Saving -> failed : disk full
+  resume -> Saving
+}
+state Error
+final
+initial -> Idle
+Idle -> Active : start
+Idle -> resume : resume
+Active -> Fetching : retry
+Saving -> Active : done
+failed -> Error
+Error -> final

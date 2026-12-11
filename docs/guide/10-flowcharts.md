@@ -96,7 +96,7 @@ fail -> done
 
 ## Lanes: who does each step
 
-A flowchart of several people (a "cross-functional" flowchart) puts the steps of each one in a **lane**: `lane Customer { … }`. The lanes are side by side, in the order of the code, and every box is in one of them.
+A flowchart of several people (a "cross-functional" flowchart) puts the steps of each one in a **lane**: `lane Customer { … }`. The lanes are side by side, in the order of the code, and every box is in one of them. A lane can hold lanes (`lane Shop { lane Desk { … } lane Office { … } }`): its name goes across them, and its boxes go in them.
 
 <!-- picture: flow-lanes -->
 ```wombat
@@ -260,7 +260,7 @@ note "The customer has 7 days to answer." on wait
 
 ## Not drawn yet
 
-In a flowchart: lanes inside lanes, and a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves). In BPMN: a sub-process drawn open with its steps inside, transactions, conversations and choreographies, and the names of pools turned sideways (Wombat writes them across, in a strip at the left).
+In a flowchart: a flowchart written like code (`if`, `else` and `while` blocks that become the shapes by themselves). In BPMN: a sub-process drawn open with its steps inside, transactions, conversations and choreographies, and the names of pools turned sideways (Wombat writes them across, in a strip at the left).
 
 ## Next
 

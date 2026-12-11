@@ -113,8 +113,7 @@
       if (byId.has(id)) { err(st.line, st.col, `"${id}" is already declared (line ${byId.get(id).line}). Use another name.`); return; }
       // where each element may be
       if (dk === 'usecase' && kind === 'actor' && owner) { err(st.line, st.col, `an actor is outside the subject: it uses the system, it is not part of it. Declare ${id} before or after the block of ${owner.id}.`); return; }
-      if (dk === 'usecase' && kind === 'subject' && owner) { err(st.line, st.col, 'a subject inside a subject is not drawn yet. Declare it at the top level.'); return; }
-      if (dk === 'activity' && kind === 'partition' && owner) { err(st.line, st.col, 'a partition inside a partition is not drawn yet. Declare the partitions at the top level.'); return; }
+      if (dk === 'activity' && kind === 'partition' && owner && owner.umlKind !== 'partition') { err(st.line, st.col, `a partition is at the top level, or inside another partition, not inside ${an(owner.umlKind)}.`); return; }
       if (kind === 'region' && !(owner && owner.umlKind === 'state')) { err(st.line, st.col, 'a region goes inside a state: state Active { region a { … } region b { … } }'); return; }
       const shown = type ? `${label || name} : ${type}` : label !== null ? label : E.pseudo || kind === 'region' ? '' : name;
       const u = { kind, kws: stereo, name: shown, bold: kind === 'subject' || o.icon === 'off', comps: [], acts: [], points: [], call: !!E.call, deep: !!E.deep, exit: !!E.exit, sub: !!type };
@@ -137,6 +136,8 @@
       const el = group
         ? { id, label: shown, look, parent, line: st.line, col: st.col, isGroup: true, kind: E.group, umlKind: kind, uml: u }
         : { id, label: shown, shape: kind === 'actor' && o.icon === 'off' ? 'classifier' : E.shape, look, parent, line: st.line, col: st.col, declared: true, decl: m.nodes.length, umlKind: kind, uml: u };
+      // an entry point on the border of its state, where the flow comes in (the first layer); an exit point where it leaves
+      if ((kind === 'entrypoint' || kind === 'exitpoint') && owner && owner.umlKind === 'state') el.border = kind === 'entrypoint' ? 'first' : 'last';
       add(el);
       if (kind === 'partition') lanes.push(id);
       if (st.inline && kind === 'state') { // the activities of a state on one line: state Packing { do / pack() }
@@ -276,7 +277,7 @@
         if (a.isGroup || b.isGroup) {
           const g = a.isGroup ? a : b;
           if (dk !== 'state' || g.umlKind !== 'state') { err(st.line, col, `${g.id} is ${say(kindOf(g))}: a line joins two ${dk === 'usecase' ? 'actors or use cases' : 'nodes'}, not a group.`); return; }
-          if (ancestors(a).includes(b.id) || ancestors(b).includes(a.id)) { err(st.line, col, `a transition between ${a.id} and a state inside it is not drawn yet. Use the initial state of the block: initial -> …`); return; }
+          // a transition from the border of a composite state to a state inside it, or from inside to its border
         }
         let label = last && st.label ? st.label.v : '';
         if (dk === 'usecase') return useCaseLine(a, b, op, st, col, x, stereo, o, label);
@@ -295,6 +296,8 @@
           if (!transitionOK(a, b, label, st, col)) return;
         }
         const e = edgeOf(a, b, op, st, col, { label, look: lookOf(o, ctx), guard: !!guard || /\[.*\]/.test(label), rel: dk === 'activity' ? 'flow' : 'transition' });
+        if (ancestors(b).includes(a.id)) e.src = borderPoint(a, 'first', st).id;
+        else if (ancestors(a).includes(b.id)) e.dst = borderPoint(b, 'last', st).id;
         const pin = (el, dirn) => el.uml && el.uml.ports && el.uml.ports.find((q) => q.dir === dirn);
         const named = (t, dirn) => { const p = pinOf.get(t); if (p && p.dir !== dirn) { err(st.line, t.col, `"${t.v}" is an ${p.dir === 'in' ? 'input' : 'output'} pin: a flow ${dirn === 'in' ? 'comes into an input pin' : 'leaves from an output pin'}.`); return null; } return p; };
         const ta = items.filter((y) => !y.op)[k].tok, tb = items.filter((y) => !y.op)[k + 1].tok;
@@ -305,6 +308,14 @@
         if (pb || pin(b, 'in')) e.dstPort = pb || pin(b, 'in');
         m.edges.push(e);
       });
+    }
+
+    // the end of a line on the border of a group (js/layout/place.js moves it there): nothing is drawn
+    let borderN = 0;
+    function borderPoint(g, at, st) {
+      const n = { id: `${g.id}:border${++borderN}`, label: '', shape: 'borderPoint', look: {}, parent: g.id, line: st.line, col: st.col, declared: true, decl: m.nodes.length, border: at, umlKind: 'border', uml: { kind: 'border', kws: [], name: '', comps: [], acts: [] } };
+      add(n);
+      return n;
     }
 
     function edgeOf(a, b, op, st, col, more) {
@@ -454,7 +465,18 @@
       lanes.push(...g.uml.regions.map((r) => r.id));
     }
     const parts = m.groups.filter((g) => g.umlKind === 'partition');
-    for (const g of parts) g.uml.lanes = parts; // the partitions share one size of header
+    for (const g of parts) {
+      g.uml.lanes = parts.filter((x) => x.parent === g.parent); // the partitions side by side share one size of header
+      g.uml.kids = parts.filter((x) => x.parent === g.id).length; // partitions inside: the header runs over them
+    }
+    {
+      // the rows of headers: a partition with none inside spans the rows its neighbors take with theirs
+      const level = (g) => { let l = 0, p = g.parent; while (p && parts.some((x) => x.id === p)) { l++; p = parts.find((x) => x.id === p).parent; } return l; };
+      const D = Math.max(0, ...parts.map(level)) + 1;
+      for (const g of parts) Object.assign(g.uml, { level: level(g), rows: g.uml.kids ? 1 : D - level(g), all: parts });
+    }
+    // a partition with partitions inside holds its nodes in them
+    for (const n of m.nodes) { const p = n.parent && byId.get(n.parent); if (p && p.umlKind === 'partition' && p.uml.kids && n.umlKind !== 'note') err(n.line, n.col, `${n.id} is in ${p.id}, which has partitions inside: put it in one of them (${parts.filter((x) => x.parent === p.id).map((x) => x.id).join(', ')}).`); }
     m.lanes = lanes;
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => m.nodes.map((n) => n.id));
     m.styles = ctx.styles;

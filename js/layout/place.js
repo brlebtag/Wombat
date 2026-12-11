@@ -84,7 +84,7 @@
       else n.box.h = Math.max(n.box.h, qs.length * 20 + 16 * (qs.length - 1));
     }
     for (const g of model.groups) g.layoutDir = dir;
-    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(n.onePort || (W.shapes[n.shape] && W.shapes[n.shape].onePort)), portW: n.portW || 0 }));
+    const nodes = model.nodes.filter((n) => !n.onEdge).map((n) => ({ id: n.id, w: n.box.w, h: n.box.h, parent: n.parent || null, onePort: !!(n.onePort || (W.shapes[n.shape] && W.shapes[n.shape].onePort)), portW: n.portW || 0, edge: n.border || null }));
     const clusters = model.groups.map((g) => {
       const lw = Math.ceil(T.width(g.label, { size: 12, bold: true }));
       g.tw = lw;
@@ -150,6 +150,7 @@
       }
     }
     qualify(qualOf, R, G0.dir === 'right');
+    onBorder(model, R, G0.dir === 'right');
     // the points in the order of the code, cut at the outline of the two boxes (or at the border of a group)
     for (const e of model.edges) {
       const r = R.edges[e.id]; if (!r) continue;
@@ -256,13 +257,17 @@
     for (const e of m.edges) {
       const r = R.edges[e.id]; if (!r) continue;
       const pts = r.points;
-      for (const [port, i, j, id] of [[e.srcPort, 0, 1, e.src], [e.dstPort, pts.length - 1, pts.length - 2, e.dst]]) {
+      for (const [port, i, j, id0] of [[e.srcPort, 0, 1, e.src], [e.dstPort, pts.length - 1, pts.length - 2, e.dst]]) {
         if (!port) continue;
+        // a port on the border, shared by a line from outside and its delegation inside: one square, one name
+        const id = (byId.get(id0) && byId.get(id0).portOf) || id0;
+        const again = used.has(`${id}.${port.name}`) && byId.get(id0) && byId.get(id0).portOf;
         used.add(`${id}.${port.name}`);
         const P = pts[i], Q = pts[j];
         const dx = Math.sign(Math.round(Q[0] - P[0])), dy = Math.sign(Math.round(Q[1] - P[1])); // out of the box
-        sq(P[0], P[1], id, port.name, port.line);
         pts[i] = [P[0] + dx * 5, P[1] + dy * 5];
+        if (again) continue;
+        sq(P[0], P[1], id, port.name, port.line);
         const txt = port.label, tw = Math.ceil(T.width(txt, { size: END_SIZE })) + 2;
         const b = dx === 0 ? { x: P[0] + 8, y: P[1] + dy * 13 - 7, w: tw, h: 14 } : { x: dx > 0 ? P[0] + 8 : P[0] - 8 - tw, y: P[1] - 21, w: tw, h: 14 };
         named.push(Object.assign({ edge: e.id, txt, port: true, line: port.line, px: P[0], vert: dx === 0 }, b));
@@ -303,6 +308,36 @@
       });
     }
     return named;
+  }
+
+  // a point on the border of a group (n.border: 'first' or 'last'): laid out in the first or last layer of its group,
+  // it moves onto the border of the group there (the nearer of the two borders across the layers), and the ends of
+  // its lines move with it. An entry point of a state, the port of a delegation, the end of a line to the group
+  function onBorder(m, R, across) {
+    for (const n of m.nodes) {
+      if (!n.border || !R.nodes[n.id] || !R.clusters[n.parent]) continue;
+      const b = R.nodes[n.id], C = R.clusters[n.parent];
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      let nx = cx, ny = cy;
+      if (across) nx = Math.abs(cx - C.x) <= Math.abs(C.x + C.w - cx) ? C.x : C.x + C.w;
+      else ny = Math.abs(cy - C.y) <= Math.abs(C.y + C.h - cy) ? C.y : C.y + C.h;
+      R.nodes[n.id] = { x: nx - b.w / 2, y: ny - b.h / 2, w: b.w, h: b.h };
+      for (const e of m.edges) {
+        if (e.src !== n.id && e.dst !== n.id) continue;
+        const r = R.edges[e.id]; if (!r || r.points.length < 2) continue;
+        const p = r.points, last = p.length - 1;
+        const d0 = Math.hypot(p[0][0] - cx, p[0][1] - cy), d1 = Math.hypot(p[last][0] - cx, p[last][1] - cy);
+        const i = e.src === e.dst ? -1 : d0 <= d1 ? 0 : last;
+        if (i < 0) continue;
+        // the end slides along the line to the border (the line runs across the layers there)
+        p[i] = across ? [nx, p[i][1]] : [p[i][0], ny];
+        const j = i === 0 ? 1 : last - 1;
+        if (across ? Math.abs(p[j][1] - p[i][1]) < 0.05 : Math.abs(p[j][0] - p[i][0]) < 0.05) continue;
+        // not straight: a bend, so the line still leaves the border straight
+        const mid = across ? [p[j][0], p[i][1]] : [p[i][0], p[j][1]];
+        if (i === 0) p.splice(1, 0, mid); else p.splice(last, 0, mid);
+      }
+    }
   }
 
   // UML's qualifier: a small box on the border of a class, where its association leaves (Bank [account] -- Person).

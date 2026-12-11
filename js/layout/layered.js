@@ -2,10 +2,11 @@
    in a layer (network simplex), order each layer to cut crossings, give the x (network simplex again, as Graphviz
    dot does), and route the lines with horizontal and vertical pieces only. Ties follow the order of the code.
 
-   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort, portW }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
+   Input  G = { dir: 'down'|'right', nodes: [{ id, w, h, parent, onePort, portW, edge }], clusters: [{ id, parent, pad: {top,bottom,left,right}, minW }],
                 edges: [{ id, u, v, weight, label: {w,h}|null, bus, kind, endU, endV, portAt }],   (u is meant above v)
                 (portAt: { nodeId: offset }, a fixed place for the line's end on that box's side, from the middle of the
-                side; portW: the part of its side a box spreads its other lines on, and the box does not grow for them)
+                side; portW: the part of its side a box spreads its other lines on, and the box does not grow for them;
+                edge: 'first' or 'last', a box in the first or last layer of its group: a point on its border)
                 hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] },
                 lanes: [cid…] }   (lanes: top-level groups that run the whole height, in this order: UML's partitions)
    Output { nodes: {id: {x,y,w,h}}, clusters: {id: {x,y,w,h}}, edges: {id: {points, label: {x,y,w,h}|null, loop}},
@@ -24,7 +25,7 @@ function layered(G, opt = {}) {
 
   // ---- the working graph (layout space: ranks go down) ----
   const nodes = new Map();
-  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [], onePort: !!n.onePort, portW: n.portW || 0 }); });
+  G.nodes.forEach((n, i) => { const [w, h] = T(n.w, n.h); nodes.set(n.id, { id: n.id, w, h, parent: n.parent || null, decl: i, loops: [], onePort: !!n.onePort, portW: n.portW || 0, edge: n.edge || null }); });
   const clusters = new Map();
   for (const c of G.clusters) {
     const p = c.pad;
@@ -135,6 +136,13 @@ function layered(G, opt = {}) {
       nsE.push({ v: 0, w: t, minlen: 0, weight: 0 }, { v: t, w: b, minlen: 0, weight: 0 });
       for (const k of c.nodes) nsE.push({ v: t, w: idx.get(k), minlen: 0, weight: pull }, { v: idx.get(k), w: b, minlen: 0, weight: pull });
       for (const k of c.kids) nsE.push({ v: t, w: top.get(k), minlen: 0, weight: pull }, { v: bot.get(k), w: b, minlen: 0, weight: pull });
+      // a box in the first (or last) layer of its group: a point on the border, nothing between it and the border
+      for (const k of c.nodes) {
+        const x = nodes.get(k).edge;
+        if (!x) continue;
+        for (const o of c.nodes) if (o !== k && !nodes.get(o).edge && idx.get(o) !== idx.get(k)) nsE.push(x === 'first' ? { v: idx.get(k), w: idx.get(o), minlen: 0, weight: 0 } : { v: idx.get(o), w: idx.get(k), minlen: 0, weight: 0 });
+        for (const kid of c.kids) nsE.push(x === 'first' ? { v: idx.get(k), w: top.get(kid), minlen: 0, weight: 0 } : { v: bot.get(kid), w: idx.get(k), minlen: 0, weight: 0 });
+      }
     }
     // stacking: when the lines between two parts of the same group (a group or a box) all go one way,
     // the second part starts below the end of the first one, so layers of a design read as layers

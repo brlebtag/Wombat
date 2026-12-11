@@ -1,0 +1,7 @@
+diagram flowchart "Wrong"
+# expect: flow-lanes-nested.wombat:4:3 error: declare the lanes at the top level, or inside another lane,
+group g {
+  lane L {
+    start
+  }
+}

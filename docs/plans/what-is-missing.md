@@ -184,3 +184,7 @@ No picture of before changed.
 - **Several pins on one side:** `in=order,card`, and a flow names its pin after a dot, `card -> pay.card`. Two names of pins side by side on one border: the left one goes to the left of its pin.
 
 No picture of before changed.
+
+### Stage 6: lines at the border of a group (0.21.0)
+
+In [its own plan](group-border.md#how-it-turned-out): transitions into and out of a composite state, entry and exit points on the border, delegation from a port, a dependency to the group that holds an element, and partitions, lanes and subjects inside each other. The lines of an association class are left out. No picture of before changed.

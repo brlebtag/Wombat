@@ -1,0 +1,9 @@
+diagram uml activity "Wrong"
+# expect: uml-partitions-nested.wombat:4:3 error: a is in Shop, which has partitions inside: put it in
+partition Shop {
+  action a "A"
+  partition Sales {
+    action b "B"
+  }
+}
+a -> b

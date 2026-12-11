@@ -1,0 +1,11 @@
+diagram uml component "A web shop"
+component Web {
+  port http
+  port admin
+  component Search
+  component Cart
+}
+component Browser
+Browser --> Web.http
+Web.http --> Search <<delegate>>
+Web.admin --> Cart <<delegate>>

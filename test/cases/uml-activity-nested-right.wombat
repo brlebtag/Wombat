@@ -1,0 +1,15 @@
+diagram uml activity "An order" direction=right
+partition Shop {
+  partition Sales {
+    initial
+    action take "Take the order"
+  }
+  partition Stock {
+    action pick "Pick the goods"
+  }
+}
+partition Customer {
+  action pay "Pay"
+  final
+}
+initial -> take -> pick -> pay -> final

@@ -87,13 +87,14 @@
     function readLane(st, parent, inLane) {
       const [, idt, ...rest] = st.toks;
       if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, st.col, 'a lane needs a name: lane Customer { … }'); return; }
-      if (parent) { err(st.line, st.col, inLane ? 'a lane inside a lane is not drawn yet. Declare the lanes at the top level.' : 'declare the lanes at the top level, outside the groups.'); return; }
+      // a lane is at the top level, or inside a lane (a lane of its own, under the name of the outer one)
+      if (parent && (!inLane || !byId.get(parent) || byId.get(parent).kind !== 'uml-partition')) { err(st.line, st.col, inLane ? 'a lane inside a lane goes right in its block, not inside a group.' : 'declare the lanes at the top level, or inside another lane, outside the groups.'); return; }
       let label = idt.v, k = 0;
       if (rest[0] && rest[0].t === 'string') { label = rest[0].v; k = 1; }
       for (const t of rest.slice(k)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: lane ${idt.v} "Label" { … }`);
       const o = readOptions(st, rest.slice(k), LOOK, ctx, 'a lane');
       if (byId.has(idt.v)) { err(st.line, idt.col, `"${idt.v}" is already used (line ${byId.get(idt.v).line}). Use another name for the lane.`); return; }
-      const g = { id: idt.v, label, look: lookOf(o, ctx), parent: null, line: st.line, col: idt.col, isGroup: true, kind: 'uml-partition', umlKind: 'partition', uml: {} };
+      const g = { id: idt.v, label, look: lookOf(o, ctx), parent: parent || null, line: st.line, col: idt.col, isGroup: true, kind: 'uml-partition', umlKind: 'partition', uml: {} };
       m.groups.push(g); byId.set(g.id, g); lanes.push(g);
       if (!st.block) { err(st.line, st.col, `a lane needs a block, on the lines below "{": lane ${idt.v} { … }`); return; }
       readBlock(st.block, g.id, true);
@@ -225,7 +226,17 @@
       for (const n of steps) if (!got.has(n.id) && (!starts.length || reach(starts.map((s) => s.id), false).has(n.id))) warn(n.line, n.col, `from "${n.id}", no way leads to an end: a loop with no way out, or a line missing.`);
     }
     if (lanes.length) {
-      for (const g of lanes) g.uml.lanes = lanes; // the lanes share one size of header
+      for (const g of lanes) {
+        g.uml.lanes = lanes.filter((x) => x.parent === g.parent); // the lanes side by side share one size of header
+        g.uml.kids = lanes.filter((x) => x.parent === g.id).length; // lanes inside: its name runs over them
+      }
+      {
+      // the rows of headers: a partition with none inside spans the rows its neighbors take with theirs
+      const level = (g) => { let l = 0, p = g.parent; while (p && lanes.some((x) => x.id === p)) { l++; p = lanes.find((x) => x.id === p).parent; } return l; };
+      const D = Math.max(0, ...lanes.map(level)) + 1;
+      for (const g of lanes) Object.assign(g.uml, { level: level(g), rows: g.uml.kids ? 1 : D - level(g), all: lanes });
+      }
+      for (const n of m.nodes) { const p = n.parent && byId.get(n.parent); if (p && p.uml && p.uml.kids && n.flow) err(n.line, n.col, `${n.id} is in the lane ${p.id}, which has lanes inside: put it in one of them (${lanes.filter((x) => x.parent === p.id).map((x) => x.id).join(', ')}).`); }
       for (const n of m.nodes) if (!n.parent && n.flow) err(n.line, n.col, `${n.id} is outside the lanes: put it inside one of them (${lanes.map((g) => g.id).join(', ')}).`);
       m.lanes = lanes.map((g) => g.id);
     }

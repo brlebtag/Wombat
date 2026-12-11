@@ -1,0 +1,6 @@
+diagram uml class "Wrong"
+# expect: border.wombat:6:7 error: Order is inside sales: from inside, only a dependency (..>) goes to
+package sales {
+  class Order
+}
+Order -- sales

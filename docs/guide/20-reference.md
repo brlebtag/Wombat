@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.20.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.21.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -138,6 +138,8 @@ The five structure diagrams share one language ([the chapter](04-uml-structure.m
 | `A +-- B` | containment (A owns B) | packages, classes |
 | `A -- B : I` | assembly, when one requires I and the other provides it | components |
 | `Web.http -- X` | a line from a port | components |
+| `Web.http --> Search <<delegate>>` | delegation: from a port to a part inside the component, from the border | components |
+| `Order ..> sales <<use>>` | a dependency from an element to the package (or group) that holds it, to its border | all |
 | `A "1" -- "0..* +role {ordered}" B` | multiplicity and role at the ends | associations |
 | `A -- B class=C` | association class | classes |
 | `Bank [account : Number] -- Person`, `A -- [id] Bank` | a qualifier: a box on the side of the class, where the line leaves | associations |
@@ -146,7 +148,7 @@ The five structure diagrams share one language ([the chapter](04-uml-structure.m
 
 **Checks:** one diamond per line; the whole of a composition is `1` or `0..1`; no generalization in a circle; a realization points to an interface or a component; a class implements an interface with `..|>`; a multiplicity is well formed (`1`, `*`, `0..1`, `1..*`, `2..5`); an enumeration lists names; the directions of parameters are `in`, `out`, `inout`, `return`; a dependency keyword is on a dashed line; `<<import>>` and `<<access>>` go from a package, `<<merge>>` joins packages, `<<deploy>>` goes from an artifact to a node, `<<manifest>>` from an artifact; packages are not joined by associations; links between objects have no multiplicity; a node holds nodes and artifacts, not components; an assembly joins a component that requires the interface to one that provides it. An element that belongs to another kind of diagram is a warning; a class with an abstract operation that is not `abstract class` is a warning.
 
-**Not drawn yet:** the lines of an association class, delegation into a component, a line from an element to the group that holds it.
+**Not drawn yet:** the lines of an association class.
 
 ## diagram uml usecase, activity, state
 
@@ -169,7 +171,7 @@ The three behavior diagrams ([the chapter](05-uml-behavior.md)). Every name is d
 
 **Checks:** use case: an association joins an actor and a use case; `<<include>>` and `<<extend>>` join two use cases with a dashed arrow; `at=` names a point of the extended use case; actors are outside the subject. Activity: nothing into an initial node, nothing out of a final node; every flow out of a decision has a guard, at most one `[else]`; one flow into a decision, a fork; one flow out of a merge, a join; with partitions, every node is in one. State: nothing into an initial state, and its line has no trigger and no guard; nothing out of a final state or a terminate; no trigger and no guard out of a fork or into a join; one initial state and one history of each kind per block; with regions, every state is in a region.
 
-**Not drawn yet:** entry and exit points on the border, a line from a state to a state inside it, partitions in partitions.
+**Inside and on the border:** a line between a composite state and a state inside it goes from its border (`Active -> Fetching`, `Saving -> Active`); entry and exit points are drawn on the border of their state; a partition can hold partitions, and a subject a subject.
 
 ## diagram uml sequence, communication
 
@@ -280,7 +282,7 @@ The steps of an algorithm or a process ([the chapter](10-flowcharts.md)). It goe
 
 **Checks:** each box declared once, with its symbol; nothing into a start, nothing out of an end; a decision with two ways out or more, each with its answer, all different. Warnings: two ways out of a box that is not a decision, more than one start, a box the start never reaches, a box with no way to an end (the stores of data are not checked), a connector with no partner.
 
-**Not drawn yet:** lanes inside lanes.
+**Lanes inside lanes:** `lane Shop { lane Desk { … } lane Office { … } }`; the boxes go in the inner lanes.
 
 ## diagram bpmn
 

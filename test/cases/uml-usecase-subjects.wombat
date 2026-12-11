@@ -1,0 +1,10 @@
+diagram uml usecase "Shop"
+actor buyer "Buyer"
+subject shop "Web shop" {
+  usecase browse "Browse"
+  subject pay "Payments" {
+    usecase card "Pay by card"
+  }
+}
+buyer -- browse
+buyer -- card

@@ -42,7 +42,7 @@ Clerk --|> Customer
 
 - **`actor`** is a stick figure (`icon=off` draws a box with «actor» instead). An actor is a person or another system that uses this one.
 - **`usecase`** is an ellipse: something an actor does with the system. Its block lists its **extension points**: `point payment "after the cart is confirmed"`.
-- **`subject`** is the system: a rectangle around its use cases. Actors stay outside it.
+- **`subject`** is the system: a rectangle around its use cases. Actors stay outside it. A subject can hold another subject, a part of the system: `subject shop { subject pay "Payments" { … } }`.
 
 **The lines:**
 
@@ -132,6 +132,8 @@ pay -> mail -> final
 
 **Partitions** are lanes: `partition Bank { … }`. They run the whole height of the picture (rows, with `direction=right`), side by side, in the order of the code. When there are partitions, every node is in one.
 
+A partition can hold partitions: `partition Shop { partition Sales { … } partition Stock { … } }`. Its name goes across the top of its partitions (at the left, with `direction=right`), and its nodes go in them, not beside them.
+
 **What Wombat checks:** nothing comes into an initial node and nothing leaves a final node; every flow out of a decision has a guard, and only one is `[else]`; a decision has one flow in and a merge one flow out; a fork has one flow in and a join one flow out.
 
 ## State machine diagrams
@@ -181,6 +183,10 @@ state Active {
 }
 ```
 
+**A line between a composite state and a state inside it** goes from its border: `Active -> Fetching : retry` starts at the top border of Active (a transition that leaves the state and comes back in), and `Saving -> Active : done` ends at its bottom border.
+
+**Entry and exit points** go in the block of their state, and are drawn on its border: `entrypoint resume` on the top border (where the lines come in), `exitpoint failed`, a circle with an X, on the bottom border. A line from outside goes to the entry point, and the entry point goes on to a state inside: `Idle -> resume`, `resume -> Saving`.
+
 **A transition** is an arrow, with UML's `trigger [guard] / effect` after ` : `: `Open -> Paid : pay(amount) [amount = total] / sendReceipt()`. A transition from a state to itself is a small loop.
 
 **The pseudostates:**
@@ -192,17 +198,13 @@ state Active {
 | `choice c` | a diamond |
 | `junction j` | a small black dot |
 | `fork f`, `join j` | a thick bar |
-| `entrypoint e`, `exitpoint x` | a small circle (with an X for the exit) |
+| `entrypoint e`, `exitpoint x` | a small circle on the border of its state (with an X for the exit) |
 
 `initial`, `final`, `terminate`, `history` and `deephistory` need no name: in a line, `initial` is the initial state of the block the line is written in. The others need a name, for the lines to use.
 
 **A submachine** is a state that runs another machine: `state Pay : PaymentMachine`.
 
 **What Wombat checks:** nothing comes into an initial state, and the line out of it has no trigger and no guard; nothing leaves a final state or a terminate; the lines out of a fork and into a join have no trigger and no guard; a guard is closed with `]`; a block has one initial state and one history of each kind; in a state with regions, every state is in a region.
-
-## Not drawn yet
-
-Entry and exit points on the border of their state (they are drawn as small circles, inside), a line from a state to a state inside it, and partitions inside partitions.
 
 
 Next: [UML: who talks to whom](06-uml-interactions.md), the sequence and communication diagrams.

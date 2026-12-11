@@ -184,6 +184,8 @@
     return S && S.solid ? S.solid(n, b) : [b];
   }
 
+  // the end of a line on the border of a group (js/layout/place.js, onBorder): nothing is drawn
+  shapes.borderPoint = { box: () => ({ w: 2, h: 2, lines: [] }), render: () => '', solid: () => [] };
   W.shapes = shapes;
   W.draw = { COLORS, paint, text, label, textBox, sizeOf, drawNode, clip, solid, esc, f1, quarter, K };
 })(globalThis.Wombat = globalThis.Wombat || {});
