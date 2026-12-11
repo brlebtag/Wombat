@@ -51,3 +51,14 @@ Built on 10/12/2026.
 - **The guide:** a section "Side by side: --sheet" in [checking a diagram](../guide/03-checking.md), a line in the versions of [talking](../guide/08-talking.md), the reference, the glossary, the help of the command line, the skill and the README.
 
 **Not done yet:** a picture of a sheet in the guide (the pictures of the guide come from its examples; a sheet would need a new mark), and the button on the page.
+
+## How it turned out: 2, the expected messages (0.10.0)
+
+Built on 10/12/2026.
+
+- **`npm run test:expect -- test/cases/errors/x.wombat`** (`tools/expect.js`) writes the `# expect:` lines of a case from what Wombat says now. It puts them where they were (or on line 2, after the diagram line; on line 1 when there is none). It names the file the way `test/regress.js` does, and it counts the lines it adds, so the line numbers are those of the file as written.
+- **It prints every message:** `+` for a new one, `-` for one that went away, and nothing for the rest. The old line numbers are moved by as many lines as the expect lines grew or shrank, so a message that only moved down is not shown as new.
+- **When a case fails,** `npm test` now ends with the command that writes its lines: `if the messages of now are right: npm run test:expect -- test/cases/errors/x.wombat`.
+- **Checked on the 20 cases that have expect lines:** the tool put them back in the same places, with the same line numbers, and found every message the same. Only the length of the lines changed (they are cut at the first space after 90 letters), and the 79 tests passed with them. The cases in git keep their old lines; there is no reason to change them.
+
+The danger is the one of `npm run test:update`: accepting a wrong message. So the tool prints them all, and the reference says to read them before the commit.

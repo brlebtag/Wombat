@@ -6,6 +6,7 @@
    The examples may not give warnings; a case may, when it says so in a line "# expect: …".
    The cases of test/cases/errors/ say what they expect on lines "# expect: …" (the start of an error or warning
    message, with file:line:col). Every message must be expected, and every expected message must come.
+   npm run test:expect -- <file> writes those lines from what Wombat says now (tools/expect.js).
    test/commands.txt runs the real command line (--info, --at, --diff…) and compares what it prints with
    test/ref/commands/<name>.txt; a command that writes into test/out/ (-o test/out/x.svg) has its file compared too.
 
@@ -61,7 +62,7 @@ for (const f of normal.filter(pick)) {
   const msgs = r.errors.concat(r.warnings).map(W.formatDiag);
   const want = [...read(f).matchAll(/^# expect: (.+)$/gm)].map((m) => m[1].trim());
   const odd = msgs.filter((g) => !want.some((w) => g.startsWith(w))).concat(want.filter((w) => !msgs.some((g) => g.startsWith(w))).map((w) => `expected: ${w}`));
-  if (odd.length || r.errors.length) { fail(name, odd.join('\n')); continue; }
+  if (odd.length || r.errors.length) { fail(name, odd.join('\n') + (odd.length ? `\nif the messages of now are right: npm run test:expect -- ${rel}` : '')); continue; }
   // the PNG at scale 1, by its md5: the same file, the same pixels
   const png = crypto.createHash('md5').update(W.toPNG(r.svg)).digest('hex');
   const json = JSON.stringify(Object.assign({}, r.stats, { png }), null, 1) + '\n';
@@ -87,8 +88,9 @@ for (const f of errors.filter(pick)) {
   const got = r.errors.concat(r.warnings).map(W.formatDiag);
   const missing = want.filter((w) => !got.some((g) => g.startsWith(w)));
   const extra = got.filter((g) => !want.some((w) => g.startsWith(w)));
-  if (!want.length) fail(name, 'the case says nothing it expects: add a line "# expect: file:line:col error: …"');
-  else if (missing.length || extra.length) fail(name, [...missing.map((m) => `expected: ${m}`), ...extra.map((m) => `not expected: ${m}`)].join('\n'));
+  const rel = path.relative(ROOT, f).split(path.sep).join('/');
+  if (!want.length) fail(name, `the case says nothing it expects: npm run test:expect -- ${rel} writes the lines "# expect: …" from what Wombat says now`);
+  else if (missing.length || extra.length) fail(name, [...missing.map((m) => `expected: ${m}`), ...extra.map((m) => `not expected: ${m}`)].join('\n') + `\nif the messages of now are right: npm run test:expect -- ${rel}`);
   else pass(name);
 }
 
