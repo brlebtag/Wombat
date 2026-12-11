@@ -1,0 +1,25 @@
+diagram uml sequence "Bad" frame=off
+# expect: uml-sequence-more.wombat:11:10 error: write the selector inside the brackets: c[1] : Type
+# expect: uml-sequence-more.wombat:12:1 error: a gate is on the frame of the diagram, and this one has frame=off. R
+# expect: uml-sequence-more.wombat:13:7 error: a gate is on the frame of the diagram, and this one has frame=off. R
+# expect: uml-sequence-more.wombat:14:1 error: delay= is for a message between two lifelines that arrives later; a 
+# expect: uml-sequence-more.wombat:16:1 error: delay=0: the rows the message takes, a whole number from 1 to 20.
+# expect: uml-sequence-more.wombat:17:3 error: a message goes from a lifeline, or to one: "[ -> ]" has neither.
+# expect: uml-sequence-more.wombat:24:3 error: this call already returns in the parts of the alt (line 20): one ret
+lifeline a : A
+lifeline b : B
+lifeline c[] : C
+[ -> a : go()
+a ->> ] : done
+a -> b delay=2 : x() {
+}
+a ->> b delay=0 : y
+[ -> ]
+a -> b : get() {
+  alt [x] {
+    return 1
+  } else {
+    return 2
+  }
+  return 3
+}

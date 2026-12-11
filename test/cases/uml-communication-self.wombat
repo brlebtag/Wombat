@@ -1,0 +1,11 @@
+diagram uml communication "Checkout"
+actor user : Customer
+object cart : Cart
+object stock : Stock
+user -- cart
+cart -- cart
+cart -- stock
+1 user -> cart : checkout()
+1.1 cart -> cart : total()
+1.2 cart -> stock : reserve(items)
+1.3 cart ->> cart : clear()

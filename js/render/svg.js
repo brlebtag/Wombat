@@ -72,6 +72,12 @@
         `<path d="M${x},${y + 22} H${f1(tx - 8)} L${f1(tx)},${y + 14} V${y}" fill="none" stroke="${COLORS.ink}" stroke-width="1.2"/>` +
         text(x + 8, y + 15, kind, { size: 12, bold: true, fill: COLORS.text }) + (name ? text(x + 8 + kw + 4, y + 15, name, { size: 12, fill: COLORS.text }) : '');
     }
+    // a gate of a sequence diagram: the end of its message is on the frame (left or right)
+    if (model.frame) for (const r of Object.values(R.edges)) if (r.gate) {
+      const fx = r.gate === 'left' ? 8 - ox : Wd - 8 - ox, xs = r.points.map((p) => p[0]);
+      const k = xs.indexOf(r.gate === 'left' ? Math.min(...xs) : Math.max(...xs));
+      r.points[k] = [Math.round(fx * 10) / 10, r.points[k][1]];
+    }
     let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}">`;
     s += `<style>text{font-family:${T.FAMILY.replace(/'/g, '&apos;')};font-kerning:none;white-space:pre}</style>`;
     s += `<rect width="${Wd}" height="${Ht}" fill="${COLORS.back}"/>`;

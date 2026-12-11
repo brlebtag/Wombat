@@ -164,3 +164,14 @@ As planned, in `js/db/db.js` and `js/db/draw-db.js`:
 - **`--time`** goes with `--check` only (an error says so, and a command test checks it). The `run` of Wombat measures the time only when asked, so the pictures stay the same byte for byte.
 
 No picture of before changed. The shop of the guide got a section, "Schemas, checks and views", with its picture.
+
+### Stage 4: small things in sequence and communication diagrams (0.19.0)
+
+- **Messages that take time:** `a ->> b delay=2 : m` (from 1 to 20 rows of 36 pixels). The text goes above the start of the slanted line, and the check of "a text on a line" leaves the slanted line out: it crosses the rows it passes, as UML draws it. Not on a create, a lost or found message, a message to itself or a call with a block (an error says so).
+- **Gates:** `[ -> a : m()` and `a ->> ] : m`, as PlantUML writes them. The layout leaves room, and the drawing puts the end of the line on the side of the frame. A call through a gate may have a block, and its `return` goes back to the frame. With `frame=off`, an error.
+- **A lifeline that is a part:** uml-diagrams.org follows the grammar of UML, `name[selector] : Type ref Interaction`. So `lifeline store[2] : Store` (the selector) and `… ref StoreInside` (its inside, drawn in another diagram, as a second line of the head). Drawing the parts inside the head is left out.
+- **A `return` in each part of an `alt`:** each part keeps its own return; a return after such an `alt` is an error. The activation ends at the last one.
+- **A link to itself** in a communication diagram: `a -- a`, the small loop of the layout, with the messages beside it.
+- **`--to-communication`:** an object for each lifeline (a selector is left out: the name of a communication object has no brackets), a link for each pair that talks, the messages numbered as they nest, the guards of `alt`, `opt` and `break`, `*` for a loop. Returns are left out; gates, lost and found messages too, with a warning. It does not write over a file, and checks what it wrote.
+
+No picture of before changed.

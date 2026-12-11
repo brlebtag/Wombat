@@ -9,6 +9,8 @@
   const { noComment, guillemets, stereos, an } = W.uml.util;
   const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
   const LINE_LOOK = { style: 'style', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
+  const MSG_OPTS = Object.assign({ delay: 'number' }, LINE_LOOK);
+  const ROW = 36; // the height of a row, for a message that takes time (delay=)
   const OPS = { '->': 'sync', '->>': 'async' };
   const FRAGS = ['alt', 'opt', 'loop', 'par', 'break', 'critical', 'neg', 'assert', 'strict', 'seq', 'ignore', 'consider'];
   const GUARDED = ['alt', 'opt', 'loop', 'break', 'critical'];
@@ -40,18 +42,30 @@
     function readPart(st, kind) {
       const toks = guillemets(st.toks.slice(1));
       const after = typeAfter(st, ctx); // the type after " : ", and what follows it (<<keywords>>, options)
-      let i = 0, name = null, type = after.type, text = null;
+      let i = 0, name = null, type = after.type, text = null, selector = null, ref = null;
       if (toks[0] && toks[0].t === 'word') {
         if (toks[0].v.startsWith(':')) type = toks[0].v.slice(1);
-        else name = toks[0].v;
+        else {
+          name = toks[0].v;
+          // a part chosen among many: engine[2] : Engine (the selector in brackets)
+          const sel = /^([^[\]]+)\[([^\]]*)\]$/.exec(name);
+          if (sel) { name = sel[1]; selector = sel[2]; if (!selector) { err(st.line, toks[0].col, `write the selector inside the brackets: ${name}[1] : Type`); return; } }
+        }
         i = 1;
       }
       if (toks[i] && toks[i].t === 'string') { text = toks[i].v; i++; }
       const stereo = [];
       const rest = toks.slice(i).concat(after.toks);
-      for (const x of rest) {
+      for (let j = 0; j < rest.length; j++) {
+        const x = rest[j];
+        // its inside, drawn in another diagram: lifeline engine : Engine ref EngineStart
+        if (x.t === 'word' && x.v === 'ref' && kind === 'lifeline') {
+          const nx = rest[j + 1];
+          if (!nx || nx.t !== 'word') { err(st.line, x.col, `write the name of the interaction after ref: lifeline ${name || 'x'} : ${type || 'Type'} ref Inside`); return; }
+          ref = nx.v; j++; continue;
+        }
         if (x.t === 'stereo') stereo.push(...stereos(x.v));
-        else if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: ${kind} web : WebShop`);
+        else if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: ${kind} web : WebShop${kind === 'lifeline' ? ' (a part: lifeline engine[2] : Engine; its inside: … ref EngineStart)' : ''}`);
       }
       const o = readOptions(st, rest, LOOK, ctx, an(kind));
       if (!name && !type) { err(st.line, st.col, `${an(kind)} needs a name, a type or both: ${kind} web : WebShop (or ${kind} :WebShop)`); return; }
@@ -60,8 +74,9 @@
       const id = name || `:${type}`;
       if (parts.has(id)) { err(st.line, st.col, `"${id}" is already declared (line ${parts.get(id).line}). Use another name.`); return; }
       if (st.block || st.inline) err(st.line, st.col, `${an(kind)} has no block. The messages go on lines of their own: a -> b : call()`);
-      const shown = text !== null ? text : name ? (type ? `${name} : ${type}` : name) : `:${type}`;
-      const g = { id, label: shown, kind: 'uml-lifeline', isGroup: true, look: lookOf(o, ctx), parent: null, line: st.line, col: st.col, umlKind: kind, uml: { kind, kws: stereo, name: shown }, seq: {} };
+      const nm = name && selector !== null ? `${name}[${selector}]` : name;
+      const shown = (text !== null ? text : nm ? (type ? `${nm} : ${type}` : nm) : `:${type}`) + (ref ? `\nref ${ref}` : '');
+      const g = { id, label: shown, kind: 'uml-lifeline', isGroup: true, look: lookOf(o, ctx), parent: null, line: st.line, col: st.col, umlKind: kind, uml: { kind, kws: stereo, name: shown }, seq: {}, decl: { name: nm, type, kind } };
       m.groups.push(g);
       parts.set(id, g);
     }
@@ -81,7 +96,7 @@
     };
 
     // the events of a block, in order: messages, returns, destructions, fragments, refs, notes
-    function readEvents(list, call, frag, top) {
+    function readEvents(list, call, frag, top, piece) {
       const out = [];
       for (let k = 0; k < list.length; k++) {
         const st = list[k], t0 = st.toks[0];
@@ -96,10 +111,14 @@
         if (w === 'return') {
           if (!call) { err(st.line, st.col, '"return" answers a call: write it in the block of the call, a -> b : get() { … return value }'); continue; }
           if (call.kind !== 'sync') { err(st.line, st.col, `an asynchronous message (->>) has no answer. Use a call (->) to have one: ${call.from.id} -> ${call.to.id} : …`); continue; }
-          if (call.returned) { err(st.line, st.col, `this call already returns (line ${call.returned}): one return per call.`); continue; }
+          // in a part of an alt, each part may answer the call with its own return
+          const key = piece && piece.call === call ? piece : call;
+          if (key.returned || (key !== call && call.returned && !call.byParts)) { err(st.line, st.col, `this call already returns (line ${key.returned || call.returned}): one return per call${key === call ? ' (or one in each part of an alt)' : ''}.`); continue; }
+          if (key === call && call.byParts) { err(st.line, st.col, `this call already returns in the parts of the alt (line ${call.byParts}): one return per call.`); continue; }
           if (k < list.length - 1) err(list[k + 1].line, list[k + 1].col, 'the return ends the call: nothing comes after it in the block. Move this line after the "}".');
           if (st.block || st.inline) err(st.line, st.col, 'a return has no block.');
-          call.returned = st.line;
+          key.returned = st.line;
+          if (key !== call) call.byParts = call.byParts || st.line;
           const value = noComment(st.raw).trim().replace(/^return\b\s*/, '');
           const e = edge(call.to, call.from, st, st.col, value, { dashed: true, right: 'arrow', op: 'return' });
           out.push({ t: 'return', e, call });
@@ -135,6 +154,7 @@
       const create = toks[0].t === 'word' && toks[0].v === 'create';
       if (create) toks = toks.slice(1);
       const [a, op, b] = toks;
+      if (a && b && a.t === 'word' && b.t === 'word' && op && OPS[op.v] && (a.v === '[' || b.v === ']')) return readGate(st, toks, call, frag);
       if (!a || !op || !b || op.t !== 'word' || !OPS[op.v] || a.t !== 'word' || b.t !== 'word') {
         const bad = toks.find((t) => t.t === 'word' && /^[-.<>|*ox+=]{2,}$/.test(t.v));
         if (bad) err(st.line, bad.col, `"${bad.v}" is not a message of a sequence diagram. Write a -> b : call() (a call, it waits), a ->> b : signal (it does not wait), and "return value" in the block of a call.`);
@@ -149,7 +169,7 @@
         if (x.t === 'stereo') stereo.push(...stereos(x.v));
         else if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Put the text of the message after " : ": ${a.v} ${op.v} ${b.v} : text`);
       }
-      const o = readOptions(st, toks.slice(3), LINE_LOOK, ctx, 'a message');
+      const o = readOptions(st, toks.slice(3), MSG_OPTS, ctx, 'a message');
       const lost = b.v === '*', found = a.v === '*';
       if (lost && found) { err(st.line, op.col, 'a message goes from a lifeline, or to one: "* ->> *" has neither.'); return null; }
       if ((lost || found) && (create || st.block)) { err(st.line, op.col, `a ${lost ? 'lost' : 'found'} message has no ${create ? 'create' : 'block'}.`); return null; }
@@ -162,6 +182,31 @@
       const e = edge(from, to, st, op.col, label, { op: op.v, right: kind === 'sync' && !create ? 'arrowFilled' : 'arrow', dashed: create, stereo: stereo.join(', '), look: lookOf(o, ctx) });
       e.text = [e.stereo ? `«${e.stereo}»` : '', label].filter(Boolean).join(' ');
       const ev = { t: 'msg', kind, from, to, create, lost, found, e, st, frag };
+      if (o.delay !== undefined) {
+        const bad = create ? 'a create' : lost || found ? `a ${lost ? 'lost' : 'found'} message` : A === B ? 'a message to itself' : st.block ? 'a call with a block' : null;
+        if (bad) err(st.line, st.col, `delay= is for a message between two lifelines that arrives later; ${bad} cannot take time. Remove delay=.`);
+        else if (!(o.delay >= 1 && o.delay <= 20 && Number.isInteger(o.delay))) err(st.line, st.col, `delay=${o.delay}: the rows the message takes, a whole number from 1 to 20.`);
+        else ev.delay = o.delay;
+      }
+      if (st.inline) err(st.line, st.inline.col, 'write the messages of the block on the lines below "{", one per line.');
+      if (st.block) ev.block = readEvents(st.block, ev, frag);
+      return ev;
+    }
+
+    // a gate, a message from outside the frame or out of it: [ -> a : start()   a ->> ] : done
+    function readGate(st, toks, call, frag) {
+      const [a, op, b] = toks;
+      if (a.v === '[' && b.v === ']') { err(st.line, op.col, 'a message goes from a lifeline, or to one: "[ -> ]" has neither.'); return null; }
+      if (m.frame !== 'sd') { err(st.line, (a.v === '[' ? a : b).col, 'a gate is on the frame of the diagram, and this one has frame=off. Remove frame=off, or send the message to a lifeline.'); return null; }
+      const into = a.v === '[';
+      for (const x of toks.slice(3)) if (x.t !== 'option') err(st.line, x.col, `"${x.v || x.t}" is not expected here. Write: ${into ? '[ -> a : start()' : 'a ->> ] : done'}`);
+      const o = readOptions(st, toks.slice(3), LINE_LOOK, ctx, 'a message');
+      const p = part(into ? b : a, st);
+      if (!p) return null;
+      if (!into && st.block) { err(st.line, op.col, 'a message out of the frame has no block: its answer comes from outside.'); return null; }
+      const kind = OPS[op.v], label = st.label ? st.label.v : '';
+      const e = edge(p, p, st, op.col, label, { op: op.v, right: kind === 'sync' ? 'arrowFilled' : 'arrow', look: lookOf(o, ctx) });
+      const ev = { t: 'msg', kind, from: p, to: p, gate: into ? 'in' : 'out', e, st, frag };
       if (st.inline) err(st.line, st.inline.col, 'write the messages of the block on the lines below "{", one per line.');
       if (st.block) ev.block = readEvents(st.block, ev, frag);
       return ev;
@@ -192,7 +237,9 @@
       m.groups.push(g);
       const f = { t: 'frag', op, g, min, max, names, operands: [], last: k, ok: true };
       if (!st.block) { err(st.line, st.col, `${an(op)} needs a block: ${op}${GUARDED.includes(op) ? ' [condition]' : ''} { … }`); f.ok = false; return f; }
-      f.operands.push({ guard, events: readEvents(st.block, call, g), line: st.line });
+      const own = () => (op === 'alt' && call ? { call } : undefined); // the parts of an alt each keep their own return
+      let first = own();
+      f.operands.push({ guard, events: readEvents(st.block, call, g, false, first), line: st.line });
       let j = k;
       while (list[j + 1] && list[j + 1].elseOf === list[j] && list[j + 1].toks[0] && ['else', 'and'].includes(list[j + 1].toks[0].v)) {
         const nx = list[j + 1], w2 = nx.toks[0].v;
@@ -200,7 +247,8 @@
         if (w2 === 'and' && op !== 'par') err(nx.line, nx.col, `"and" is for par.${op === 'alt' ? ' In alt, write: } else [condition] {' : ''}`);
         const gd = guardOf(nx.toks.slice(1), nx);
         if (!nx.block) err(nx.line, nx.col, `write the block of this ${w2}: } ${w2} { …`);
-        f.operands.push({ guard: gd, events: readEvents(nx.block || [], call, g), line: nx.line });
+        first = own();
+        f.operands.push({ guard: gd, events: readEvents(nx.block || [], call, g, false, first), line: nx.line });
         j++;
       }
       f.last = j;
@@ -251,13 +299,13 @@
           if (!used.has(p.id)) used.set(p.id, line);
         };
         if (ev.t === 'msg') {
-          touch(ev.lost ? ev.from : ev.found ? null : ev.from, ev.st.line);
+          touch(ev.lost || ev.gate === 'out' ? ev.from : ev.found || ev.gate === 'in' ? null : ev.from, ev.st.line);
           if (ev.create) {
             if (created.has(ev.to.id)) err(ev.st.line, ev.e.col, `${ev.to.id} is already created (line ${created.get(ev.to.id)}).`);
             else if (used.has(ev.to.id)) err(ev.st.line, ev.e.col, `${ev.to.id} is used at line ${used.get(ev.to.id)}, before it is created here. Move the create up.`);
             created.set(ev.to.id, ev.st.line);
             used.set(ev.to.id, ev.st.line);
-          } else touch(ev.lost ? null : ev.to, ev.st.line);
+          } else touch(ev.lost || ev.gate === 'out' ? null : ev.to, ev.st.line);
           if (ev.block) walk(ev.block);
         } else if (ev.t === 'return') touch(ev.call.from, ev.e.line);
         else if (ev.t === 'destroy') { touch(ev.p, ev.st.line); destroyed.set(ev.p.id, ev.st.line); }
@@ -322,11 +370,14 @@
       for (const o of f.operands) inner(o.events);
       return w;
     };
+    let lead0 = 0; // room left of the first lifeline, for a gate into it
     const scan = (list) => {
       for (const ev of list) {
         if (ev.t === 'msg' || ev.t === 'return') {
           const L = labelSize(ev.e), a = ix.get(ev.e.src), b = ix.get(ev.e.dst);
-          if (ev.lost || ev.found) right[a] = Math.max(right[a], Math.max(84, L.w + 24));
+          if (ev.gate === 'out') right[a] = Math.max(right[a], Math.max(84, L.w + 24));
+          else if (ev.gate === 'in') { if (a === 0) lead0 = Math.max(lead0, L.w + 24); else needs(0, a, L.w + 34); }
+          else if (ev.lost || ev.found) right[a] = Math.max(right[a], Math.max(84, L.w + 24));
           else if (a === b) right[a] = Math.max(right[a], 44 + L.w + 10);
           else needs(a, b, L.w + 34);
           if (ev.create) needs(a, b, L.w + 34 + heads[b].w / 2);
@@ -364,7 +415,7 @@
     const extend = (x0, x1) => { for (const f of open) { f.lo = Math.min(f.lo, x0); f.hi = Math.max(f.hi, x1); } };
     const touch = (...is) => { for (const f of open) for (const i of is) { f.first = Math.min(f.first, i); extend(x[i] - 16, x[i] + 16); } };
     const edgeX = (i, side) => { const s = acts[i]; if (!s.length) return x[i]; const lv = s.length - 1; return x[i] + lv * 5 + side * 5; };
-    let y = H + 22;
+    let y = H + 22, later = 0;
     const label = (e, x0, x1, yA) => {
       const L = labelSize(e);
       if (!L.w) return null;
@@ -382,7 +433,14 @@
           const e = ev.e, a = ix.get(e.src), b = ix.get(e.dst), L = labelSize(e);
           touch(a, b);
           const yA = y + (L.h ? L.h + 7 : 8);
-          if (ev.lost || ev.found) {
+          if (ev.gate) { // from the frame (its left side) or to it (its right side): js/render/svg.js puts the end on the frame
+            const i = a, x0 = ev.gate === 'out' ? edgeX(i, 1) : x[0] - heads[0].w / 2 - 20 - lead0, x1 = ev.gate === 'out' ? x[n - 1] + Math.max(heads[n - 1].w / 2, right[n - 1]) + 20 : edgeX(i, -1);
+            if (ev.block) acts[i].push({ y0: yA });
+            const lab = L.w ? (ev.gate === 'out' ? { x: Math.round(x0 + 10), y: Math.round(yA - 5 - L.h), w: L.w, h: L.h } : { x: Math.round(x1 - 10 - L.w), y: Math.round(yA - 5 - L.h), w: L.w, h: L.h }) : null;
+            put(e, [[x0, yA], [x1, yA]], lab);
+            R.edges[e.id].gate = ev.gate === 'in' ? 'left' : 'right';
+            y = yA + 14;
+          } else if (ev.lost || ev.found) {
             const i = a, x0 = ev.lost ? edgeX(i, 1) : x[i] - 74, x1 = ev.lost ? x[i] + 74 : edgeX(i, -1);
             put(e, [[x0, yA], [x1, yA]], label(e, x0, x1, yA));
             dot(ev.lost ? x1 + 4 : x0 - 4, yA);
@@ -407,11 +465,15 @@
             }
             if (ev.block) acts[b].push({ y0: yA });
             if (!ev.create) x1 = edgeX(b, -side);
-            put(e, [[x0, yA], [x1, yA]], label(e, x0, x1, yA));
+            // a message that takes time arrives some rows lower; the rows in between hold other messages
+            const yB = ev.delay ? yA + ev.delay * ROW : yA;
+            const near = ev.delay && L.w ? { x: Math.round(side > 0 ? x0 + 8 : x0 - 8 - L.w), y: Math.round(yA - 5 - L.h), w: L.w, h: L.h } : null; // the text of a slanted line: above its start
+            put(e, [[x0, yA], [x1, yB]], near || label(e, x0, x1, yA));
+            if (ev.delay) { later = Math.max(later, yB + 14); e.slanted = true; }
             y = ev.create ? yA + H / 2 + 14 : yA + 14;
           }
           if (ev.block) {
-            const i = b, act = acts[i][acts[i].length - 1];
+            const i = ev.gate ? a : b, act = acts[i][acts[i].length - 1];
             const before = y;
             rows(ev.block);
             const y1 = ev.returnY !== undefined ? ev.returnY : Math.max(y - 6, act.y0 + 20);
@@ -425,9 +487,15 @@
           const e = ev.e, a = ix.get(e.dst), b = ix.get(e.src), L = labelSize(e);
           touch(a, b);
           const yA = y + (L.h ? L.h + 7 : 8);
-          const side = x[a] > x[b] ? 1 : -1;
-          const x0 = edgeX(b, side), x1 = edgeX(a, -side);
-          put(e, [[x0, yA], [x1, yA]], label(e, x0, x1, yA));
+          if (ev.call.gate === 'in') { // the answer of a call from outside goes back to the frame
+            const x0 = edgeX(b, -1), x1 = x[0] - heads[0].w / 2 - 20 - lead0;
+            put(e, [[x0, yA], [x1, yA]], L.w ? { x: Math.round(x0 - 10 - L.w), y: Math.round(yA - 5 - L.h), w: L.w, h: L.h } : null);
+            R.edges[e.id].gate = 'left';
+          } else {
+            const side = x[a] > x[b] ? 1 : -1;
+            const x0 = edgeX(b, side), x1 = edgeX(a, -side);
+            put(e, [[x0, yA], [x1, yA]], label(e, x0, x1, yA));
+          }
           ev.call.returnY = yA;
           y = yA + 8;
         } else if (ev.t === 'destroy') {
@@ -464,6 +532,7 @@
             if (k) { y += 4; dividers.push({ y, guard: o.guard }); y += o.guard ? 22 : 8; }
             rows(o.events);
           });
+          y = Math.max(y, later); // a message that takes time ends inside its fragment
           open.pop();
           const bottom = y + 6;
           const lead = x[f.first], gx = lead + 16; // the guards start right of the first lifeline
@@ -478,6 +547,7 @@
       }
     }
     rows(model.seq.events);
+    y = Math.max(y, later);
     const bottom = y + 10;
     P.forEach((g, i) => {
       const lf = life[i];
@@ -536,6 +606,56 @@
       return out;
     },
   };
+
+  // ---- the communication diagram of a sequence diagram (wombat --to-communication): one link for each pair of
+  // lifelines that talk, and the messages numbered as they nest (1, 1.1, 1.2, 2); a guard of alt or opt goes before
+  // the number's message ([ok]), a loop adds * (1.2*[i < n]). Returns, gates, lost and found messages are left out.
+  function toCommunication(model, file) {
+    const out = [], warnings = [], links = [], seen = new Set(), msgs = [];
+    const idOf = (g) => g.id;
+    const left = new Set();
+    const walk = (list, prefix, extra) => {
+      let k = 0;
+      const next = () => (prefix ? `${prefix}.${++k}` : String(++k));
+      const go = (evs, more) => {
+        for (const ev of evs) {
+          if (ev.t === 'msg') {
+            if (ev.gate || ev.lost || ev.found) { if (!left.has('edge')) { left.add('edge'); warnings.push({ line: ev.st.line, col: ev.st.col, text: 'the messages from outside the frame, lost or found, have no link: they are left out.' }); } continue; }
+            const num = next();
+            const a = idOf(ev.from), b = idOf(ev.to), key = [a, b].sort().join('|');
+            if (!seen.has(key)) { seen.add(key); links.push(`${a} -- ${b}`); }
+            const ex = more.filter((x) => !x.startsWith('*'));
+            const rep = more.find((x) => x.startsWith('*'));
+            const text = ev.e.text || (ev.create ? '«create»' : '');
+            msgs.push(`${num}${rep === '*' ? '*' : rep ? ' ' + rep : ''}${ex.length ? ' ' + ex.join(' ') : ''} ${a} ${ev.kind === 'sync' ? '->' : '->>'} ${b}${text ? ' : ' + text.replace(/\n/g, ' ') : ''}`);
+            if (ev.block) walk(ev.block, num, []);
+          } else if (ev.t === 'frag') {
+            for (const o of ev.operands) {
+              const g = o.guard;
+              const m2 = ev.op === 'loop' ? more.concat(g ? `*${g}` : '*') : (ev.op === 'alt' || ev.op === 'opt' || ev.op === 'break') && g ? more.concat(g) : more;
+              go(o.events, m2);
+            }
+          }
+        }
+      };
+      go(list, extra);
+    };
+    walk(model.seq.events, '', []);
+    out.push(`diagram uml communication${model.title ? ` "${model.title.replace(/"/g, "'")}"` : ''}`);
+    out.push(`# From ${file} by wombat --to-communication.`);
+    out.push('');
+    for (const g of model.seq.parts) {
+      const d = g.decl || {};
+      const kind = d.kind === 'actor' ? 'actor' : 'object';
+      out.push(d.name ? `${kind} ${g.id}${d.type ? ` : ${d.type}` : ''}` : `${kind} :${d.type}`);
+    }
+    out.push('');
+    out.push(...links);
+    out.push('');
+    out.push(...msgs);
+    return { text: out.join('\n') + '\n', warnings, counts: { objects: model.seq.parts.length, links: links.length, messages: msgs.length } };
+  }
+  W.uml.toCommunication = toCommunication;
 
   W.languages['uml sequence'] = { build, place: placeSeq, hashWords: true, diagramOptions: { frame: ['on', 'off'] }, frameName: 'sd', hints: false };
 })(globalThis.Wombat = globalThis.Wombat || {});

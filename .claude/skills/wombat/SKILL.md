@@ -120,7 +120,7 @@ web -> api lock : orders                                   (lock goes before the
 - **`note` is a part of the diagram** (the box with the folded corner), not a message to the user: talk with `remark` and `ask`.
 - **A `{` ends its line, a `}` starts its line.** A one-line block is `{ a, b }` only where the statement allows it.
 - **UML is strict:** an undeclared name is an error with "did you mean". Declare it, do not rename the user's elements.
-- **Sequence diagrams take no hints:** move the line in the code to change the order.
+- **Sequence diagrams take no hints:** move the line in the code to change the order. A message that takes time: `a ->> b delay=2 : m` (slanted, two rows lower); gates on the frame: `[ -> a : start()`, `a ->> ] : done`; a part: `lifeline engine[2] : Engine ref EngineStart`; one `return` in each part of an `alt`. `wombat seq.wombat --to-communication -o links.wombat` writes its communication diagram (where `a -- a` is a link to itself).
 - **Do not change `js/` or `cli/` from here:** that is work on Wombat itself, with a plan and a "go ahead" (see `CLAUDE.md`).
 
 ## Where to look

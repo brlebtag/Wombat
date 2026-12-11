@@ -37,3 +37,5 @@ to-sql-file: examples/shop-schemas.wombat --to-sql postgres -o test/out/shop-rou
 to-sql-back: --from-sql test/ref/commands/to-sql-file.sql -o test/out/shop-roundtrip.wombat
 to-sql-logical: test/sql/logical.wombat --to-sql postgres
 to-sql-dialect: examples/shop-schemas.wombat --to-sql postgresql
+to-communication: examples/checkout-sequence.wombat --to-communication
+to-communication-not-sequence: examples/sum-to-n.wombat --to-communication

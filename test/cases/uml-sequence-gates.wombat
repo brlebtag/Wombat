@@ -1,0 +1,18 @@
+diagram uml sequence "Upload"
+lifeline web : WebShop
+lifeline log : Logger
+lifeline store[2] : Store ref StoreInside
+
+[ -> web : upload(file) {
+  web ->> store delay=2 : save(file)
+  web ->> log : saving(file)
+  web -> log : check(file) {
+    alt [ok] {
+      return yes
+    } else {
+      return no
+    }
+  }
+  web ->> ] : saved
+  return done
+}

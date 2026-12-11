@@ -85,7 +85,6 @@
       const o = readOptions(st, toks.slice(3), { style: 'style', stroke: 'color', line: 'width', weight: 'number' }, ctx, 'a link');
       const a = get(toks[0], st), b = get(toks[2], st);
       if (!a || !b) continue;
-      if (a === b) { err(st.line, toks[1].col, 'a link joins two different objects (a link of an object to itself is not drawn yet).'); continue; }
       const key = [a.id, b.id].sort().join('|');
       if (linkOf.has(key)) { err(st.line, toks[1].col, `${a.id} and ${b.id} are already linked (line ${linkOf.get(key).line}).`); continue; }
       const e = { id: `e${m.edges.length + 1}`, src: a.id, dst: b.id, left: null, right: null, dashed: false, op: '--', label: '', srcLabel: '', dstLabel: '', look: lookOf(o, ctx), weight: o.weight === undefined ? 1 : o.weight, kind: 'line', rel: 'link', line: st.line, col: toks[1].col, msgs: [] };

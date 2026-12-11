@@ -78,7 +78,8 @@
     for (const l of labels) {
       const own = eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
       for (const { n, b } of N) if (W.draw.solid(n, b).some((p) => boxesHit(shrink(l.b, 1), p))) { labelHits++; problems.push({ kind: 'labelOnBox', e: own, txt: l.txt, n }); }
-      for (const { e, pts } of E) if (e.id !== l.edge && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: own, txt: l.txt, other: e }); }
+      // a message of a sequence diagram that takes time (delay=) crosses the rows it passes, as UML draws it
+      for (const { e, pts } of E) if (e.id !== l.edge && !e.slanted && segsOf(pts).some((s) => segHitsBox(s, shrink(l.b, 1)))) { labelHits++; problems.push({ kind: 'labelOnLine', e: own, txt: l.txt, other: e }); }
     }
     const ownOf = (l) => eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
     for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) if (boxesHit(shrink(labels[i].b, 1), shrink(labels[j].b, 1))) { labelHits++; problems.push({ kind: 'labelOnLabel', e: ownOf(labels[i]), txt: labels[i].txt, other: ownOf(labels[j]), txt2: labels[j].txt }); }

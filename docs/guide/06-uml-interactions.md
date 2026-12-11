@@ -81,7 +81,38 @@ ref Login(customer) over=customer,web
 
 UML draws a sequence diagram in its frame, `sd` and the name: Wombat does too (`frame=off` leaves it out).
 
-**What Wombat checks:** `return` is in the block of a call (`->`, not `->>`), once, at the end; nothing happens on a lifeline after its `destroy`, or before its `create`; `else` is only in `alt` and `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses.
+### Time, gates and parts
+
+<!-- picture: uml-sequence-gates -->
+```wombat
+diagram uml sequence "Upload"
+lifeline web : WebShop
+lifeline log : Logger
+lifeline store[2] : Store ref StoreInside
+
+[ -> web : upload(file) {
+  web ->> store delay=2 : save(file)
+  web ->> log : saving(file)
+  web -> log : check(file) {
+    alt [ok] {
+      return yes
+    } else {
+      return no
+    }
+  }
+  web ->> ] : saved
+  return done
+}
+```
+
+![The frame sd Upload: upload(file) comes in from the left side of the frame to web; web sends save(file) to store, a slanted line that arrives two rows lower, while saving(file) and check(file) go to log; an alt answers yes or no; saved leaves through the right side of the frame, and done goes back to the left side](img/uml-sequence-gates.svg)
+
+- **A message that takes time** arrives some rows lower: `web ->> store delay=2 : save(file)`. The line is slanted, and the rows in between hold other messages.
+- **A gate** is a message from outside the frame, or out of it: `[ -> web : upload(file)` comes in from the left side, `web ->> ] : saved` leaves by the right side. The answer of a call through a gate (`return done`) goes back to the frame. Gates need the frame: with `frame=off` they are an error.
+- **A part chosen among many:** `lifeline store[2] : Store`, with the selector in brackets. **`ref StoreInside`** after the type says that the inside of this lifeline is drawn in another diagram.
+- **A return in each part of an `alt`:** in the block of a call, each part of an `alt` may end with its own `return`. Then nothing comes after the `alt` in the block.
+
+**What Wombat checks:** `return` is in the block of a call (`->`, not `->>`), once, at the end (or once in each part of an `alt`); nothing happens on a lifeline after its `destroy`, or before its `create`; `else` is only in `alt` and `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses.
 
 ## Communication diagrams
 
@@ -114,11 +145,17 @@ The objects and their **links** (`a -- b`) are placed like a free diagram (`dire
 
 **The numbers** say the order: `1`, then `1.1` (sent while doing 1), then `1.1.1`, then `1.2`, then `2`. `2a` and `2b` run at the same time. After the number, a guard in brackets (`1.2 [ok]`) says when the message is sent, and `*[i=1..n]` says it repeats.
 
+**A link of an object to itself** (`cart -- cart`) is a small loop on its side, for the messages an object sends itself: `1.1 cart -> cart : total()`.
+
 **What Wombat checks:** every message has a number, well formed and used once; a message runs along a link (`a -- b`).
+
+### From a sequence diagram
+
+`wombat checkout.wombat --to-communication -o checkout-links.wombat` writes the communication diagram of a sequence diagram: an object for each lifeline, one link for each pair of lifelines that talk, and the messages numbered as they nest. The messages in the block of message 1 are 1.1, 1.2…; the guard of an `alt` or an `opt` goes before the message (`1.2 [ok]`), and a loop adds `*` (`1.1.2 *[not charged]`). Returns are left out (a communication diagram does not draw them), and so are gates, lost and found messages, with a warning. Without `-o`, it prints the diagram.
 
 ## Not drawn yet
 
-In a sequence diagram: messages that take time (slanted lines), gates on the frame, a lifeline that is a part of another, and a `return` in each part of an `alt`. In a communication diagram: a message from an object to itself. Wombat cannot yet turn a sequence diagram into a communication diagram.
+In a sequence diagram: a lifeline drawn with its own parts inside (a decomposition is only named, with `ref`), and the duration and time constraints written beside the messages (`{0..2s}`). Wombat turns a sequence diagram into a communication diagram, not the other way.
 
 
 Next: [the studio](07-the-studio.md), the page where you write and see a diagram.

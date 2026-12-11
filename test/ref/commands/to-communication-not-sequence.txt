@@ -1,0 +1,3 @@
+$ wombat examples/sum-to-n.wombat --to-communication
+wombat: --to-communication reads a sequence diagram (diagram uml sequence), and examples/sum-to-n.wombat is diagram flowchart.
+(exit 2)

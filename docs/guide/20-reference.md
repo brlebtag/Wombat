@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.18.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
+Everything Wombat 0.19.0 reads and does, on one page. The chapters teach it: [first diagram](01-first-diagram.md), [free diagrams](02-free.md), [checking a diagram](03-checking.md), [UML: the structure](04-uml-structure.md), [UML: the behavior](05-uml-behavior.md), [UML: the interactions](06-uml-interactions.md), [the studio](07-the-studio.md), [talking with Claude in the file](08-talking.md), [databases](09-databases.md). When something goes wrong: [common problems](21-problems.md); the words: [the glossary](22-glossary.md).
 
 ## The file
 
@@ -89,6 +89,7 @@ node cli/wombat.js <file.wombat> [more files] [options]
 | `--check` | prints the errors, the warnings and the layout numbers; writes nothing |
 | `--from-sql` | reads SQL files (PostgreSQL, MySQL, SQLite) and writes a `diagram db physical` of each, next to it or at `-o x.wombat`; never over a `.wombat` that is there without `-o` |
 | `--from-dbml` | the same from a DBML file (dbdiagram.io) |
+| `--to-communication` | prints the communication diagram of a sequence diagram (a link for each pair of lifelines that talk, the messages numbered as they nest); `-o links.wombat` writes it |
 | `--to-sql <database>` | prints the SQL that creates the tables of a physical diagram: `postgres`, `mysql` or `sqlite`; `-o shop.sql` writes it |
 | `--time` | with `--check`: how long reading, the layout and the drawing took, in ms (it changes from run to run, so it is never in a picture) |
 | `--info` | the boxes, groups and lines with their places (pixels of the SVG, 0,0 at the top left) and their lines in the code; the numbers; the warnings |
@@ -182,16 +183,19 @@ The two interaction diagrams ([the chapter](06-uml-interactions.md)).
 | `alt [g] { } else [h] { }`, `opt [g] { }`, `loop 1..3 [g] { }`, `par { } and { }`, `break [g] { }`, `critical`, `neg`, `assert`, `strict`, `seq`, `ignore m1, m2 { }`, `consider m1, m2 { }` | fragments |
 | `ref Name(args) [over=a,b]` | a reference to another interaction, over the lifelines it uses |
 | `note "Text." on a` | a note beside a lifeline, at this row |
+| `a ->> b delay=2 : m` | a message that takes time: it arrives 2 rows lower (1 to 20) |
+| `[ -> a : m()`, `a ->> ] : m` | a gate: from the left side of the frame, or to its right side (not with `frame=off`) |
+| `lifeline engine[2] : Engine`, `… ref EngineStart` | a part chosen with a selector; its inside, drawn in another diagram |
 
 | Communication | Means |
 |---|---|
 | `object web : WebShop`, `actor customer : Customer` | an object |
-| `a -- b` | a link |
+| `a -- b` | a link (`a -- a`: a link of an object to itself) |
 | `1.2 [guard] a -> b : text`, `2a a ->> b : text`, `3*[i=1..n] a -> b : text` | a numbered message along the link of a and b |
 
-**Checks:** sequence: `return` in the block of a call, once, last; nothing after a `destroy` or before a `create`; `else` only in `alt`, `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses; no `direction`, `rank`, `place` or `align`. Communication: every message has a number (`1`, `2.1`, `2a`), used once; it runs along a link.
+**Checks:** sequence: `return` in the block of a call, once, last (or once in each part of an `alt`); a gate needs the frame; `delay=` only on a message between two lifelines with no block; nothing after a `destroy` or before a `create`; `else` only in `alt`, `and` only in `par`; a fragment holds messages; a loop's minimum is not above its maximum; a `ref` covers the lifelines it uses; no `direction`, `rank`, `place` or `align`. Communication: every message has a number (`1`, `2.1`, `2a`), used once; it runs along a link.
 
-**Not drawn yet:** messages that take time, gates, a `return` in each part of an `alt`; a link of an object to itself.
+**Not drawn yet:** a lifeline drawn with its parts inside; duration and time constraints.
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 
