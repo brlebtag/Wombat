@@ -4,12 +4,13 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-- [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters and the lines between them, with dashed lines that change the rate of another line. The three stages of the drawing are done (0.50.0 and 0.51.0: all the nodes, a dashed line that ends on a line, a color for each resource). Playing the diagram step by step is a last stage, only if wanted, with a plan of its own.
+- [Playing a Machinations diagram](play-a-machinations-diagram.md): `--play 20` plays the economy of a game step by step and prints a table with the number in each pool; the clicks of the player and the seed of the dice are written in the file; `--runs 1000` says how often each end is reached. The rules of a step, from the pages of machinations.io, and what Wombat has to decide. A prototype first, then three stages.
 
 ## Done
 
 The plans whose stages are all done. Each one ends with "How it turned out".
 
+- [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters, traders, delays, queues and registers, with dashed lines that change the rate of another line, and a color for each resource. A prototype, then two stages, done in 0.50.0 and 0.51.0. Playing the diagram became [a plan of its own](play-a-machinations-diagram.md).
 - [A flowchart written like code](flowchart-as-code.md): `if`, `else`, `else if`, `while`, `repeat … until` and `for` in a flowchart; the steps in order, names optional, and the same picture, byte for byte, as the long form with boxes and lines. A prototype, then three stages. Done: the prototype, then 0.48.0 (if, else, while, repeat and for, together) and 0.49.0 (lanes, with lane=).
 - [A diagram opened from a link](open-from-a-link.md): as the Ferret's "▶ Tocar na página". `#code=…&name=…` in the address opens a diagram on the page, beside the others; the guide gets a link "▶ Open in the studio" under each picture, checked by `npm test`; later, File › Copy a link and `--link`. Three stages, done in 0.45.0 to 0.47.0.
 - [Notes from a deployment diagram in another project](deployment-from-a-project.md): written from ToReplyMe (Wombat 0.30.0). `--check` and `--json` would name the lines that cross, not only count them; and a shorter way to write an environment that holds one artifact. Done: the crossings by name in 0.43.0; the short environment already existed, and the guide shows it (0.44.0).

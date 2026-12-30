@@ -177,4 +177,4 @@ What is different from the plan, after reading the pages on these nodes again:
 
 Not drawn: the icons of the resources, the limits of a register, the personas.
 
-What is left is stage 4, playing the diagram, only if wanted and with a plan of its own.
+Stage 4, playing the diagram, has [a plan of its own](play-a-machinations-diagram.md).
