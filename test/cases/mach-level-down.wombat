@@ -1,0 +1,13 @@
+diagram machinations "Experience" direction=down
+source fight "Fight" click
+pool xp "Experience"
+pool level "Level" start=1
+register base "Base cost" click start=100
+register cost "Cost of a level" formula="base * n"
+converter up "Level up" auto multiple
+fight -> xp id=gain : 10
+xp -> up id=pay : 1
+up -> level
+level ..> cost : n
+base ..> cost : base
+cost ..> pay : =

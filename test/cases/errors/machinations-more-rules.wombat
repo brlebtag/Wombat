@@ -1,0 +1,25 @@
+diagram machinations "More warnings"
+# expect: machinations-more-rules.wombat:10:10 warning: nothing is made of the resource "unused". Put
+# expect: machinations-more-rules.wombat:13:8 warning: the trader "deal" swaps two resources, so it needs
+# expect: machinations-more-rules.wombat:14:7 warning: the delay "camp" holds resources on their way,
+# expect: machinations-more-rules.wombat:15:7 warning: nothing makes the queue "inn" act, and the pool
+# expect: machinations-more-rules.wombat:16:10 warning: the register "empty" has no value to work with.
+# expect: machinations-more-rules.wombat:23:7 warning: the formula of "cost" does not use "n": base *
+
+resource gold "Gold"
+resource unused "Unused"
+pool purse "Purse" of=gold
+pool army "Army"
+trader deal "Deal" auto
+delay camp "Camp" auto
+queue inn "Inn"
+register empty "Empty"
+register cost "Cost" formula="base * 2"
+purse -> deal : 3
+deal -> army
+purse -> camp
+purse -> inn
+inn -> army : 5
+purse ..> cost : n
+cost ..> deal : >=1
+empty ..> deal : ==0

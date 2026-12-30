@@ -1,23 +1,25 @@
 /* Wombat — Machinations diagrams (diagram machinations): the economy of a game, as in Joris Dormans' framework and the
    tool machinations.io. Sources make resources, pools keep them, sinks take them out, gates share them out, converters
-   turn them into others, an end stops the game. A solid line moves resources (mine -> gold : 3), a dashed one changes or
+   turn them into others, traders swap them, delays and queues hold them, registers work out a value, an end stops the game. A solid line moves resources (mine -> gold : 3), a dashed one changes or
    allows something (carts ..> dig : +1), and it may end on another line, by its name (mine -> gold id=dig : 1).
    For the layout, the rate of a line is a small box on it (a pill), so a dashed line to a line is a line to a box; after
    the layout the two halves of the line are joined again. Wombat draws the diagram, it does not play it.
    The symbols: js/machinations/draw-machinations.js. */
 (function (W) {
   'use strict';
-  const { parseOp, isId, notName, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
+  const { parseOp, isId, isColor, notName, readOptions, lookOf, readStyle, readHint, checkHints } = W.lang;
   const closest = (w, list) => W.closest(w, list);
 
-  const KINDS = ['source', 'sink', 'pool', 'gate', 'converter', 'end'];
-  const LATER = ['trader', 'delay', 'queue', 'register', 'resource']; // the next stage
+  const KINDS = ['source', 'sink', 'pool', 'gate', 'converter', 'trader', 'delay', 'queue', 'register', 'end'];
+  const HOLDS = ['delay', 'queue'];
   const WHEN = ['auto', 'click', 'enable'];
   // the words after the name, for each kind
-  const MARKS = { source: WHEN, sink: WHEN.concat('all'), pool: WHEN.concat('push', 'all'), gate: WHEN.concat('random', 'all'), converter: WHEN, end: [] };
+  const MARKS = { source: WHEN, sink: WHEN.concat('all'), pool: WHEN.concat('push', 'all'), gate: WHEN.concat('random', 'all'), converter: WHEN.concat('multiple'), trader: WHEN.concat('multiple'), delay: WHEN, queue: WHEN, register: ['auto', 'click'], end: [] };
   const LOOK = { style: 'style', fill: 'color', stroke: 'color', text: 'color', line: 'width', size: 'size', bold: 'bool', italic: 'bool' };
-  const EDGE_OPTS = { id: 'text', style: 'style', stroke: 'color', text: 'color', line: 'width', bold: 'bool', italic: 'bool', weight: 'number' };
-  const OTHER = ['group', 'note', 'style', 'rank', 'place', 'align'];
+  const NO_OF = ['trader', 'register', 'end']; // they have no resource of their own
+  const START = ['pool', 'register'];
+  const EDGE_OPTS = { id: 'text', of: 'text', style: 'style', stroke: 'color', text: 'color', line: 'width', bold: 'bool', italic: 'bool', weight: 'number' };
+  const OTHER = ['resource', 'group', 'note', 'style', 'rank', 'place', 'align'];
   const an = (w) => (/^[aeiou]/.test(w) ? `an ${w}` : `a ${w}`);
 
   // ---- the texts of the lines ----
@@ -25,6 +27,7 @@
   const RATE = new RegExp(`^(?:all|${DICE}|${NUM}%?)(?:\\s+every\\s+(?:${DICE}|${NUM}))?$`);
   const CHANGE = new RegExp(`^[+-](?:\\d+/\\d+|${DICE}|${NUM}%?)$`);
   const PACE = new RegExp(`^[+-]${NUM}i$`);
+  const NAME = /^[A-Za-z_]\w*$/; // the name of a value, in the formula of a register
   const WHILE = new RegExp(`^(?:(?:>=|<=|==|!=|>|<)\\s*-?${NUM}%?|-?${NUM}\\.\\.-?${NUM})$`);
   const RATES = '3, D6, 25%, all, or 5 every 60';
   const STATES = '+1 or -2 (changes it), >=6, ==0 or 1..5 (allows it), = (the same value)';
@@ -41,7 +44,7 @@
     const m = ctx.model, err = ctx.error, warn = ctx.warn;
     if (!m.dirGiven) m.dir = 'right';
     const byId = new Map(), lineById = new Map();
-    const lines = [], notes = [];
+    const lines = [], notes = [], resources = new Map(), ofs = [];
     let noteN = 0;
     const isLine = (st) => st.toks.some((t) => t.t === 'word' && parseOp(t.v));
     const taken = (id, st, tok, what) => {
@@ -59,10 +62,10 @@
         else if (w === 'group') readGroup(st, parent);
         else if (w === 'note') readNote(st, parent);
         else if (w === 'style') { if (parent) err(st.line, st.col, 'declare styles at the top level, outside the groups.'); else readStyle(st, ctx); }
+        else if (w === 'resource') { if (parent) err(st.line, st.col, 'declare resources at the top level, outside the groups.'); else readResource(st); }
         else if (w === 'rank' || w === 'place' || w === 'align') readHint(st, ctx);
         else if (w === 'diagram') err(st.line, st.col, 'only the first line says "diagram". Remove this line, or start a new file.');
         else if (w === 'drain') err(st.line, st.col, `a drain is called a sink: sink ${st.toks[1] ? st.toks[1].v : 'spend'}`);
-        else if (LATER.includes(w)) err(st.line, st.col, `${an(w)} is not drawn yet. For now there are: ${KINDS.join(', ')}.`);
         else {
           const near = w ? closest(w, KINDS.concat(OTHER)) : null;
           err(st.line, st.col, `"${t0 ? t0.v || t0.t : ':'}" does not start a statement.${near ? ` Did you mean ${near}?` : ''} In a Machinations diagram, write a node (${KINDS.join(', ')}) with its name, a line such as a -> b : 3 or a ..> b : +1, or group, note, style.`);
@@ -71,11 +74,30 @@
       }
     }
 
+    // resource gold "Gold" color=#b7791f: a kind of resource, with its color (or the next one of Wombat's)
+    function readResource(st) {
+      const [, idt, ...rest] = st.toks, ex = 'resource gold "Gold" color=#b7791f';
+      if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, (idt || st).col, idt && idt.t === 'word' ? notName(idt.v) : `a resource needs a name: ${ex}`); return; }
+      const r = { id: idt.v, label: idt.v, color: null, line: st.line, col: idt.col };
+      rest.forEach((t, i) => { if (t.t === 'string' && i === 0) r.label = t.v; else if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected here. Write: ${ex}`); });
+      if (st.label) err(st.line, st.label.col - 2, `a resource has no " : ". Write: ${ex}`);
+      const o = readOptions(st, rest, { color: 'text' }, ctx, 'a resource');
+      if (o.color !== undefined) {
+        if (isColor(o.color)) r.color = o.color.toLowerCase();
+        else err(st.line, rest.find((t) => t.t === 'option' && t.k === 'color').col, `"${o.color}" is not a color. Write #rgb, #rrggbb or a name such as red, blue, gray.`);
+      }
+      if (resources.has(r.id)) { err(st.line, idt.col, `the resource "${r.id}" is already declared (line ${resources.get(r.id).line}).`); return; }
+      if (!r.color) { const { PALETTE } = W.machDraw; r.color = PALETTE[resources.size % PALETTE.length]; }
+      resources.set(r.id, r);
+    }
+    // of=gold, on a node or a line: checked when all the resources are read
+    const keepOf = (o, st, what) => { if (o.of !== undefined) { what.of = o.of; ofs.push({ what, st, tok: st.toks.find((t) => t.t === 'option' && t.k === 'of') }); } };
+
     // source mine "Mine" auto; pool gold "Gold" start=10 push
     function readNode(st, parent) {
       const [kt, idt, ...rest] = st.toks, kind = kt.v, ex = `${kind} ${kind === 'end' ? 'win' : 'gold'} "Text"`;
       if (!idt || idt.t !== 'word' || !isId(idt.v)) { err(st.line, (idt || kt).col, idt && idt.t === 'word' ? notName(idt.v) : `${an(kind)} needs a name, for the lines to use: ${ex}`); return; }
-      const n = { id: idt.v, label: idt.v, shape: kind === 'end' ? 'gameEnd' : kind, mach: kind, parent, line: st.line, col: idt.col, declared: true, decl: m.nodes.length, onePort: kind === 'gate', portW: 44 };
+      const n = { id: idt.v, label: idt.v, shape: W.machDraw.shapeOf(kind), mach: kind, parent, line: st.line, col: idt.col, declared: true, decl: m.nodes.length, onePort: kind === 'gate', portW: 44 };
       rest.forEach((t, i) => {
         if (t.t === 'option') return;
         if (t.t === 'string' && i === 0) { n.label = t.v; return; }
@@ -90,10 +112,14 @@
         else err(st.line, t.col, `"${t.v || t.t}" is not expected here.${near ? ` Did you mean ${near}?` : ''} Write: ${ex}${MARKS[kind].length ? `, then one or more of: ${MARKS[kind].join(', ')}` : ''}`);
       });
       if (st.label) err(st.line, st.label.col - 2, `a node has no " : ". Put its text in quotes: ${kind} ${idt.v} "${st.label.v}"`);
-      const o = readOptions(st, rest, Object.assign(kind === 'pool' ? { start: 'number' } : {}, LOOK), ctx, an(kind));
+      const o = readOptions(st, rest, Object.assign(START.includes(kind) ? { start: 'number' } : {}, kind === 'register' ? { formula: 'text' } : {}, NO_OF.includes(kind) ? {} : { of: 'text' }, LOOK), ctx, an(kind));
       if (taken(idt.v, st, idt)) return;
       n.look = lookOf(o, ctx);
       if (o.start !== undefined) n.start = o.start;
+      if (kind === 'register' && n.start !== undefined && n.when !== 'click') err(st.line, rest.find((t) => t.t === 'option' && t.k === 'start').col, `start= is for a register the player sets: register ${n.id} "${n.label}" click start=${n.start}. The others work their value out.`);
+      if (kind === 'register' && o.formula !== undefined && n.when === 'click') err(st.line, rest.find((t) => t.t === 'option' && t.k === 'formula').col, 'the player sets a click register, so it has no formula. Take out click, or formula=.');
+      else if (o.formula) { n.formula = o.formula; n.label += `\n= ${o.formula}`; }
+      keepOf(o, st, n);
       m.nodes.push(n); byId.set(n.id, n);
     }
 
@@ -149,7 +175,8 @@
       if (names.length < 2 || names.length === ops.length) { err(st.line, (ops[ops.length - 1] || st).col, 'a line needs a node at each end: a -> b'); return; }
       for (const t of toks.slice(i)) if (t.t !== 'option') err(st.line, t.col, `"${t.v || t.t}" is not expected after the options. Put the rate after " : ".`);
       const o = readOptions(st, toks.slice(i), EDGE_OPTS, ctx, 'a line');
-      const L = { st, names, ops, text: textOf(st), look: lookOf(o, ctx), weight: o.weight, id: null, line: st.line };
+      const L = { st, names, ops, text: textOf(st), of: undefined, look: lookOf(o, ctx), weight: o.weight, id: null, line: st.line };
+      keepOf(o, st, L);
       if (o.id !== undefined) {
         const t = toks.find((x) => x.t === 'option' && x.k === 'id');
         if (!isId(o.id)) err(st.line, t.col, notName(o.id));
@@ -160,6 +187,12 @@
     }
 
     readBlock(statements, null);
+
+    for (const { what, st, tok } of ofs) if (!resources.has(what.of)) {
+      const near = closest(what.of, [...resources.keys()]);
+      err(st.line, tok.col, `there is no resource "${what.of}".${near ? ` Did you mean ${near}?` : ''} Declare it: resource ${what.of} "Text"`);
+      what.of = undefined;
+    }
 
     // ---- the lines ----
     const nodeNames = () => m.nodes.filter((n) => n.mach).map((n) => n.id);
@@ -186,7 +219,8 @@
         if (a.mach === 'end') { say(`nothing leaves an end: ${A} stops the game.`); return; }
         if (dashed) {
           const val = last ? v : '';
-          if (val && !CHANGE.test(val) && !PACE.test(val) && !WHILE.test(val) && val !== '=' && val !== 'failed') {
+          if (val && !CHANGE.test(val) && !PACE.test(val) && !WHILE.test(val) && val !== '=' && val !== 'failed' && !(b.mach === 'register' && NAME.test(val))) {
+            if (NAME.test(val)) { say(`"${val}": only a line into a register gives a name to a value. Write ${STATES}, failed, or nothing (makes it act).`, vcol); return; }
             const fix = /^=\s*-?[\d.]+$/.test(val) ? ` To ask if it is equal, write ==${val.slice(1).trim()}.` : new RegExp(`^${NUM}$`).test(val) ? ` To add ${val}, write +${val}; to ask if it is equal, ==${val}.` : '';
             say(`"${val}" is not what a dashed line can say.${fix} Write ${STATES}, failed, or nothing (makes it act). A caption goes in quotes: "${val}"`, vcol); return;
           }
@@ -198,6 +232,8 @@
           if (a.mach === 'sink') { say(`no resource leaves a sink: ${A} takes them out of the game. Use a pool to keep them.`); return; }
           if (b.mach === 'source') { say(`no resource goes into a source: ${B} makes them. Use a pool to keep them.`); return; }
           if (b.mach === 'end') { say(`resources do not go into an end. A dashed line says when the game stops: ${A} ..> ${B} : >=10`); return; }
+          if (a.mach === 'register' || b.mach === 'register') { say(`a register keeps no resources, only a value. Use a dashed line: ${A} ..> ${B}${b.mach === 'register' ? ' : a' : ' : +1'}`); return; }
+          if (last && HOLDS.includes(a.mach) && /all|%|every/.test(v)) { say(`after ${an(a.mach)}, the text says for how many steps it holds each resource: ${A} -> ${B} : 5`, vcol); return; }
           if (last && v && !RATE.test(v)) { say(`"${v}" is not a rate. Write how many go in each step: ${RATES}. A caption goes in quotes: "${v}"`, vcol); return; }
         }
         const e = { id: `e${m.edges.length + 1}`, src: a.id, dst: toLine ? B : b.id, left: null, right: 'arrowFilled', dashed, op: op.v, label: '', srcLabel: '', dstLabel: '',
@@ -206,6 +242,9 @@
         if (last) e.value = v;
         if (toLine) e.toLine = B;
         if (L.id) e.name = L.id;
+        // the kind of resource on a line: its own, or that of the node it leaves, or of the one it goes to
+        const kindOf = L.of || (!dashed && (a.of || (!['converter', 'trader'].includes(b.mach) && b.of)));
+        if (kindOf) { e.of = kindOf; e.look = Object.assign({ stroke: resources.get(kindOf).color }, L.look); }
         m.edges.push(e);
       });
     }
@@ -221,18 +260,28 @@
       m.edges.push({ id: `e${m.edges.length + 1}`, src: n.id, dst: el.id, left: null, right: null, dashed: true, op: '..', label: '', srcLabel: '', dstLabel: '', look: {}, weight: 1, kind: 'anchor', line: st.line, col: target.col });
     }
     checkHints(ctx, (id) => byId.has(id) && !byId.get(id).isGroup, () => [...byId.keys()].filter((x) => !byId.get(x).isGroup));
+    for (const n of m.nodes) if (n.of) { const c = resources.get(n.of).color; n.look = Object.assign({ fill: W.machDraw.tint(c), stroke: c }, n.look); }
+    const used = new Set(m.nodes.concat(m.edges).map((x) => x.of).filter(Boolean));
+    m.resources = [...resources.values()].filter((r) => used.has(r.id));
     m.styles = ctx.styles;
     if (m.errors.length) return;
 
     // ---- the rules of the economy ----
+    for (const r of resources.values()) if (!used.has(r.id)) warn(r.line, r.col, `nothing is made of the resource "${r.id}". Put of=${r.id} on a node or a line.`);
     const flows = m.edges.filter((e) => e.kind === 'flow'), states = m.edges.filter((e) => e.kind === 'state');
     const pools = new Set(m.nodes.filter((n) => n.mach === 'pool' && !(n.push && (n.when || states.some((e) => e.dst === n.id)))).map((n) => n.id));
     for (const n of m.nodes) {
       const outs = flows.filter((e) => e.src === n.id), ins = flows.filter((e) => e.dst === n.id), told = states.filter((e) => e.dst === n.id);
       if (n.mach === 'converter' && (!ins.length || !outs.length)) warn(n.line, n.col, `the converter "${n.id}" turns resources into others, and nothing ${!ins.length ? 'goes into it' : 'comes out of it'}: draw ${!ins.length ? `a line into it (gold -> ${n.id} : 10)` : `a line out of it (${n.id} -> carts : 1)`}.`);
+      if (n.mach === 'trader' && (ins.length < 2 || outs.length < 2)) warn(n.line, n.col, `the trader "${n.id}" swaps two resources, so it needs two lines in and two lines out, and it has ${ins.length} in and ${outs.length} out. To turn one into another, use a converter.`);
+      if (HOLDS.includes(n.mach) && (!ins.length || !outs.length)) warn(n.line, n.col, `the ${n.mach} "${n.id}" holds resources on their way, and nothing ${!ins.length ? 'goes into it' : 'comes out of it'}: draw ${!ins.length ? `a line into it (gold -> ${n.id})` : `a line out of it, with how many steps it holds them (${n.id} -> army : 5)`}.`);
+      if (n.mach === 'register') {
+        if (n.when !== 'click' && !told.length) warn(n.line, n.col, `the register "${n.id}" has no value to work with. Draw a line into it (gold ..> ${n.id} : a), or add click, if the player sets it.`);
+        for (const e of n.formula ? told : []) if (NAME.test(e.value) && e.value !== 'failed' && !new RegExp(`\\b${e.value}\\b`).test(n.formula)) warn(e.line, e.col, `the formula of "${n.id}" does not use "${e.value}": ${n.formula}`);
+      }
       if (n.mach === 'source' && !n.when && !told.length) warn(n.line, n.col, `nothing makes the source "${n.id}" act. Add auto (every step), click (the player) or enable (once), or a dashed line into it.`);
       // a passive node waits for what is pushed into it, and a pool pushes only when it says so
-      if (['sink', 'converter', 'gate'].includes(n.mach) && !n.when && !told.length && ins.length && ins.every((e) => pools.has(e.src))) warn(n.line, n.col, `nothing makes the ${n.mach} "${n.id}" act, and the pool ${ins[0].src} does not push by itself. Add auto (every step), click (the player) or enable (once) to ${n.id}, or push auto to ${ins[0].src}.`);
+      if (['sink', 'converter', 'gate', 'trader', 'delay', 'queue'].includes(n.mach) && !n.when && !told.length && ins.length && ins.every((e) => pools.has(e.src))) warn(n.line, n.col, `nothing makes the ${n.mach} "${n.id}" act, and the pool ${ins[0].src} does not push by itself. Add auto (every step), click (the player) or enable (once) to ${n.id}, or push auto to ${ins[0].src}.`);
       if (n.mach === 'end' && !told.length) warn(n.line, n.col, `nothing reaches the end "${n.id}", so the game never stops there. Say when: gold ..> ${n.id} : >=100`);
       if (n.mach === 'gate') {
         const parts = outs.map((e) => (e.value || '').split(/\s+every\s+/)[0]), pct = parts.filter((p) => p.endsWith('%'));
@@ -355,6 +404,11 @@
       R.marks.push(drawPill(e, L));
     }
     R.edges = E;
+    if (model.resources && model.resources.length) { // what each color is, under the picture
+      const B = R.bounds, G = W.machDraw.legend(model.resources, B.x, B.y + B.h + 16, Math.max(B.w, 160));
+      R.marks.push(G.marks);
+      R.bounds = { x: B.x, y: B.y, w: Math.max(B.w, G.w), h: B.h + 16 + G.h };
+    }
     return R;
   }
 

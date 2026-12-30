@@ -1,0 +1,40 @@
+diagram machinations "More mistakes"
+# expect: machinations-more.wombat:20:22 error: "goldish" is not a color. Write #rgb, #rrggbb or a name
+# expect: machinations-more.wombat:22:10 error: the resource "wood" is already declared (line 21).
+# expect: machinations-more.wombat:23:1 error: a resource needs a name: resource gold "Gold" color=#b7791f
+# expect: machinations-more.wombat:24:15 error: "big" is not expected here. Write: resource gold "Gold"
+# expect: machinations-more.wombat:26:20 error: a trader has no option "of". It accepts: style, fill,
+# expect: machinations-more.wombat:27:24 error: start= is for a register the player sets: register total
+# expect: machinations-more.wombat:28:28 error: the player sets a click register, so it has no formula.
+# expect: machinations-more.wombat:29:20 error: "enable" is not for a register: only for source, sink,
+# expect: machinations-more.wombat:30:19 error: "multiple" is not for a delay: only for converter, trader.
+# expect: machinations-more.wombat:33:3 error: declare resources at the top level, outside the groups.
+# expect: machinations-more.wombat:25:20 error: there is no resource "wod". Did you mean wood? Declare
+# expect: machinations-more.wombat:40:14 error: there is no resource "clay". Declare it: resource clay
+# expect: machinations-more.wombat:35:7 error: a register keeps no resources, only a value. Use a dashed
+# expect: machinations-more.wombat:36:7 error: a register keeps no resources, only a value. Use a dashed
+# expect: machinations-more.wombat:37:16 error: after a delay, the text says for how many steps it holds
+# expect: machinations-more.wombat:38:18 error: "price": only a line into a register gives a name to
+# expect: machinations-more.wombat:39:19 error: "2x" is not what a dashed line can say. Write +1 or -2
+
+resource gold "Gold" color=goldish
+resource wood
+resource wood "Again"
+resource
+resource iron big
+pool purse "Purse" of=wod
+trader deal "Deal" of=gold
+register total "Total" start=3
+register knob "Knob" click formula="a + b"
+register sum "Sum" enable
+delay camp "Camp" multiple
+pool army "Army"
+group g "G" {
+  resource stone
+}
+purse -> total
+total -> army : 1
+camp -> army : 25%
+purse ..> army : price
+purse ..> total : 2x
+army -> camp of=clay

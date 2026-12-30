@@ -1,0 +1,12 @@
+diagram machinations "A shop" direction=down
+resource gold "Gold"
+resource potion "Potions" color=#7b4fb5
+pool a1 "Player's gold" start=50 of=gold
+pool b1 "Shop's potions" start=9 of=potion
+trader deal "Trade" click
+pool a2 "Shop's gold" of=gold
+pool b2 "Player's potions" of=potion
+a1 -> deal id=price : 10
+b1 -> deal : 1
+deal -> a2 : 10
+deal -> b2 : 1

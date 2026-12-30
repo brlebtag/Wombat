@@ -1,0 +1,17 @@
+diagram machinations "Training soldiers"
+resource gold "Gold"
+resource soldier "Soldiers"
+source mine "Mine" auto of=gold
+pool purse "Purse" start=9 of=gold
+converter hire "Hire" auto of=soldier
+delay camp "Training camp"
+queue inn "Inn, one bed" auto
+pool army "Army" of=soldier
+pool rested "Rested" of=soldier
+mine -> purse : 2
+purse -> hire : 3
+hire -> camp
+camp -> army : 5
+army -> inn
+inn -> rested : D6
+camp ..> hire : ==0

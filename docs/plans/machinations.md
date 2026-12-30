@@ -163,3 +163,18 @@ What changed from the prototype:
 - **One more warning than planned:** a passive sink, converter or gate fed only by pools that do not push never does anything.
 
 Left for stage 3, as planned: `trader`, `delay`, `queue`, `register`, `resource` with `of=`. Writing one of them now gives a message that it is not drawn yet.
+
+**Stage 3, the rest (0.51.0).** `trader`, `delay`, `queue`, `register` and `resource` with `of=`. No picture of before moved.
+
+What is different from the plan, after reading the pages on these nodes again:
+
+- **`resource gold color=…`, not `fill=…`.** One color is enough: the border and the lines have it, and the inside is a light tint. Without `color=`, Wombat gives the next one of its eight.
+- **A legend** under the picture says what each color is; without it, the text of a resource had no place.
+- **The lines take the color by themselves,** from the node they leave or the one they go to, so `of=` goes on the nodes and only seldom on a line.
+- **After a delay or a queue, the text of the line is a time:** for how many steps it holds each resource. `25%` or `all` there is an error.
+- **A register** has `formula=`, written under its name, or `click` with `start=`, drawn with two arrows. Only dashed lines touch it. A formula that does not use one of its values gets a warning; the formula itself is not worked out.
+- **One word more than planned:** `multiple`, on a converter or a trader, for all it can do in one step.
+
+Not drawn: the icons of the resources, the limits of a register, the personas.
+
+What is left is stage 4, playing the diagram, only if wanted and with a plan of its own.

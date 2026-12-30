@@ -1,0 +1,20 @@
+diagram machinations "Training soldiers"
+# Two kinds of resource, each with its color, and a camp that takes 5 steps to train a soldier.
+# Run: wombat examples/game-soldiers.wombat
+
+resource gold "Gold"
+resource soldier "Soldiers"
+
+source mine "Mine" auto of=gold
+pool purse "Purse" start=9 of=gold
+converter hire "Hire" auto of=soldier
+delay camp "Training camp"
+pool army "Army" of=soldier
+
+mine -> purse : 2
+purse -> hire : 3
+hire -> camp
+camp -> army : 5
+
+# only one at a time: hire waits while somebody trains
+camp ..> hire : ==0

@@ -5,7 +5,7 @@ diagram machinations "Mistakes"
 # expect: machinations.wombat:42:15 error: "auto" is not for an end: only for source, sink, pool, gate,
 # expect: machinations.wombat:43:1 error: "poll" does not start a statement. Did you mean pool? In a
 # expect: machinations.wombat:44:1 error: a drain is called a sink: sink y
-# expect: machinations.wombat:45:1 error: a trader is not drawn yet. For now there are: source, sink,
+# expect: machinations.wombat:45:10 error: a node has no " : ". Put its text in quotes: trader t "x"
 # expect: machinations.wombat:46:6 error: "gold" is already used (line 40). Use another name.
 # expect: machinations.wombat:47:12 error: a node has no " : ". Put its text in quotes: gate g "hello"
 # expect: machinations.wombat:48:17 error: a node acts in one way: auto or click, not both.
@@ -23,7 +23,7 @@ diagram machinations "Mistakes"
 # expect: machinations.wombat:52:5 error: nothing leaves an end: win stops the game.
 # expect: machinations.wombat:53:6 error: the line leaves gold and comes back to it: the resources go
 # expect: machinations.wombat:54:23 error: "3 per turn" is not a rate. Write how many go in each step:
-# expect: machinations.wombat:56:18 error: "x" is not declared. Did you mean g?
+# expect: machinations.wombat:56:18 error: "x" is not declared. Did you mean t?
 # expect: machinations.wombat:57:6 error: a dashed line to a line says what it does to it: gold ..> dig
 # expect: machinations.wombat:58:16 error: "+-1" is not what a dashed line can say. Write +1 or -2 (changes
 # expect: machinations.wombat:59:16 error: "=3" is not what a dashed line can say. To ask if it is equal,
@@ -42,7 +42,7 @@ sink spend "Spend" random
 end win "Win" auto
 poll x
 drain y
-trader t
+trader t : x
 pool gold "Again"
 gate g "G" : hello
 pool p "P" auto click

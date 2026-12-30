@@ -68,6 +68,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **qualifier** | in a class diagram, a key on the side of a class that picks the other end of an association: `Bank [account : Number] -- Person`. [UML structure](uml/class.md) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](free/layout.md#hints) |
 | **rate** | in a Machinations diagram, how many resources move along a line in each step: `mine -> gold : 3`. [Machinations](economy/machinations.md) |
+| **register** | in a Machinations diagram, a value worked out from others, or set by the player: `register cost "Cost" formula="base * n"`. [Machinations](economy/machinations.md) |
 | **relationship** | in a conceptual model, how entities are related, drawn as a diamond: `relationship Places`. [Databases](db/conceptual.md) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](start/04-talking.md#a-remark-you-to-claude) |
 | **schema** | in a database, a set of tables with a name, as a folder: `schema sales { table orders { … } }`, and the table is `sales.orders`. [Databases](db/physical.md#schemas) |
@@ -84,6 +85,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **table** | where a database keeps its rows: `table orders { … }`, with a column on each line. [Databases](db/physical.md) |
 | **text as curves** | an SVG whose letters are drawn as shapes (`--text-curves`): the same on every computer. [Checking](start/02-checking.md#text-as-curves) |
 | **timing diagram** | a diagram of how the state of each part changes over time: `diagram uml timing`, one band per lifeline and a time axis. [UML interactions](uml/timing.md) |
+| **trader** | in a Machinations diagram, a node where two owners swap resources: `trader deal "Trade" click`. [Machinations](economy/machinations.md) |
 | **union type** | in a conceptual model, an entity that is one of several others with keys of their own: `union Owner { Person; Bank; Company }`, a circle with ∪. [Databases](db/conceptual.md#union-types) |
 | **version** | one way to write some lines, to compare with another: `version side:a { … }`. [Talking](start/04-talking.md#versions-two-ways-side-by-side) |
 | **view** | in a database, a saved query, shown like a table with a dashed border: `view big_orders from=orders { … }`. [Databases](db/physical.md#schemas) |

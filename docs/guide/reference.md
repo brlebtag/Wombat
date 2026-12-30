@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.50.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.51.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -348,21 +348,25 @@ The economy of a game ([the chapter](economy/machinations.md)). It goes right un
 |---|---|
 | what makes resources, keeps them, takes them out | `source mine "Mine" auto`, `pool gold "Gold" start=10`, `sink rent "Rent" auto` |
 | what shares them out, turns them into others | `gate roll "Roll" random`, `converter build "Build a cart" click` |
+| what swaps two resources | `trader deal "Trade" click` (two lines in, two out) |
+| what holds resources for some steps | `delay camp "Camp"`, `queue dock "One crane" auto`; how long is on the line out: `camp -> army : 5` |
+| a value worked out, or set by the player | `register cost "Cost" formula="base * n"`, `register base "Base" click start=100` |
+| a kind of resource | `resource gold "Gold" color=#b7791f`, then `of=gold` on a node or a line |
 | what stops the game | `end win "Victory"` |
 | resources that move, with their rate | `mine -> gold : 3`, `a -> b -> c` |
 | a name for a line | `mine -> gold id=dig : 1` |
 | a line that changes or allows something | `carts ..> dig : +1` (a line), `gold ..> win : >=100` (a node) |
 | a group, a note, a style, the hints | as in `diagram free` |
 
-**When a node acts:** `auto` (every step), `click` (the player), `enable` (once, at the start), or nothing (passive). **How:** `push` (a pool sends, instead of taking), `all` (a pool, a gate, a sink: all or nothing), `random` (a gate: by chance).
+**When a node acts:** `auto` (every step), `click` (the player), `enable` (once, at the start), or nothing (passive). **How:** `push` (a pool sends, instead of taking), `all` (a pool, a gate, a sink: all or nothing), `multiple` (a converter, a trader: all it can in one step), `random` (a gate: by chance).
 
-**Rates,** after ` : ` on `->`: `3`, `D6`, `2D6+1`, `25%`, `all`, `5 every 60`; nothing is 1. **On `..>`:** nothing or `failed` (makes it act), `>=6`, `<3`, `==0`, `!=0`, `1..5` (allows it), `+1`, `-2`, `+1/3`, `+5%` (changes it), `=` (the same value), `+1i` (changes the `every` of a line). A text in quotes at the end is a caption: `: 3 "Dig"`.
+**Rates,** after ` : ` on `->`: `3`, `D6`, `2D6+1`, `25%`, `all`, `5 every 60`; nothing is 1. **On `..>`:** nothing or `failed` (makes it act), `>=6`, `<3`, `==0`, `!=0`, `1..5` (allows it), `+1`, `-2`, `+1/3`, `+5%` (changes it), `=` (the same value), `+1i` (changes the `every` of a line), and into a register a name for the value (`: n`). A text in quotes at the end is a caption: `: 3 "Dig"`.
 
-**Options of a node, a group or a note:** `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`; of a pool, also `start`. **Of a line:** `id` (a solid line), `style`, `stroke`, `text`, `line`, `bold`, `italic`, `weight` (a solid line weighs 8, a dashed one 1).
+**Options of a node, a group or a note:** `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`; of a pool or a `click` register, also `start`; of a register, `formula`; of a node that holds or makes resources, `of`. **Of a line:** `id` (a solid line), `of`, `style`, `stroke`, `text`, `line`, `bold`, `italic`, `weight` (a solid line weighs 8, a dashed one 1).
 
-**Checks:** nothing goes into a source; no resource leaves a sink; an end has only dashed lines into it, with a condition or a trigger; each text is one of those above. Warnings: a source, a sink, a converter or a gate that nothing makes act; a converter with no way in or out; chances of a random gate under 100%; chances mixed with parts; an end no line reaches.
+**Checks:** nothing goes into a source; no resource leaves a sink; an end has only dashed lines into it, with a condition or a trigger; each text is one of those above. Warnings: a source, a sink, a converter or a gate that nothing makes act; a converter with no way in or out; chances of a random gate under 100%; chances mixed with parts; an end no line reaches; a trader without two lines in and two out; a delay or a queue with no way in or out; a register with no value, or whose formula does not use one; a resource nothing is made of.
 
-**Not drawn yet:** `trader`, `delay`, `queue`, `register`, `resource`.
+**Colors:** `resource` without `color=` takes the next color of Wombat. A solid line has the color of its `of=`, or of the node it leaves, or of the one it goes to. A legend under the picture names the kinds in use.
 
 ## The conversation in the file
 

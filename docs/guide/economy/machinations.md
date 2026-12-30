@@ -89,7 +89,13 @@ meals ..> win : >=20
 | `sink` | takes resources out of the game | food that is eaten, a tax, ammo that is shot |
 | `gate` | keeps nothing: it shares out what comes in | a roll of the dice, a loot box |
 | `converter` | takes some resources and gives others | a smith, a shop, a kitchen |
+| `trader` | swaps two resources between two owners | gold for potions |
+| `delay` | holds each resource for some steps | a training camp, a journey |
+| `queue` | the same, one at a time | a kitchen with one cook |
+| `register` | works out a value; it keeps no resources | the price of the next level |
 | `end` | stops the game | victory, defeat |
+
+The picture above has the six you need first. The others come [further down](#traders).
 
 A sink is also called a *drain* in the books; here, it is `sink`.
 
@@ -146,6 +152,7 @@ wallet -> shop : 3
 
 - `push`, on a pool: it sends to the nodes after it, and does not take.
 - `all`, on a pool, a gate or a sink: all or nothing. With 2 coins and a price of 3, it takes nothing, instead of 2.
+- `multiple`, on a converter or a trader: it does all it can in one step, not one at a time.
 
 ## Lines that move resources
 
@@ -267,6 +274,118 @@ roll -> common : 75%
 ![A click on Loot box sends 1 to a gate with a die, and from it 5% go to Epic, 20% to Rare and 75% to Common](../img/economy/machinations-gate.svg)
 
 [▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=RY3BCsIwEETv-YploceCCkXIoRfx5sk_WLehLibZso2gfy9NRE8zPIY3k9BslCAR3yVTEc0r4EW1oFv1aRzgpq9GtobAUfjhZioBTGMEvJJJeSMY5UmTW1QjhEUY8LwIYwNGFuo0fAFrSpoBTzXRbS_92JQe9q6WfmwmD0P3I1Xl4bD7o6_Mw3Ho3Ac&name=economy-machinations-gate)
+
+## Traders
+
+A `converter` destroys some resources and makes others. A `trader` destroys nothing: two owners swap what they have. So it needs two lines in and two lines out.
+
+<!-- picture: economy/machinations-trader -->
+```wombat
+diagram machinations "A shop"
+resource gold "Gold"
+resource potion "Potions" color=#7b4fb5
+pool coins "Player's gold" start=50 of=gold
+pool shelf "Shop's potions" start=9 of=potion
+trader deal "Trade" click
+pool till "Shop's gold" of=gold
+pool bag "Player's potions" of=potion
+coins -> deal : 10
+shelf -> deal : 1
+deal -> till : 10
+deal -> bag : 1
+```
+
+![10 gold go from the player, through the trader, to the shop, and 1 potion goes from the shop, through the same trader, to the player; gold is brown, potions are purple, and a legend says so](../img/economy/machinations-trader.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY7LCsIwEEX3-YphXLgSFBRRqODKraA_ME3SNjh1SiYu_HtJ46OuMrkczr0uUBuph55sF-6UgtwV8AjayYAmepVHtB5aYQd4EnaTcJCMA57HVxGssMRqtq3XTb0xgwiDlZCFZ6anj3MdRQiaKKZqswRpqpwUVjvPDeClk2Gub7t-4F1mS2ZSJOcjOE8MeM0fBMvB3oonBeavphT-9dTUThZ9e37-MnpxKA17WC1N2TaJzHgsDqVtZD5J9mfiBQ&name=economy-machinations-trader)
+
+## Things that take time
+
+A `delay` holds each resource for some steps; many can wait in it at once. A `queue` holds them one at a time: the others wait for their turn. **The line that comes out says for how many steps**, not how many go:
+
+<!-- picture: economy/machinations-delay -->
+```wombat
+diagram machinations
+source port "Ships leave" auto
+delay sea "At sea"
+pool harbor "Harbor"
+queue dock "One crane" auto
+pool town "Unloaded"
+port -> sea : 1 every 3
+sea -> harbor : 10
+harbor -> dock
+dock -> town : D6
+```
+
+![Ships go through a delay, a circle with an hourglass, for 10 steps, to the pool Harbor; then through a queue, with an hourglass and a dot, for D6 steps each, to Unloaded](../img/economy/machinations-delay.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=Nc0xC8IwEAXgPb_ikT2gCA4dAoKDm4P4A87ksME0V9Ok0n8vjXZ694b7ng_0zDRgINeHRCVImtQkNTvGKLlA3_owTohMM2tQLaI8R1owMUGfyppajSIRPeWHZOhLS63elSvDi3tBXxPDZUqb0R6KfBL0PUUhz35VcoGxje6wB8-cFxzU2o3d_A77nfrfxjZftRFjf2KH81F9AQ&name=economy-machinations-delay)
+
+A dashed line out of a delay or a queue looks at how many are in it: `camp ..> hire : ==0` hires only when the camp is empty.
+
+## Registers
+
+A `register` works out a value from other values. Each dashed line into it gives a **name** to a value, and `formula=` says what to do with the names:
+
+<!-- picture: economy/machinations-register -->
+```wombat
+diagram machinations "Experience"
+source fight "Fight" click
+pool xp "Experience"
+converter up "Level up" auto multiple
+pool level "Level" start=1
+register base "Base cost" click start=100
+register cost "Cost of a level" formula="base * n"
+fight -> xp : 10
+xp -> up id=pay : 1
+up -> level
+level ..> cost : n
+base ..> cost : base
+cost ..> pay : =
+```
+
+![Experience turns into levels. The register Cost of a level, with fx, takes n from Level and base from the register Base cost, and gives its value to the rate of the line that pays](../img/economy/machinations-register.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=VY9NagMxDIX3PsVDy0LDZBuYLFraVS-hOpqJqcc2_gmT2wfZhLYbyXp6-iRfHK-ZN2xsry5wdTEU0MeeJDsJVsiU2LIVLG69VtCnJoL1zv6YFKPHnv77bQw3yVUyWgJ9yU08WiJwqxFb89UlL2PU9-bwEErlXOejybK6ovPfXAT0ptHG8tz69E3Tr1PboHeNcQEPMGGJeWueZ-qkFwQy4xuvZz37hONk9qRVS3CXOfFdRdO61iFm3Hg4nMeSE4LptD-K1qa_VRyQ2TwA&name=economy-machinations-register)
+
+With `click`, the player sets the value: it is drawn with two arrows, and `start=` is the first value. Only dashed lines touch a register. Wombat writes the formula under the name; it does not work it out.
+
+## Kinds of resource, with colors
+
+When a game has gold, wood and soldiers, give each one a color. `resource gold "Gold"` names it, and `of=gold` on a node says what it holds or makes:
+
+<!-- file: examples/game-soldiers.wombat -->
+<!-- picture: economy/machinations-soldiers -->
+```wombat
+diagram machinations "Training soldiers"
+# Two kinds of resource, each with its color, and a camp that takes 5 steps to train a soldier.
+# Run: wombat examples/game-soldiers.wombat
+
+resource gold "Gold"
+resource soldier "Soldiers"
+
+source mine "Mine" auto of=gold
+pool purse "Purse" start=9 of=gold
+converter hire "Hire" auto of=soldier
+delay camp "Training camp"
+pool army "Army" of=soldier
+
+mine -> purse : 2
+purse -> hire : 3
+hire -> camp
+camp -> army : 5
+
+# only one at a time: hire waits while somebody trains
+camp ..> hire : ==0
+```
+
+![Gold, in brown, goes from the mine to the purse and to Hire; soldiers, in blue, go from there through the training camp, for 5 steps, to the army. The legend under the picture says which color is which](../img/economy/machinations-soldiers.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TZHPTsMwDMbveYpP2XUtCLQDlVaJE1yQEOwFvNa00ZK4SlJK3x516f6c4sT29_tit4a6QA6Omt54SkZ8hD4EMt74DlFsazhErTY4TIKT8W2E_CBwlDE0vAVT02MyqYdJEY1YCVuQb0FoyA1IPSUkOnHEDjHxEJEEaSGALoBSbfA1-gqTuCMl8B-5wXJ86MhxcXFR5qxSFzo6sS30m9hW3x7Xcujvq3u1ppzxDP1hPGvQmATys1801CBiMYwhMvTncmjERCHtX64ljfhfDokDehMY-t2EO5UVqlq2NOef38a4XHVmUHAz9Gtws75vU2dnRb16qPCkclTUGVfhWZ2Doj7LqTOiqLNghZ1SG4i3M8QzKIGQjOMqd0-0LGfqjV3G4_go7Zx3ELNQWV45-_2j-gc&name=economy-machinations-soldiers)
+
+- Wombat picks the colors, in the order you declare them. To choose, write `color=#7b4fb5`, or a name such as `color=green`.
+- A solid line takes the color of the node it leaves, or of the one it goes to. `of=gold` on the line says it yourself: use it when one pool holds many kinds.
+- The legend under the picture has the kinds you use.
 
 ## Groups, notes, styles and hints
 
@@ -405,8 +524,8 @@ roll -> common : 50%
 warning: the chances out of the gate "roll" add up to 60%: the other 40% of the resources are lost. Make them 100%, or add a line to a sink.
 ```
 
-And also: only dashed lines leave a sink or touch an end; a dashed line ends on a node or on a line with that name; a text that is not a rate, a change or a condition gets a message that says what to write. Warnings: a source, a converter, a sink or a gate that nothing makes act; a converter with no way in or out; a gate that mixes parts and chances; an `end` no line reaches.
+And also: only dashed lines leave a sink or touch an end; a dashed line ends on a node or on a line with that name; a text that is not a rate, a change or a condition gets a message that says what to write. Warnings: a source, a converter, a sink or a gate that nothing makes act; a converter with no way in or out; a gate that mixes parts and chances; an `end` no line reaches; a trader without two lines in and two out; a delay or a queue with no way in or out; a register with nothing to work with, or whose formula leaves out one of its values.
 
-**Not drawn yet:** traders, delays, queues, registers, and resources with their own colors.
+**Not drawn:** the icons of the resources, the limits of a register, and the simulated players (*personas*) of machinations.io.
 
 Back to [the guide](../README.md).
