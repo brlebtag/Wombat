@@ -122,3 +122,32 @@ And one it did not show: a dashed line that goes **back** (the carts to the mine
 ## Recommendation
 
 Go ahead with the prototype (stage 1). The symbols and the words are simple work; the line that ends on a line decides if the pictures are good, so it comes first.
+
+## How it turned out
+
+**Stage 1, the prototype** (`.claude/prototypes/machinations/`). The five diagrams (the shooter, the composite example, the mine that grows, the loot gate, and a village with 20 nodes and 21 lines, 7 of them dashed) are written in the language of this plan and read by a small reader. Nothing in `js/` changed: the layout has a hook for a kind that adds to it, as BPMN uses for its boundary events, and it was enough.
+
+The idea of the plan works: the rate is a small box, and the dashed line ends on it. What the prototype added:
+
+- **The dashed line turns.** It runs beside the pill and then turns into it, from above or below (from the left or the right, when the diagram goes down). Both sides are tried, one line at a time, and the one with the better numbers stays. Without this, a dashed line that goes back meets the arrow of the solid line, head to head, and cannot be read.
+- **Two dashed lines to one rate** run at two distances, and do not touch.
+- **The resources go forward.** The solid lines decide the direction first; a dashed line that would close a circle is laid out backwards. So the feedback goes around the flow, not the other way.
+- **Solid lines pull more** than dashed ones (8 to 1), so the flow stays straight.
+- **A gate lets its lines out at one corner,** and each rate stands in line with its pool.
+- **When the diagram goes down,** the texts go to the right of the symbols and the converter points down.
+
+The numbers, with a pill on every rate, or only on the rates that a dashed line changes:
+
+| Diagram | Every rate | Only the changed ones | Crossings (both) |
+|---|---|---|---|
+| shooter | 351×144 | 271×146 | 0 |
+| composite | 698×236 | 649×236 | 0 |
+| mine | 492×272 | 415×272 | 0 |
+| loot | 420×600 | 345×600 | 0 |
+| village | 1286×522 | 1115×522 | 1 |
+
+No line passes over a box, on another line or on a text. The village takes about 25 ms, because each of its four lines to a rate asks for one more layout; the others take 1 to 4 ms. Two runs give the same file.
+
+**A pill on every rate** is still the recommendation. It is 8% to 30% wider, but a number on its line cannot be taken for the text of the dashed line beside it, and it is how the tool draws it.
+
+For stage 2: in a diagram that goes down, the pointer of a `click` converter touches its corner; and the time of a big economy with many lines to rates has to be measured (a limit on the sides it tries, if needed).
