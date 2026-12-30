@@ -117,7 +117,7 @@ The second one would show in the guide's own example `machinations-states`, if a
 
 ## Stages
 
-1. **The prototype** (`.claude/prototypes/play/`): the engine alone, and a table. It is right when it gives what their pages tell step by step: the delay (the first soldier arrives in step 6), the queue (steps 6 and 11), the hourglass, the change of a rate (+3 for each 2 gives 7). Then the shooter, the mine, the loot and the village. Measure the time of 1000 games of the village.
+1. **The prototype** (`.claude/prototypes/play/`): the engine alone, and a table. It is right when it gives what their pages tell step by step: the delay (the first soldier arrives in step 6), the queue (steps 6 and 11), the hourglass, the change of a rate (`+3`, when the pool grows by 2, takes a rate of 1 to 7). Then the shooter, the mine, the loot and the village. Measure the time of 1000 games of the village.
 2. **`--play`:** the `play` statement, the table, `--json`, `--step`, the formulas and the two checks; a page in the guide.
 3. **`--runs`:** many games and the summary.
 4. **The page:** the bar, the clicks, the numbers in the pools.
