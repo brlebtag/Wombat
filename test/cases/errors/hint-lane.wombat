@@ -1,0 +1,11 @@
+diagram uml activity
+# expect: hint-lane.wombat:11:7 error: "stock" is a partition: these are drawn in the order of the code.
+# expect: hint-lane.wombat:11:21 error: "sales" is a partition: these are drawn in the order of the code.
+partition sales "Sales" {
+  action sell
+}
+partition stock "Stock" {
+  action pack
+}
+sell -> pack
+place stock left of sales

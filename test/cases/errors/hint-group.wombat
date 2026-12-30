@@ -1,0 +1,16 @@
+diagram free
+# expect: hint-group.wombat:13:7 error: "web" is inside "shop": it cannot be beside it. Name something
+# expect: hint-group.wombat:14:7 error: "shop" holds other boxes, and align lines up single boxes. Name
+# expect: hint-group.wombat:15:7 error: "empty" has no box inside, so there is nothing to place.
+group shop "Shop" {
+  node web "Web"
+}
+group empty "Empty" {
+}
+node db "DB"
+web -> db
+db -> x
+place web below shop
+align shop db
+place empty below db
+place db above shop

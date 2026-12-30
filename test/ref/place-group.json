@@ -1,0 +1,15 @@
+{
+ "boxes": 8,
+ "lines": 4,
+ "groups": 3,
+ "crossings": 1,
+ "bends": 2,
+ "length": 738,
+ "overlaps": 0,
+ "throughBox": 0,
+ "lineOverlap": 0,
+ "labelHits": 0,
+ "width": 538,
+ "height": 620,
+ "png": "1b79abd8b7cd1be9a3e31b4c951f911a"
+}

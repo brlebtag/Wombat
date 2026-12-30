@@ -41,8 +41,11 @@
       if (axis === layerAxis) H.below.push(layerSign > 0 ? [a, b, hint] : [b, a, hint]);
       else H.order.push([b, a, hint]);
     };
+    // a group on a layer: the first box inside it is
+    const groups = new Map(model.groups.map((g) => [g.id, g]));
+    const boxOf = (id) => { if (!groups.has(id)) return id; const n = model.nodes.find((x) => { let p = x.parent; while (p) { if (p === id) return true; p = (groups.get(p) || {}).parent; } return false; }); return n ? n.id : id; };
     for (const h of model.hints) {
-      if (h.kind === 'rank') H.same.push(h.ids.map((r) => r.id));
+      if (h.kind === 'rank') H.same.push(h.ids.map((r) => boxOf(r.id)));
       else if (h.kind === 'align') H.align.push(h.ids.map((r) => r.id));
       else if (h.kind === 'place') {
         const a = h.a.id, b = h.b.id;

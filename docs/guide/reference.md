@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.51.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.52.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -53,7 +53,7 @@ Any boxes and lines ([the chapter](free/README.md): [boxes](free/boxes.md), [lin
 | a style | `style main fill=#eef stroke=#336 bold=true` |
 | a line | `a -> b`, `a -> b -> c : label`, `a "1" -- "0..*" b` |
 | same layer | `rank same a b c` |
-| a relative place | `place a below b`, `place a above b`, `place a left of b`, `place a right of b` |
+| a relative place | `place a below b`, `place a above b`, `place a left of b`, `place a right of b` (in `place` and `rank same`, `a` and `b` are boxes or groups, also a UML node with a block; a group moves whole) |
 | one line across the layers | `align a b c` |
 
 **Shapes:** `box`, `rounded`, `pill`, `ellipse`, `circle`, `diamond`, `hexagon`, `cylinder`, `cloud`, `document`, `person`, `queue`, `folder`, `note`.

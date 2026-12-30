@@ -6,7 +6,6 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 Three notes from the ToReplyMe project, each a limit met while drawing a real diagram. Not checked yet against the Wombat of today.
 
-- [`place` next to a node that holds other boxes](place-a-node-with-a-block.md): `place a below vercel` says that `vercel` is not an element, when it is a node with a block. Accept it in `place` and `rank same`, or say the true reason.
 - [Line texts drawn inside a group, far from their lines](line-texts-inside-a-group.md): the text of a line that leaves a group may be drawn in the empty middle of the group, with no warning. Put it on a stretch outside, and count the texts that are away from their line.
 - [Two fk lines drawn on top of each other](lines-on-lines-in-a-database-diagram.md): in a database diagram with 23 tables, two lines share 8 pixels, and only another order of the tables solves it. The router would give one of them another track.
 
@@ -20,6 +19,7 @@ Written, and put away. **None of these is started, suggested or counted as open,
 
 The plans whose stages are all done. Each one ends with "How it turned out".
 
+- [`place` next to a node that holds other boxes](place-a-node-with-a-block.md): from the ToReplyMe project. `place` and `rank same` take a group, also a UML node with a block, and move it whole. Done: 0.52.0.
 - [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters, traders, delays, queues and registers, with dashed lines that change the rate of another line, and a color for each resource. A prototype, then two stages, done in 0.50.0 and 0.51.0. Playing the diagram became [a plan of its own](play-a-machinations-diagram.md).
 - [A flowchart written like code](flowchart-as-code.md): `if`, `else`, `else if`, `while`, `repeat … until` and `for` in a flowchart; the steps in order, names optional, and the same picture, byte for byte, as the long form with boxes and lines. A prototype, then three stages. Done: the prototype, then 0.48.0 (if, else, while, repeat and for, together) and 0.49.0 (lanes, with lane=).
 - [A diagram opened from a link](open-from-a-link.md): as the Ferret's "▶ Tocar na página". `#code=…&name=…` in the address opens a diagram on the page, beside the others; the guide gets a link "▶ Open in the studio" under each picture, checked by `npm test`; later, File › Copy a link and `--link`. Three stages, done in 0.45.0 to 0.47.0.

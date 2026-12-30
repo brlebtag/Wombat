@@ -1,0 +1,21 @@
+diagram uml deployment "A node with a block in the hints" direction=down
+node cdn "CDN"
+node cloud "Cloud" {
+  environment web "Web" {
+    artifact site "site"
+    artifact admin "admin"
+  }
+  artifact files "files"
+}
+node server "Server" {
+  artifact api "api"
+  artifact db "db"
+}
+node backup "Backup"
+node mail "Mail"
+site -- api : HTTPS
+api -- db
+admin -- mail
+cdn -- files
+place backup below server
+place mail left of server

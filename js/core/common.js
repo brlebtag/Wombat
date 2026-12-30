@@ -131,15 +131,36 @@
     ctx.model.hints.push({ kind: 'place', rel, a: ref(1), b: ref(k), line: st.line, col: st.col });
   }
 
-  // after all the elements: the hints must name elements that exist
+  // after all the elements: the hints must name elements that exist. A group with boxes inside (a UML node with a
+  // block, a package) goes in place and rank same too, and moves whole; a lane does not: its place is its order
+  const BANDS = ['lane', 'uml-partition', 'bpmn-pool', 'bpmn-lane'];
   function checkHints(ctx, has, names) {
-    const ok = (r) => {
+    const m = ctx.model, groups = new Map(m.groups.map((g) => [g.id, g])), nodes = new Map(m.nodes.map((n) => [n.id, n]));
+    const within = (id, gid) => { let p = (nodes.get(id) || groups.get(id) || {}).parent; while (p) { if (p === gid) return true; p = (groups.get(p) || {}).parent; } return false; };
+    const ok = (r, kind) => {
       if (has(r.id)) return true;
+      const g = groups.get(r.id);
+      if (g) {
+        if (BANDS.includes(g.kind)) { ctx.error(r.line, r.col, `"${r.id}" is ${g.kind === 'bpmn-pool' ? 'a pool' : g.kind === 'uml-partition' ? 'a partition' : 'a lane'}: these are drawn in the order of the code. Move its block, or name a box inside it.`); return false; }
+        const inside = m.nodes.filter((n) => within(n.id, g.id));
+        if (!inside.length) { ctx.error(r.line, r.col, `"${r.id}" has no box inside, so there is nothing to place.`); return false; }
+        if (kind !== 'align') return true;
+        ctx.error(r.line, r.col, `"${r.id}" holds other boxes, and align lines up single boxes. Name a box inside it, for example ${inside[0].id}.`);
+        return false;
+      }
       const near = closest(r.id, names());
       ctx.error(r.line, r.col, `"${r.id}" is not an element of this diagram.${near ? ` Did you mean ${near}?` : ''}`);
       return false;
     };
-    ctx.model.hints = ctx.model.hints.filter((h) => (h.kind === 'place' ? ok(h.a) & ok(h.b) : h.ids.map(ok).every(Boolean)));
+    ctx.model.hints = ctx.model.hints.filter((h) => {
+      const refs = h.kind === 'place' ? [h.a, h.b] : h.ids;
+      if (!refs.map((r) => ok(r, h.kind)).every(Boolean)) return false;
+      for (const r of refs) { // a box and the group that holds it are not beside each other
+        const out = refs.find((x) => within(r.id, x.id));
+        if (out) { ctx.error(r.line, r.col, `"${r.id}" is inside "${out.id}": it cannot be beside it. Name something outside.`); return false; }
+      }
+      return true;
+    });
   }
 
   // ---- the first line: diagram <sub-language> ["Title"] [direction=…] ----

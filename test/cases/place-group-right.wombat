@@ -1,0 +1,15 @@
+diagram free "Groups beside each other" direction=right
+group a "A" {
+  node a1 "One"
+  node a2 "Two"
+}
+group b "B" {
+  node b1 "Three"
+  node b2 "Four"
+}
+node c "Alone"
+a1 -> a2
+b1 -> b2
+place b above a
+place c below a
+rank same a b

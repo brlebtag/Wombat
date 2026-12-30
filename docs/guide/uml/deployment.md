@@ -194,6 +194,8 @@ note "Copied every night." on backup
 
 [▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=bY67csMgEEV7vuLOupYrF25UREnhP3ANYlEYw8Ig5Iz-PgOyU6Xaxz17Zq3XS9ERWwywnEPaI0sF3bzUleCKjjwmUWvdA2MOabNwPoTxxFd3cU5JsowfNqA7G0Lnxs4dkc4Z9JHzP5E1oK-JjsHo-bFl0NQrqaYchnaummIYYM27O1hVtDyw6thNr10Oev6TFb98VyTXT4NfpD_aJNYoSZVBnyl7tuAnlx3S-DMhyVv3Cw&name=uml-deployment-hints)
 
+A node with a block goes in `place` and `rank same` too, and moves whole: `place backup below server`. See [place with a group](../free/layout.md#place-with-a-group).
+
 ## Everything on one table
 
 | Written | What it is |

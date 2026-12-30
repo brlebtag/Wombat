@@ -130,6 +130,36 @@ api -> logs
 
 On the page, dragging a box beside another writes a `place` line for you.
 
+### place with a group
+
+<!-- picture: free/place-group -->
+```wombat
+diagram free "A shop"
+group site "Site" {
+  node web "Web"
+  node admin "Admin"
+}
+group office "Office" {
+  node mail "Mail"
+  node files "Files"
+}
+node backup "Backup"
+web -> admin
+mail -> files
+place office left of site
+place backup below site
+```
+
+![Two groups side by side, Office on the left of Site, though Site comes first in the code; Backup is below the group Site](../img/free/place-group.svg)
+
+[▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=TY47CsMwEER7nWLY3lcwOEW6kCJF6pW1cpbIlvAHFyZ3D5LtkOrBLPNmnXI3cg8_ioAaTK-YyHRjXBImnQX00FkImwGG6ASrWNBTLJ0Bu14HUJNB5nN0o_faCuhe-NfvWQPoxhp-Bq9BJtA1IxtKaLl9Lwl0KSSTd6t6XzNFUtV706TArZyLQfyM6Mvzx-VQWQlx3fMv&name=free-place-group)
+
+`place` and `rank same` also take a group, and it moves whole. In UML, a node, a package or a component with a block is a group too: `place backup below server`.
+
+- `below` and `above` count from the whole group: `backup` goes below everything inside `site`.
+- `left of`, `right of` and `rank same` put the first box of the group on the same row as the other. The groups then stand side by side.
+- `align` takes single boxes only. A lane or a pool takes no hint: its place is its order in the code.
+
 ### align: one line across the layers
 
 <!-- picture: free/align -->

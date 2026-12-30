@@ -7,7 +7,7 @@
                 (portAt: { nodeId: offset }, a fixed place for the line's end on that box's side, from the middle of the
                 side; portW: the part of its side a box spreads its other lines on, and the box does not grow for them;
                 edge: 'first' or 'last', a box in the first or last layer of its group: a point on its border)
-                hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] },
+                hints: { same: [[id…]], below: [[a, b, hint]], order: [[left, right, hint]], align: [[a, b]] },   (below, order: a box or a group)
                 lanes: [cid…] }   (lanes: top-level groups that run the whole height, in this order: UML's partitions)
    Output { nodes: {id: {x,y,w,h}}, clusters: {id: {x,y,w,h}}, edges: {id: {points, label: {x,y,w,h}|null, loop}},
             warnings: [{ hint, msg }], stats }   (boxes by their top-left corner; points from u to v) */
@@ -85,16 +85,20 @@ function layered(G, opt = {}) {
   const find = (k) => { while (uf.get(k) !== k) k = uf.get(k); return k; };
   const unite = (a, b) => { const x = find(a), y = find(b); if (x === y) return; if (nodes.get(x).decl < nodes.get(y).decl) uf.set(y, x); else uf.set(x, y); };
   for (const ids of H.same || []) for (let i = 1; i < ids.length; i++) if (nodes.has(ids[0]) && nodes.has(ids[i])) unite(ids[0], ids[i]);
-  for (const [a, b] of H.order || []) if (nodes.has(a) && nodes.has(b)) unite(a, b);
+  // a group in a hint: below it is below all its boxes; beside it is on the layer of its first box
+  const boxesOf = (id) => (nodes.has(id) ? [id] : clusters.has(id) ? [...nodes.keys()].filter(k => cAnc(nodes.get(k).parent).includes(id)) : []);
+  for (const [a, b] of H.order || []) { const x = boxesOf(a)[0], y = boxesOf(b)[0]; if (x && y) unite(x, y); }
   for (const e of edges) e.flat = find(e.u) === find(e.v);
   // place a below b: kept unless it contradicts the lines or another hint
   const below = [];
   for (const [a, b, hint] of H.below || []) {
-    if (!nodes.has(a) || !nodes.has(b)) continue;
-    if (find(a) === find(b)) { warnings.push({ hint, msg: 'these two are also on the same layer (rank same), so one cannot be below the other. Remove one of the hints.' }); continue; }
-    below.push({ a: find(a), b: find(b), hint });
+    const A = boxesOf(a), B = boxesOf(b);
+    if (A.some(x => B.some(y => find(x) === find(y)))) { warnings.push({ hint, msg: 'these two are also on the same layer (rank same), so one cannot be below the other. Remove one of the hints.' }); continue; }
+    for (const x of A) for (const y of B) below.push({ a: find(x), b: find(y), hint });
   }
-  {
+  const leftOut = new Set(); // the hints that could not be kept
+  for (let again = true; again;) {
+    again = false;
     // cycles between boxes (a group of rank same counts as one): the hints first, never turned; a line that
     // closes a cycle is turned around; a hint that closes one is dropped
     const out = new Map(); for (const k of nodes.keys()) out.set(find(k), []);
@@ -110,11 +114,15 @@ function layered(G, opt = {}) {
         if (top[1] < list.length) {
           const x = list[top[1]++];
           const s = state.get(x.to);
-          if (s === 1) { if (x.e) x.e.rev2 = true; else { x.h.dropped = true; warnings.push({ hint: x.h.hint, msg: 'this hint contradicts the lines (or another hint) and was left out. The lines decide which box goes above.' }); } }
+          if (s === 1) { if (x.e) x.e.rev2 = true; else { x.h.dropped = true; leftOut.add(x.h.hint); warnings.push({ hint: x.h.hint, msg: 'this hint contradicts the lines (or another hint) and was left out. The lines decide which box goes above.' }); if (below.some(h => h !== x.h && h.hint === x.h.hint)) again = true; } }
           else if (!s) { state.set(x.to, 1); st.push([x.to, 0]); }
         } else { state.set(top[0], 2); st.pop(); }
+        if (again) break;
       }
+      if (again) break;
     }
+    // a hint with a group makes many pairs: when one cannot be kept, all go, and the search starts over without them
+    if (again) { for (const e of edges) e.rev2 = false; for (let i = below.length - 1; i >= 0; i--) if (leftOut.has(below[i].hint)) below.splice(i, 1); continue; }
     for (const e of edges) if (e.rev2) { const t = e.u; e.u = e.v; e.v = t; e.rev = !e.rev; }
   }
 
@@ -463,18 +471,47 @@ function layered(G, opt = {}) {
       L.splice(L.indexOf(it), 1); L.splice(from, 0, it); setPos(L);
       return false;
     };
+    // a group moves whole, in all the layers it shares with the other; the order of all the layers must still agree
+    const agree = () => {
+      const num = new Map(), list = [], key = (it) => { const k = it.kind === 'border' ? it.side + ':' + it.of : 'n:' + it.id; if (!num.has(k)) num.set(k, num.size); return num.get(k); };
+      for (const L of layers) for (let i = 0; i + 1 < L.length; i++) list.push({ v: key(L[i]), w: key(L[i + 1]) });
+      return acyclic(num.size, list) && layers.every(nestedOK);
+    };
+    const block = (L, id) => {
+      if (nodes.has(id)) { const i = L.indexOf(nodes.get(id).item); return i < 0 ? null : [i, i]; }
+      const i = L.findIndex(it => it.kind === 'border' && it.side === 'L' && it.of === id);
+      return i < 0 ? null : [i, L.findIndex(it => it.kind === 'border' && it.side === 'R' && it.of === id)];
+    };
+    const moveBlocks = (a, b, last) => { // a before b (last: b goes after a)
+      const old = layers.map(L => L.slice());
+      for (const L of layers) {
+        const p = block(L, a), q = block(L, b);
+        if (!p || !q || p[0] < q[0]) continue;
+        if (last) { const part = L.splice(q[0], q[1] - q[0] + 1); L.splice(p[1] - part.length + 1, 0, ...part); } else { const part = L.splice(p[0], p[1] - p[0] + 1); L.splice(q[0], 0, ...part); }
+        setPos(L);
+      }
+      if (agree()) return true;
+      layers.forEach((L, i) => { L.splice(0, L.length, ...old[i]); setPos(L); });
+      return false;
+    };
     for (const [a, b, hint] of H.order || []) {
+      if (clusters.has(a) || clusters.has(b)) {
+        if (!moveBlocks(a, b, false) && !moveBlocks(a, b, true)) warnings.push({ hint, msg: 'the lines or the groups around these two leave no room for this order, so it was left out.' });
+        continue;
+      }
       const A = nodes.get(a), B = nodes.get(b);
       if (!A || !B || A.rank !== B.rank || A.item.pos < B.item.pos) continue;
       if (!tryMove(layers[A.rank], A.item, B.item.pos, () => true)) warnings.push({ hint, msg: 'the two boxes are in different groups, so this order could not be kept.' });
     }
+    const kept = () => (H.order || []).filter(([a, b]) => layers.every(L => { const p = block(L, a), q = block(L, b); return !p || !q || p[0] < q[0]; })).length;
+    const hintsKept = kept();
     for (const e of edges) {
       if (!e.flat) continue;
       const a = e.chain[0], b = e.chain[1], L = layers[a.rank];
       const [l, r] = a.pos < b.pos ? [a, b] : [b, a];
       if (L.slice(l.pos + 1, r.pos).every(it => it.kind === 'border')) continue;
       const before = crossings();
-      tryMove(L, r, l.pos + 1, () => crossings() <= before);
+      tryMove(L, r, l.pos + 1, () => crossings() <= before && kept() >= hintsKept);
     }
     for (const e of edges) {
       if (!e.flat) continue;

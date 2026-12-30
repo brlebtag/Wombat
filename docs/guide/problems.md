@@ -56,7 +56,7 @@ In UML, every name is declared (`class Customer`) before a line uses it. The mes
 shop.wombat:3:7 error: "c" is not an element of this diagram. Did you mean a?
 ```
 
-A hint (`place`, `rank same`, `align`) names boxes that exist.
+A hint (`place`, `rank same`, `align`) names boxes that exist. `place` and `rank same` also take a group.
 
 ```
 shop.wombat:2:12 error: a node has no option "colour". It accepts: shape, style, fill, stroke, text, line, size, bold, italic.
