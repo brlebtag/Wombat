@@ -4,7 +4,11 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-Nothing now.
+Three notes from the ToReplyMe project, each a limit met while drawing a real diagram. Not checked yet against the Wombat of today.
+
+- [`place` next to a node that holds other boxes](place-a-node-with-a-block.md): `place a below vercel` says that `vercel` is not an element, when it is a node with a block. Accept it in `place` and `rank same`, or say the true reason.
+- [Line texts drawn inside a group, far from their lines](line-texts-inside-a-group.md): the text of a line that leaves a group may be drawn in the empty middle of the group, with no warning. Put it on a stretch outside, and count the texts that are away from their line.
+- [Two fk lines drawn on top of each other](lines-on-lines-in-a-database-diagram.md): in a database diagram with 23 tables, two lines share 8 pixels, and only another order of the tables solves it. The router would give one of them another track.
 
 ## Archived
 
