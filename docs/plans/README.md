@@ -4,7 +4,7 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-Nothing now.
+- [A title wider than its picture](long-titles.md): a small diagram with a long title loses the end of the title, with no warning. The picture would grow to the right to hold it. No diagram of today is cut, and none would change. One small stage.
 
 ## Archived
 
