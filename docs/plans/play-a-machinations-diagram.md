@@ -1,5 +1,7 @@
 # Playing a Machinations diagram
 
+> **Archived on 30/12/2026.** Wombat makes diagrams, it does not run them. This plan is kept for reference, and nothing in it is done unless the user asks for it by its name.
+
 Today Wombat draws the economy of a game ([Machinations diagrams](machinations.md)). This plan adds the other half: **playing it**, step by step, to see the numbers. How long until the player has 100 gold? Does the ammo ever run out? Is the raid won one time in five, or one in two?
 
 It was stage 4 of the first plan, left for a plan of its own, because the order of things inside a step decides every number.

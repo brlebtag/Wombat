@@ -4,7 +4,13 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-- [Playing a Machinations diagram](play-a-machinations-diagram.md): `--play 20` plays the economy of a game step by step and prints a table with the number in each pool; the clicks of the player and the seed of the dice are written in the file; `--runs 1000` says how often each end is reached. The rules of a step, from the pages of machinations.io, and what Wombat has to decide. A prototype first, then three stages.
+Nothing now.
+
+## Archived
+
+Written, and put away. **None of these is started, suggested or counted as open, unless the user asks for it by its name.**
+
+- [Playing a Machinations diagram](play-a-machinations-diagram.md): `--play 20` plays the economy of a game step by step and prints a table with the number in each pool; the clicks of the player and the seed of the dice are written in the file; `--runs 1000` says how often each end is reached. The rules of a step, from the pages of machinations.io, and what Wombat has to decide. A prototype first, then three stages. Archived on 30/12/2026: Wombat makes diagrams, it does not run them (a BPMN process can be run too, and that is not part of the project either).
 
 ## Done
 
