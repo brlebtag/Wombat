@@ -1,0 +1,7 @@
+diagram free "Another track"
+t2 -> t3
+t4 -> t5
+t2 -> t5
+t2 -> t7
+t1 -> t3
+t6 -> t7

@@ -674,7 +674,7 @@ function layered(G, opt = {}) {
       const x1 = a.x + anchor(a, e, 'out'), x2 = b.x + anchor(b, e, 'in');
       if (Math.abs(x1 - x2) < 0.5) { e.jogs.push(null); continue; }
       const busKey = e.bus && i === 0 ? `bus:${a.id}` : null;
-      const j = { x1, x2, busKey, e, r: a.rank };
+      const j = { x1, x2, busKey, e, r: a.rank, a, b };
       e.jogs.push(j); channels[a.rank].push(j);
     }
   }
@@ -702,6 +702,43 @@ function layered(G, opt = {}) {
         if (costAbove(B, A) < costAbove(A, B)) { groups[i] = B; groups[i + 1] = A; moved = true; }
       }
       if (!moved) break;
+    }
+    // still two lines on each other: swapping neighbors was not enough, so one of the two jumps over what is between
+    const total = (L) => { let c = 0; for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length; k++) c += costAbove(L[i], L[k]); return c; };
+    for (let pass = 0; pass < groups.length; pass++) {
+      let hit = null;
+      for (let i = 0; i < groups.length && !hit; i++) for (let k = i + 1; k < groups.length && !hit; k++) if (same(groups[i].bots, groups[k].tops)) {
+        let least = total(groups);
+        for (const from of [k, i]) for (let to = 0; to < groups.length; to++) {
+          const L = groups.slice(); L.splice(to, 0, L.splice(from, 1)[0]);
+          const c = total(L);
+          if (c < least) { least = c; hit = L; }
+        }
+      }
+      if (!hit) break;
+      groups.splice(0, groups.length, ...hit);
+    }
+    // and when no order solves it (each line arrives where the other one leaves), an end moves 6 pixels on its box
+    const strangers = (j, k) => ![k.e.u, k.e.v].some(x => x === j.e.u || x === j.e.v);
+    for (let i = 0; i < groups.length; i++) for (let k = i + 1; k < groups.length; k++) {
+      const A = groups[i], B = groups[k], [p, q] = [A.jogs[0], B.jogs[0]];
+      if (A.jogs.length > 1 || B.jogs.length > 1 || p.flat || q.flat || !strangers(p, q) || Math.abs(p.x2 - q.x1) >= 1) continue;
+      const move = (g, j, it, map, end) => {
+        const n = it.node;
+        if (!n || n.onePort || g.bus || (j.e.portAt && j.e.portAt[n.id] !== undefined)) return false;
+        const away = Math.sign(j[end] - j[end === 'x1' ? 'x2' : 'x1']);
+        for (const d of [6 * away, -6 * away]) {
+          const x = j[end] + d, list = end === 'x1' ? it.down : it.up;
+          if (Math.abs(x - it.x) > (n.portW || n.w) / 2 - 6) continue;
+          if (list.some(o => o.e !== j.e && Math.abs(it.x + (map.get(o.e.id) || 0) - x) < 5)) continue;
+          if (groups.some(o => o !== g && (end === 'x1' ? o.bots : o.tops).some(y => Math.abs(y - x) < 1))) continue;
+          map.set(j.e.id, map.get(j.e.id) + d); j[end] = x;
+          g.lo = Math.min(j.x1, j.x2); g.hi = Math.max(j.x1, j.x2); g.tops = [j.x1]; g.bots = [j.x2];
+          return true;
+        }
+        return false;
+      };
+      if (!move(A, p, p.b, portIn, 'x2')) move(B, q, q.a, portOut, 'x1');
     }
     let n = 0;
     groups.forEach((g, i) => {

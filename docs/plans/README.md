@@ -4,9 +4,7 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-Three notes from the ToReplyMe project, each a limit met while drawing a real diagram. Not checked yet against the Wombat of today.
-
-- [Two fk lines drawn on top of each other](lines-on-lines-in-a-database-diagram.md): in a database diagram with 23 tables, two lines share 8 pixels, and only another order of the tables solves it. The router would give one of them another track.
+Nothing now.
 
 ## Archived
 
@@ -18,6 +16,7 @@ Written, and put away. **None of these is started, suggested or counted as open,
 
 The plans whose stages are all done. Each one ends with "How it turned out".
 
+- [Two fk lines drawn on top of each other](lines-on-lines-in-a-database-diagram.md): from the ToReplyMe project. When two lines would share a stretch, one gets another track, or its end moves 6 pixels. Done: 0.54.0.
 - [Line texts drawn inside a group, far from their lines](line-texts-inside-a-group.md): from the ToReplyMe project. The text of a line to a group goes beside the part of the line that is seen, and a text far from its line gets a warning. Done: 0.53.0.
 - [`place` next to a node that holds other boxes](place-a-node-with-a-block.md): from the ToReplyMe project. `place` and `rank same` take a group, also a UML node with a block, and move it whole. Done: 0.52.0.
 - [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters, traders, delays, queues and registers, with dashed lines that change the rate of another line, and a color for each resource. A prototype, then two stages, done in 0.50.0 and 0.51.0. Playing the diagram became [a plan of its own](play-a-machinations-diagram.md).

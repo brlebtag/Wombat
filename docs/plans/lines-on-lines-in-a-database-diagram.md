@@ -1,6 +1,6 @@
 # Two fk lines drawn on top of each other
 
-Written from the ToReplyMe project (December 2026), while drawing `diagramas/novo/der-conta-acesso.wombat`: a `diagram db physical` with `direction=down`, 23 boxes and 25 lines. Nothing here is built; it is for the session of Wombat itself to weigh.
+Written from the ToReplyMe project (December 2026), while drawing `diagramas/novo/der-conta-acesso.wombat`: a `diagram db physical` with `direction=down`, 23 boxes and 25 lines.
 
 ## What happened
 
@@ -29,3 +29,11 @@ Recommendation: the first. The order that solves it was found by trial.
 ## What changes in the project
 
 Nothing: the diagram is already clean.
+
+## How it turned out (0.54.0)
+
+- **The cause:** the tracks of a corridor were put in order by swapping neighbors only. Two lines that needed to change places, with other lines between them, never did.
+- Now, as the last step, one of the two moves to any track that ends the overlap with the fewest crossings. In the diagram of this note, with the old order of the tables, the overlap is gone, with 3 crossings in place of 2 (the overlap was hiding one).
+- **It was not only for big diagrams.** Four boxes were enough: `a -> d`, `a -> c`, `b -> d`, `b -> c`. There, each line arrives in the column where the other one leaves, and no order of the tracks solves it. In that case the end of one line moves 6 pixels on its box.
+- Measured on 2500 random diagrams with groups: 42 overlaps before, 0 now. The crossings went from 3497 to 3545, about 1 in 70: most overlaps were hiding one.
+- It acts only where two lines would be on top of each other. No picture of the tests changed.

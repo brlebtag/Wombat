@@ -1,0 +1,5 @@
+diagram free "Swapped ends"
+a -> d
+a -> c
+b -> d
+b -> c
