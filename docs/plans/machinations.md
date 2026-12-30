@@ -151,3 +151,15 @@ No line passes over a box, on another line or on a text. The village takes about
 **A pill on every rate** is still the recommendation. It is 8% to 30% wider, but a number on its line cannot be taken for the text of the dashed line beside it, and it is how the tool draws it.
 
 For stage 2: in a diagram that goes down, the pointer of a `click` converter touches its corner; and the time of a big economy with many lines to rates has to be measured (a limit on the sides it tries, if needed).
+
+**Stage 2, the first version (0.50.0).** `source`, `sink`, `pool`, `gate`, `converter` and `end`, both kinds of line, a dashed line to a line by its `id=`, with a pill on every rate, as the user chose. The code is in `js/machinations/`; the layout did not change, and no picture of the other kinds moved.
+
+What changed from the prototype:
+
+- **The marks have their own room.** A dashed line could pass over the bolt of a node; the box of a node now holds its mark. The pictures got up to 15% wider (the shooter: 351 to 405; the village: 1286 to 1364). The pointer of a converter no longer touches its corner when the diagram goes down.
+- **A big economy.** Trying both sides of each dashed line took 20 seconds with 92 nodes and 23 lines to rates. Above a fixed size (lines to rates times all the lines, 600), the side comes from where the source of the line is, with no tries: 1.6 seconds, with 42 crossings instead of 31. Below it nothing changes; the village takes about 33 ms.
+- **The pill belongs to its line** in `--info`, `--check` and on the page: the line is `mine -> gold : 1`, and a click on the pill goes to it.
+- **Up and left** work too, and are among the test cases.
+- **One more warning than planned:** a passive sink, converter or gate fed only by pools that do not push never does anything.
+
+Left for stage 3, as planned: `trader`, `delay`, `queue`, `register`, `resource` with `of=`. Writing one of them now gives a message that it is not drawn yet.

@@ -17,7 +17,7 @@ Four short lessons for everyone, whatever diagram you want to draw.
 
 ## The kinds of diagram
 
-The first line of a file says the kind: `diagram free`, `diagram uml class`, `diagram db physical`… Wombat has five families of diagrams, its **sub-languages**. Pick the one you need; each kind of diagram has its own page.
+The first line of a file says the kind: `diagram free`, `diagram uml class`, `diagram db physical`… Wombat has six families of diagrams, its **sub-languages**. Pick the one you need; each kind of diagram has its own page.
 
 | Sub-language | For | The diagrams |
 |---|---|---|
@@ -27,6 +27,7 @@ The first line of a file says the kind: `diagram free`, `diagram uml class`, `di
 | **UML: interactions** | who talks to whom, and when | [sequence](uml/sequence.md), [communication](uml/communication.md), [interaction overview](uml/overview.md), [timing](uml/timing.md); [from PlantUML](uml/from-plantuml.md) |
 | **Databases** | the data of a system, at three levels | [physical](db/physical.md), [logical](db/logical.md), [conceptual (Chen)](db/conceptual.md); [from SQL](db/from-sql.md) |
 | **Processes** | the steps of a task or a business | [flowchart](process/flowchart.md), [BPMN](process/bpmn.md) |
+| **Game economies** | how the resources of a game move | [Machinations](economy/machinations.md) |
 
 ## To look things up
 

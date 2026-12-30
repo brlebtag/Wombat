@@ -1,0 +1,30 @@
+diagram machinations "Warnings"
+# expect: machinations-rules.wombat:10:8 warning: nothing makes the source "idle" act. Add auto (every
+# expect: machinations-rules.wombat:12:11 warning: the converter "shop" turns resources into others,
+# expect: machinations-rules.wombat:13:11 warning: nothing makes the converter "forge" act, and the pool
+# expect: machinations-rules.wombat:14:6 warning: nothing makes the sink "rent" act, and the pool gold
+# expect: machinations-rules.wombat:15:6 warning: the chances out of the gate "roll" add up to 50.5%:
+# expect: machinations-rules.wombat:16:6 warning: the ways out of the gate "mix" mix chances (50%) and
+# expect: machinations-rules.wombat:19:5 warning: nothing reaches the end "win", so the game never stops
+
+source idle "Idle"
+pool gold "Gold"
+converter shop "Shop" click
+converter forge "Forge"
+sink rent "Rent"
+gate roll "Roll" auto random
+gate mix "Mix" auto
+pool a "A"
+pool b "B"
+end win "Win"
+idle -> gold
+gold -> shop : 10
+gold -> forge : 1
+forge -> a
+gold -> rent
+gold -> roll
+roll -> a : 20%
+roll -> b : 30.5%
+gold -> mix
+mix -> a : 2
+mix -> b : 50%

@@ -1,0 +1,74 @@
+diagram machinations "Mistakes"
+# expect: machinations.wombat:38:20 error: "push" is not for a source: only for pool.
+# expect: machinations.wombat:40:27 error: "Text" is not expected here. Write: pool gold "Text", then
+# expect: machinations.wombat:41:20 error: "random" is not for a sink: only for gate.
+# expect: machinations.wombat:42:15 error: "auto" is not for an end: only for source, sink, pool, gate,
+# expect: machinations.wombat:43:1 error: "poll" does not start a statement. Did you mean pool? In a
+# expect: machinations.wombat:44:1 error: a drain is called a sink: sink y
+# expect: machinations.wombat:45:1 error: a trader is not drawn yet. For now there are: source, sink,
+# expect: machinations.wombat:46:6 error: "gold" is already used (line 40). Use another name.
+# expect: machinations.wombat:47:12 error: a node has no " : ". Put its text in quotes: gate g "hello"
+# expect: machinations.wombat:48:17 error: a node acts in one way: auto or click, not both.
+# expect: machinations.wombat:55:14 error: "gold" is already used (line 40). Use another name for the
+# expect: machinations.wombat:56:20 error: only one solid arrow takes id=: it names the line whose rate
+# expect: machinations.wombat:66:6 error: "--" is not a line of a Machinations diagram. Write -> to move
+# expect: machinations.wombat:67:6 error: "3": the text of a line goes after " : ", at the end: a ->
+# expect: machinations.wombat:68:1 error: "gold" does not start a statement. In a Machinations diagram,
+# expect: machinations.wombat:69:6 error: a line needs a node at each end: a -> b
+# expect: machinations.wombat:72:3 error: declare styles at the top level, outside the groups.
+# expect: machinations.wombat:74:1 error: only a group has a { } block here.
+# expect: machinations.wombat:49:6 error: no resource goes into a source: mine makes them. Use a pool
+# expect: machinations.wombat:50:7 error: no resource leaves a sink: spend takes them out of the game.
+# expect: machinations.wombat:51:6 error: resources do not go into an end. A dashed line says when the
+# expect: machinations.wombat:52:5 error: nothing leaves an end: win stops the game.
+# expect: machinations.wombat:53:6 error: the line leaves gold and comes back to it: the resources go
+# expect: machinations.wombat:54:23 error: "3 per turn" is not a rate. Write how many go in each step:
+# expect: machinations.wombat:56:18 error: "x" is not declared. Did you mean g?
+# expect: machinations.wombat:57:6 error: a dashed line to a line says what it does to it: gold ..> dig
+# expect: machinations.wombat:58:16 error: "+-1" is not what a dashed line can say. Write +1 or -2 (changes
+# expect: machinations.wombat:59:16 error: "=3" is not what a dashed line can say. To ask if it is equal,
+# expect: machinations.wombat:60:18 error: "5" is not what a dashed line can say. To add 5, write +5;
+# expect: machinations.wombat:61:18 error: +1i changes how often a line moves ("every"): point it to
+# expect: machinations.wombat:62:16 error: an end has no value to change. Say when the game stops: gold
+# expect: machinations.wombat:63:10 error: "dug" is not declared. Did you mean dig?
+# expect: machinations.wombat:64:1 error: "dig" is a line: a dashed line ends on it, but does not start
+# expect: machinations.wombat:65:9 error: "dig" is a line: only a dashed line goes to a line (a ..> dig
+# expect: machinations.wombat:70:13 error: "dig" is a line. Put the note on a node.
+
+source mine "Mine" push
+source idle "Idle"
+pool gold "Gold" start=10 Text
+sink spend "Spend" random
+end win "Win" auto
+poll x
+drain y
+trader t
+pool gold "Again"
+gate g "G" : hello
+pool p "P" auto click
+gold -> mine
+spend -> gold
+gold -> win
+win ..> gold
+gold -> gold
+mine -> gold id=dig : 3 per turn
+mine -> gold id=gold : 1
+gold -> spend -> x id=both : 1
+gold ..> dig
+gold ..> dig : +-1
+gold ..> dig : =3
+gold ..> spend : 5
+gold ..> spend : +1i
+gold ..> win : +1
+gold ..> dug : +1
+dig ..> gold : +1
+gold -> dig : 1
+gold -- spend
+gold "3" -> spend
+gold spend
+gold ->
+note "x" on dig
+group a "A" {
+  style s fill=#fff
+}
+mine -> gold { a }

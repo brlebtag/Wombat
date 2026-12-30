@@ -1,0 +1,15 @@
+diagram machinations "Three pools that control"
+source a "A" auto
+pool b "B"
+source c "C"
+pool d "D"
+source e "E" auto
+pool f "F"
+end stop "Stop"
+a -> b : 1
+c -> d id=supply : 1
+e -> f id=gather : 1
+b ..> c : >0
+b ..> gather : >=6
+f ..> supply : +1
+d ..> stop : >=15

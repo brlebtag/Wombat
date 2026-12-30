@@ -1,0 +1,82 @@
+diagram machinations "Big"
+source s0 auto
+pool p0
+converter c0 click
+pool q0
+s0 -> p0 id=l0 : 2
+p0 -> c0 : 5
+c0 -> q0 : 1
+q0 ..> l3 : +1
+source s1 auto
+pool p1
+converter c1 click
+pool q1
+s1 -> p1 id=l1 : 2
+p1 -> c1 : 5
+c1 -> q1 : 1
+q1 ..> l1 : +1
+source s2 auto
+pool p2
+converter c2 click
+pool q2
+s2 -> p2 id=l2 : 2
+p2 -> c2 : 5
+c2 -> q2 : 1
+q2 ..> l8 : +1
+source s3 auto
+pool p3
+converter c3 click
+pool q3
+s3 -> p3 id=l3 : 2
+p3 -> c3 : 5
+c3 -> q3 : 1
+q3 ..> l6 : +1
+source s4 auto
+pool p4
+converter c4 click
+pool q4
+s4 -> p4 id=l4 : 2
+p4 -> c4 : 5
+c4 -> q4 : 1
+q4 ..> l4 : +1
+source s5 auto
+pool p5
+converter c5 click
+pool q5
+s5 -> p5 id=l5 : 2
+p5 -> c5 : 5
+c5 -> q5 : 1
+q5 ..> l2 : +1
+source s6 auto
+pool p6
+converter c6 click
+pool q6
+s6 -> p6 id=l6 : 2
+p6 -> c6 : 5
+c6 -> q6 : 1
+q6 ..> l0 : +1
+source s7 auto
+pool p7
+converter c7 click
+pool q7
+s7 -> p7 id=l7 : 2
+p7 -> c7 : 5
+c7 -> q7 : 1
+q7 ..> l7 : +1
+source s8 auto
+pool p8
+converter c8 click
+pool q8
+s8 -> p8 id=l8 : 2
+p8 -> c8 : 5
+c8 -> q8 : 1
+q8 ..> l5 : +1
+q0 -> c1 : 1
+q1 -> c2 : 1
+q2 -> c3 : 1
+q3 -> c4 : 1
+q4 -> c5 : 1
+q5 -> c6 : 1
+q6 -> c7 : 1
+q7 -> c8 : 1
+

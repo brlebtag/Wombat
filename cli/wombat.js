@@ -79,6 +79,10 @@ The first line of a file says the kind of diagram:
                                     (drawn open; transaction, event); pool Shop { lane Sales
                                     { … } }; lines a -> b [cond], a -> b default, messages A ..> b;
                                     colors=bizagi on the first line: the colors of Bizagi
+  diagram machinations "Title"      the economy of a game: source mine "Mine" auto, pool gold "Gold" start=10,
+                                    sink, gate roll "Roll" random, converter shop "Shop" click, end; resources
+                                    move along mine -> gold id=dig : 3 (also D6, 25%, all, 5 every 60); a dashed
+                                    line changes or allows: carts ..> dig : +1, gold ..> win : >=100
 
 Example:
   diagram free "Deploy"

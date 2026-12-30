@@ -1,0 +1,7 @@
+diagram machinations "Shooter"
+source reload "Reload" auto
+pool clip "Ammo clip" start=25
+sink shoot "Shoot" auto
+reload -> clip : 25
+clip -> shoot : 1
+clip ..> reload : ==0

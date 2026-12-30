@@ -11,10 +11,10 @@ shop.wombat:1:1 error: the first line must say the kind of diagram, for example:
 The file must start with `diagram` and the kind (comments and empty lines may come first). Add a line such as `diagram free "My diagram"` at the top.
 
 ```
-shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual, flowchart, bpmn.
+shop.wombat:1:9 error: "flow" is not a kind of diagram Wombat knows. Known: free, uml class, uml object, uml package, uml component, uml deployment, uml usecase, uml activity, uml state, uml sequence, uml communication, db physical, db logical, db conceptual, flowchart, bpmn, machinations.
 ```
 
-Use one of the kinds of the list. For the steps of an algorithm, `diagram flowchart`; for a business process, `diagram bpmn`; for any shapes, `diagram free`.
+Use one of the kinds of the list. For the steps of an algorithm, `diagram flowchart`; for a business process, `diagram bpmn`; for the economy of a game, `diagram machinations`; for any shapes, `diagram free`.
 
 ## Texts, labels and blocks
 

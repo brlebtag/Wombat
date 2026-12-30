@@ -1,0 +1,21 @@
+diagram machinations "Interest, limits and groups" direction=right
+group bank "The bank" {
+  source interest "Interest" enable
+  pool gold "Gold" start=12000 auto push all
+}
+group shop "The shop" {
+  sink rent "Rent" auto all
+  gate split "Split" all
+  pool army "Army"
+}
+end broke "Broke"
+interest -> gold id=grow : 1 every D6 "Pay"
+gold ..> grow : +1%
+gold -> rent id=pay
+gold -> split : all
+split -> army : 2
+split -> rent : 1
+army ..> pay : +2 "upkeep"
+army ..> grow : +1i
+rent ..> broke : failed
+note "The bank pays once in a while." on interest

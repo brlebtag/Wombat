@@ -20,6 +20,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **collaboration** | in a composite structure diagram, a dashed ellipse with the roles that work together for one purpose: `collaboration Observer { role subject : Subject }`. [UML structure](uml/composite.md) |
 | **column** | a row of a table, in a physical model: its name, its type and its marks: `email varchar(255) unique`. [Databases](db/physical.md) |
 | **comment** | the rest of a line after `#` (with a space after it, in UML): for people, not for Wombat. [Your first diagram](start/01-first-diagram.md#when-something-is-wrong) |
+| **converter** | in a Machinations diagram, a node that takes some resources and gives others: `converter build "Build a cart" click`. [Machinations](economy/machinations.md) |
 | **crossing** | two lines that cross. `--check` counts them, and many crossings give a warning. [Checking](start/02-checking.md) |
 | **crow's foot** | the symbols at the ends of a line in a database diagram: a bar is one, a circle zero, the foot many. [Databases](db/physical.md#the-ends-of-a-line-how-many) |
 | **DBML** | the language of dbdiagram.io for the tables of a database. `wombat --from-dbml shop.dbml` reads it. [Databases](db/from-sql.md) |
@@ -51,6 +52,7 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **lifeline** | in a sequence diagram, a part that takes part in the talk, with its dashed line down: `lifeline web : WebShop`. [UML interactions](uml/README.md) |
 | **line** | a connection between two boxes: `a -> b`. [Free diagrams](free/lines.md) |
 | **lock** | the last word of a line you approved: Claude asks before changing it. [Talking](start/04-talking.md#lock-what-you-approved) |
+| **Machinations** | a notation for the economy of a game: what makes resources, keeps them and spends them, and what changes the rates: `diagram machinations`. [Machinations](economy/machinations.md) |
 | **message flow** | in BPMN, a dashed line from one pool to another, for what they send each other: `Customer ..> received`. [Flowcharts](process/bpmn.md) |
 | **metaclass** | in a profile diagram, an element of UML itself (Class, Property) that a stereotype extends: `metaclass Class`. [UML structure](uml/profile.md) |
 | **name** | how the code calls a box: `api` in `node api "Public API"`. Letters, digits, `_`, `.` and `-`, starting with a letter. [Free diagrams](free/boxes.md) |
@@ -59,17 +61,20 @@ The words of this guide, in the order of the alphabet, with the chapter that tea
 | **option** | `name=value` on a statement, with no spaces around `=`: `shape=cloud`, `fill=#eef`. [The reference](reference.md) |
 | **part** | in a composite structure diagram, a box inside a class for the role an object plays there: `part engine : Engine`. [UML structure](uml/composite.md) |
 | **participation** | in a conceptual model, whether every one of an entity takes part in a relationship: total (`==`, a double line) or partial (`--`). [Databases](db/conceptual.md) |
-| **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](process/bpmn.md) |
+| **pool** | in BPMN, a participant of a process (a company, a customer), drawn as a band: `pool Shop { … }`. A pool with nothing inside is drawn closed. [Flowcharts](process/bpmn.md). In a Machinations diagram, a place that keeps resources: `pool gold "Gold" start=10`. [Machinations](economy/machinations.md) |
 | **place** | a hint: `place a below b` (or `above`, `left of`, `right of`). [Free diagrams](free/layout.md#hints) |
 | **primary key** | the column (or columns) that names each row of a table: `id bigint pk`, `pk (a, b)`. [Databases](db/physical.md) |
 | **profile** | a package of stereotypes that adds a team's own words to UML: `profile Persistence { … }`, used with `..> <<apply>>`. [UML structure](uml/profile.md) |
 | **qualifier** | in a class diagram, a key on the side of a class that picks the other end of an association: `Bank [account : Number] -- Person`. [UML structure](uml/class.md) |
 | **rank same** | a hint: these boxes on the same layer. [Free diagrams](free/layout.md#hints) |
+| **rate** | in a Machinations diagram, how many resources move along a line in each step: `mine -> gold : 3`. [Machinations](economy/machinations.md) |
 | **relationship** | in a conceptual model, how entities are related, drawn as a diamond: `relationship Places`. [Databases](db/conceptual.md) |
 | **remark** | your note to Claude, in the file: `remark "…" on a, b`. It draws nothing. [Talking](start/04-talking.md#a-remark-you-to-claude) |
 | **schema** | in a database, a set of tables with a name, as a folder: `schema sales { table orders { … } }`, and the table is `sales.orders`. [Databases](db/physical.md#schemas) |
 | **shape** | how a box looks: `box`, `rounded`, `cylinder`, `cloud`, `person`… [Free diagrams](free/boxes.md) |
 | **sheet** | one picture with several others side by side, the name of each under it: `--sheet -o compare.png`. [Checking](start/02-checking.md#side-by-side---sheet) |
+| **sink** | in a Machinations diagram, a node that takes resources out of the game: `sink rent "Rent" auto`. The books also call it a drain. [Machinations](economy/machinations.md) |
+| **source** | in a Machinations diagram, a node that makes resources: `source mine "Mine" auto`. [Machinations](economy/machinations.md) |
 | **specialization** | in a conceptual model, the kinds of an entity: `specialization Employee { Secretary; Engineer }`, a circle between the superclass and its subclasses. [Databases](db/conceptual.md#specialization-the-kinds-of-an-entity) |
 | **stereotype** | a UML keyword in guillemets: `<<entity>>`, drawn «entity». [UML structure](uml/README.md) |
 | **studio** | the page of Wombat (`index.html`): the code, the picture, the menus. [The studio](start/03-the-studio.md) |

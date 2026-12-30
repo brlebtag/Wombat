@@ -1,0 +1,11 @@
+diagram machinations "A mine that grows" direction=up
+source mine "Mine" auto
+pool gold "Gold"
+converter build "Build a cart" click
+pool carts "Carts"
+end rich "Rich"
+mine -> gold id=dig : 1
+gold -> build : 10
+build -> carts : 1
+carts ..> dig : +1
+gold ..> rich : >=100

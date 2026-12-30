@@ -4,7 +4,7 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-- [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters and the lines between them, with dashed lines that change the rate of another line. The prototype is done (a line that ends on a line works, with no change in the layout); two stages follow, and playing the diagram is a fourth, only if wanted.
+- [Machinations diagrams](machinations.md): a new kind, `diagram machinations`, for the economy of a game: sources, pools, sinks, gates, converters and the lines between them, with dashed lines that change the rate of another line. The prototype and the first version are done (0.50.0: `source`, `sink`, `pool`, `gate`, `converter`, `end`, and a dashed line that ends on a line). Next: `trader`, `delay`, `queue`, `register` and `resource`; playing the diagram is a last stage, only if wanted.
 
 ## Done
 

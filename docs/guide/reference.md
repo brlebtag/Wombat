@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.49.1 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.50.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -39,6 +39,7 @@ diagram <kind> ["Title"] [direction=down|right|up|left] [frame=on]   (frame: UML
 | `db logical` | entities and attributes (types optional), keys, and lines written by hand with how many at each end (goes right by default) |
 | `flowchart` | the steps of an algorithm or a process, with the symbols of ISO 5807: start, process, decision, data, documents…; lanes (goes down by default) |
 | `bpmn` | business processes in BPMN 2.0: events, tasks, gateways, data, pools and lanes, messages between pools (goes right by default) |
+| `machinations` | the economy of a game: sources, pools, sinks, gates, converters, and the lines that move resources or change something (goes right by default) |
 
 ## diagram free
 
@@ -338,6 +339,30 @@ A business process in BPMN 2.0 ([the chapter](process/bpmn.md)). It goes right u
 **Checks:** a sequence flow stays in its pool; a message goes between two pools; data joins a task or an event with `..>`; nothing into a start or a boundary event, nothing out of an end; a boundary event is on a task, a sub-process or a call, and has a way out; after an event-based gateway, events or receive tasks; one default way at most; once there is a pool, every step is in one; a sequence flow does not cross the border of a sub-process drawn open, which has a start inside with no sign (an event sub-process: a start with a sign, and no line in or out). Warnings: a gateway with one way in and one out, a way out of an exclusive or inclusive gateway with no name, condition or default, a step no start event reaches, a pool with a process and no end event.
 
 **Not drawn yet:** the cancel and compensation of a transaction, conversations, choreographies; the names of pools turned sideways.
+
+## diagram machinations
+
+The economy of a game ([the chapter](economy/machinations.md)). It goes right unless the first line says `direction=`. Wombat draws it; it does not play it.
+
+| Statement | Example |
+|---|---|
+| what makes resources, keeps them, takes them out | `source mine "Mine" auto`, `pool gold "Gold" start=10`, `sink rent "Rent" auto` |
+| what shares them out, turns them into others | `gate roll "Roll" random`, `converter build "Build a cart" click` |
+| what stops the game | `end win "Victory"` |
+| resources that move, with their rate | `mine -> gold : 3`, `a -> b -> c` |
+| a name for a line | `mine -> gold id=dig : 1` |
+| a line that changes or allows something | `carts ..> dig : +1` (a line), `gold ..> win : >=100` (a node) |
+| a group, a note, a style, the hints | as in `diagram free` |
+
+**When a node acts:** `auto` (every step), `click` (the player), `enable` (once, at the start), or nothing (passive). **How:** `push` (a pool sends, instead of taking), `all` (a pool, a gate, a sink: all or nothing), `random` (a gate: by chance).
+
+**Rates,** after ` : ` on `->`: `3`, `D6`, `2D6+1`, `25%`, `all`, `5 every 60`; nothing is 1. **On `..>`:** nothing or `failed` (makes it act), `>=6`, `<3`, `==0`, `!=0`, `1..5` (allows it), `+1`, `-2`, `+1/3`, `+5%` (changes it), `=` (the same value), `+1i` (changes the `every` of a line). A text in quotes at the end is a caption: `: 3 "Dig"`.
+
+**Options of a node, a group or a note:** `style`, `fill`, `stroke`, `text`, `line`, `size`, `bold`, `italic`; of a pool, also `start`. **Of a line:** `id` (a solid line), `style`, `stroke`, `text`, `line`, `bold`, `italic`, `weight` (a solid line weighs 8, a dashed one 1).
+
+**Checks:** nothing goes into a source; no resource leaves a sink; an end has only dashed lines into it, with a condition or a trigger; each text is one of those above. Warnings: a source, a sink, a converter or a gate that nothing makes act; a converter with no way in or out; chances of a random gate under 100%; chances mixed with parts; an end no line reaches.
+
+**Not drawn yet:** `trader`, `delay`, `queue`, `register`, `resource`.
 
 ## The conversation in the file
 

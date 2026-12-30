@@ -1,0 +1,47 @@
+diagram machinations "A village"
+# A bigger economy: wood, stone and food, villagers and soldiers, and a raid every 10 steps.
+# Run: wombat examples/game-village.wombat
+
+source forest "Forest" auto
+source quarry "Quarry" auto
+source farm "Farm" auto
+pool wood "Wood" start=20
+pool stone "Stone"
+pool food "Food" start=10
+sink eat "Meals" auto
+converter hut "Build a hut" click
+converter wall "Build a wall" click
+converter train "Train a soldier" click
+pool huts "Huts"
+pool walls "Walls"
+pool people "Villagers" start=3
+pool army "Soldiers"
+source raid "Raid" auto
+gate fight "Fight" random
+pool lost "Raids lost"
+sink won "Raids won"
+end over "Defeat"
+end victory "Victory"
+
+forest -> wood id=chop : 2
+quarry -> stone id=dig : 1
+farm -> food id=harvest : 3
+food -> eat id=meals : 3
+wood -> hut : 10
+hut -> huts : 1
+stone -> wall : 15
+wall -> walls : 1
+people -> train : 1
+food -> train : 5
+train -> army : 1
+raid -> fight : 1 every 10
+fight -> won id=chance : 20%
+fight -> lost : 80%
+
+huts ..> people : +2
+people ..> chop : +1
+people ..> meals : +1
+walls ..> chance : +5%
+army ..> chance : +10%
+lost ..> over : >=3
+walls ..> victory : >=10

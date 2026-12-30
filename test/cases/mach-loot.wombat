@@ -1,0 +1,14 @@
+diagram machinations "Loot"
+source boxes "Loot boxes" click
+gate roll "Rarity roll" random
+pool legendary "Legendary"
+pool epic "Epic"
+pool rare "Rare"
+pool uncommon "Uncommon"
+pool common "Common"
+boxes -> roll : 1
+roll -> legendary : 0.5%
+roll -> epic : 4.5%
+roll -> rare : 15%
+roll -> uncommon : 30%
+roll -> common : 50%
