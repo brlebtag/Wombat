@@ -1,0 +1,20 @@
+diagram uml deployment "Texts of the lines that start at a group" direction=down
+device browser "Browser"
+node server "Server" {
+  environment flows "Flows" {
+    artifact receive "receive"
+    artifact send "send"
+    artifact screens "screens"
+    artifact health "health"
+  }
+  environment live "Live" { artifact realtime "realtime" }
+  node data "Database" { artifact tables "tables" }
+}
+node erp "ERP"
+node speech "Speech to text"
+browser -- screens : HTTPS
+receive -- health : check
+flows -- data : SQL and triggers
+flows -- realtime : POST /broadcast
+flows -- erp : delivery callback
+flows -- speech : audio

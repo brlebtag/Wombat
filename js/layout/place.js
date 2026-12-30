@@ -178,6 +178,7 @@
     sockets(model, R, byId);
     R.ends = named.concat(endLabels(model, R, named, opt.textOnText));
     setTexts(model, R);
+    groupTexts(model, R);
     groupNames(model, R);
     flowMarks(model, R);
     R.bounds = bounds(R);
@@ -387,6 +388,75 @@
     }
   }
 
+  // how far a text is from its line
+  function away(pts, L) {
+    let d = Infinity;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [a, b] = [pts[i], pts[i + 1]];
+      const dx = Math.max(0, Math.min(a[0], b[0]) - (L.x + L.w), L.x - Math.max(a[0], b[0])), dy = Math.max(0, Math.min(a[1], b[1]) - (L.y + L.h), L.y - Math.max(a[1], b[1]));
+      d = Math.min(d, Math.sqrt(dx * dx + dy * dy));
+    }
+    return d;
+  }
+
+  // a line to a group is laid out to a box inside it, and cut at the border: when its text was on the part that went
+  // away, it goes beside the part that is seen, where it touches nothing, as near the middle as it can
+  const AWAY = 20;
+  function groupTexts(m, R) {
+    const groups = new Set(m.groups.map((g) => g.id)), byId = new Map(m.nodes.map((n) => [n.id, n]));
+    // the group at an end of a line: the end itself, or the group whose border the end is a point of
+    const groupAt = (id) => (groups.has(id) ? id : byId.has(id) && byId.get(id).border ? byId.get(id).parent : null);
+    // the text is in the group, and the line is not (both ends in the group: the line is in it too)
+    const shut = (r, b) => b && r.label.x >= b.x && r.label.x + r.label.w <= b.x + b.w && r.label.y >= b.y && r.label.y + r.label.h <= b.y + b.h
+      && r.points.every(([x, y]) => x <= b.x + 0.1 || x >= b.x + b.w - 0.1 || y <= b.y + 0.1 || y >= b.y + b.h - 0.1);
+    const lost = m.edges.filter((e) => {
+      const r = R.edges[e.id], ends = [groupAt(e.src), groupAt(e.dst)].filter(Boolean);
+      return r && r.label && !e.assocClass && ends.length && r.points.length > 1 && (away(r.points, r.label) > AWAY || ends.some((g) => shut(r, R.clusters[g])));
+    });
+    if (!lost.length) return;
+    const boxes = Object.keys(R.nodes).flatMap((id) => (byId.has(id) ? D.solid(byId.get(id), R.nodes[id]) : []));
+    const walls = []; // the borders of the groups, and the strip with their names
+    for (const g of m.groups) {
+      const b = R.clusters[g.id]; if (!b) continue;
+      const top = groupPad(g).top;
+      walls.push({ x: b.x, y: b.y, w: b.w, h: top - 4 }, { x: b.x, y: b.y + b.h, w: b.w, h: 0 }, { x: b.x, y: b.y, w: 0, h: b.h }, { x: b.x + b.w, y: b.y, w: 0, h: b.h });
+    }
+    const on = (a, b) => a.x < b.x + b.w + 2 && b.x < a.x + a.w + 2 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+    const todo = new Set(lost.map((e) => e.id));
+    for (const e of lost) {
+      const r = R.edges[e.id], { w, h } = r.label, P = r.points;
+      const cost = (b) => {
+        let k = 0;
+        for (const x of boxes) if (on(b, x)) k += 5;
+        for (const x of walls) if (on(b, x)) k += 3;
+        for (const x of R.ends) if (on(b, x)) k += 4;
+        for (const o of m.edges) {
+          const q = R.edges[o.id]; if (!q) continue;
+          if (q.label && !todo.has(o.id) && on(b, q.label)) k += 4;
+          for (let i = 0; i + 1 < q.points.length; i++) { const [s, t] = [q.points[i], q.points[i + 1]]; if (on(b, { x: Math.min(s[0], t[0]), y: Math.min(s[1], t[1]), w: Math.abs(t[0] - s[0]), h: Math.abs(t[1] - s[1]) })) k += 3; }
+        }
+        return k;
+      };
+      const len = []; let total = 0;
+      for (let i = 0; i + 1 < P.length; i++) { len.push(Math.abs(P[i + 1][0] - P[i][0]) + Math.abs(P[i + 1][1] - P[i][1])); total += len[i]; }
+      let best = null, bk = Infinity, bd = Infinity, at = 0;
+      for (let i = 0; i + 1 < P.length; i++) {
+        const [a, b] = [P[i], P[i + 1]], up = Math.abs(a[0] - b[0]) < 0.05;
+        for (let t = 0; t <= len[i]; t += 6) {
+          const x = a[0] + Math.sign(b[0] - a[0]) * t, y = a[1] + Math.sign(b[1] - a[1]) * t;
+          const far = Math.abs(at + t - total / 2);
+          for (const c of up ? [{ x: x + 6, y: y - h / 2 }, { x: x - 6 - w, y: y - h / 2 }] : [{ x: x - w / 2, y: y + 4 }, { x: x - w / 2, y: y - 4 - h }]) {
+            const k = cost(Object.assign(c, { w, h })) + (len[i] < (up ? h : w) ? 1 : 0); // better on a piece as long as the text
+            if (k < bk || (k === bk && far < bd)) { bk = k; bd = far; best = c; }
+          }
+        }
+        at += len[i];
+      }
+      r.label = { x: Math.round(best.x * 10) / 10, y: Math.round(best.y * 10) / 10, w, h };
+      todo.delete(e.id);
+    }
+  }
+
   // the constraints of a generalization set (UML), {disjoint, complete}: beside the triangle its lines share
   function setTexts(m, R) {
     for (const e of m.edges) {
@@ -546,6 +616,7 @@
 
   W.place = place;
   W.place.bounds = bounds;
+  W.place.away = away;
   W.place.LABEL_SIZE = LABEL_SIZE;
   W.place.END_SIZE = END_SIZE;
 })(globalThis.Wombat = globalThis.Wombat || {});

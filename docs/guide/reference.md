@@ -1,6 +1,6 @@
 # Reference
 
-Everything Wombat 0.52.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
+Everything Wombat 0.53.0 reads and does, on one page. The chapters teach it: [first diagram](start/01-first-diagram.md), [free diagrams](free/README.md), [checking a diagram](start/02-checking.md), [UML: the structure](uml/README.md), [UML: the behavior](uml/README.md), [UML: the interactions](uml/README.md), [the studio](start/03-the-studio.md), [talking with Claude in the file](start/04-talking.md), [databases](db/README.md). When something goes wrong: [common problems](problems.md); the words: [the glossary](glossary.md).
 
 ## The file
 
@@ -225,7 +225,7 @@ The two interaction diagrams ([sequence](uml/sequence.md), [communication](uml/c
 
 **The layout numbers** of `--check`: crossings (pieces of lines that cross), bends (corners of the lines), length (of all the lines, in pixels), overlaps (boxes on boxes, boxes in a group not theirs), lines through boxes, lines on lines (two lines on the same track), texts on things (labels on boxes, lines or other labels).
 
-**The warnings of the layout** (on the page and on the command line, also without `--check`): boxes or groups on each other, a box inside a group not its own, a line over a box, two lines on top of each other, a label on a box, a line or another label, many crossings (at least 4, and more than a third of the lines), text smaller than 9, and letters the font inside Wombat does not have.
+**The warnings of the layout** (on the page and on the command line, also without `--check`): boxes or groups on each other, a box inside a group not its own, a line over a box, two lines on top of each other, a label on a box, a line or another label, a label more than 40 pixels away from its line, many crossings (at least 4, and more than a third of the lines), text smaller than 9, and letters the font inside Wombat does not have.
 
 ## diagram db physical, logical
 

@@ -54,6 +54,7 @@ Wombat warns about:
 - a line that passes over a box;
 - two lines on top of each other (they read as one line);
 - a label on a box, on a line or on another label;
+- a label more than 40 pixels away from its own line (it seems to belong to nothing);
 - many crossings (more than a third of the lines, and at least 4);
 - text smaller than 9 pixels;
 - letters that the font inside Wombat does not have (they are drawn as "?").

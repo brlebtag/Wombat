@@ -81,6 +81,8 @@
     const labels = [];
     const eById = new Map(m.edges.map((e) => [e.id, e]));
     for (const e of m.edges) { const L = R.edges[e.id] && R.edges[e.id].label; if (L && e.text) labels.push({ b: L, edge: e.id, txt: e.text }); }
+    // the text of a line, far from it: it seems to belong to nothing (a sub-language that draws its texts itself decides)
+    for (const e of m.edges) { const r = R.edges[e.id]; if (r && r.label && e.text && !e.ownLabel && !e.assocClass && W.place.away(r.points, r.label) > 40) problems.push({ kind: 'labelAway', e, txt: e.text, d: Math.round(W.place.away(r.points, r.label)) }); }
     for (const l of R.ends) labels.push({ b: l, edge: l.edge, txt: l.txt, line: l.line });
     for (const l of labels) {
       const own = eById.get(l.edge) || { id: `port ${l.txt}`, line: l.line, col: 1, port: true };
@@ -113,6 +115,7 @@
       else if (p.kind === 'groupOn') warn(p.b.line, p.b.col, `the groups "${p.a.id}" and "${p.b.id}" are on each other.`);
       else if (p.kind === 'through' && p.e.kind !== 'anchor' && once('t' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the line ${name(p.e)} passes over the box "${p.n.id}". Try place, rank same, or direction=right.`);
       else if (p.kind === 'lineOn') warn(p.b.line, p.b.col, `the lines ${name(p.a)} (line ${p.a.line}) and ${name(p.b)} run on top of each other for ${p.len} pixels: they read as one.`);
+      else if (p.kind === 'labelAway') warn(p.e.line, p.e.col, `the text "${p.txt}" of the line ${name(p.e)} is ${p.d} pixels away from its line: it seems to belong to nothing.`);
       else if (p.kind === 'labelOnBox' && once('lb' + p.e.id + p.n.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of ${p.e.port ? 'a port' : `the line ${name(p.e)}`} sits on the box "${p.n.id}".`);
       else if (p.kind === 'labelOnLine' && once('ll' + p.e.id + p.other.id)) warn(p.e.line, p.e.col, `the text "${p.txt}" of ${p.e.port ? 'a port' : `the line ${name(p.e)}`} sits on the line ${name(p.other)} (line ${p.other.line}).`);
       else if (p.kind === 'labelOnLabel' && once('lt' + p.e.id + p.other.id)) warn(p.other.line, p.other.col, `the texts "${p.txt}" and "${p.txt2}" are on each other (lines ${p.e.line} and ${p.other.line}).`);
