@@ -1,6 +1,6 @@
 # A title wider than its picture
 
-Found while writing the test of 0.54.0: a small diagram with a long title loses the end of the title. Nothing here is built yet.
+Found while writing the test of 0.54.0: a small diagram with a long title loses the end of the title.
 
 ## What happens
 
@@ -37,6 +37,8 @@ One small version:
 1. The picture grows, with a test of a long title in a small diagram, and one with `direction=right`.
 2. No other picture of the tests or of the guide may change.
 
-## Still open
+## How it turned out (0.55.0)
 
-- **Where the diagram stays when the picture grows.** Recommendation: at the left, under the start of the title. The other way is to center it, but then the diagram moves when only the title changes.
+- The picture grows as planned, and the diagram stays at the left, under the start of the title.
+- The example of this plan is now 334 pixels wide in place of 174, and the whole title is seen.
+- No other picture of the tests, the examples or the guide changed.

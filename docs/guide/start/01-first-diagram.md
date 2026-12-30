@@ -25,7 +25,7 @@ test -> prod : green
 
 [▶ Open in the studio](https://brlebtag.github.io/Wombat/#code=HccxDoAgDEbhvaf4w84FGJi8CKYVSVCaAibe3uDy8j0uKVu6cJgI3CZa2-uI5YGPMNGGAJ39pN8-Yp-l8sKQPmhljVpjBGQTuekD&name=start-first)
 
-- The **first line** says the kind of diagram (`free`) and its title, in quotes.
+- The **first line** says the kind of diagram (`free`) and its title, in quotes. When the title is wider than the diagram, the picture grows to hold it.
 - Each other line connects boxes. `dev -> repo` draws a box `dev`, a box `repo` and an arrow from one to the other. A name you use in a line becomes a box: there is nothing else to declare.
 - The text after ` : ` (a colon with a space on each side) is the **label** of the line.
 - `repo -> build -> test` is a **chain**: two lines in one.

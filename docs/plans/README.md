@@ -4,7 +4,7 @@ Every new idea becomes a plan here: what changes in Wombat, the recommendations 
 
 ## Still open
 
-- [A title wider than its picture](long-titles.md): a small diagram with a long title loses the end of the title, with no warning. The picture would grow to the right to hold it. No diagram of today is cut, and none would change. One small stage.
+Nothing now.
 
 ## Archived
 
@@ -16,6 +16,7 @@ Written, and put away. **None of these is started, suggested or counted as open,
 
 The plans whose stages are all done. Each one ends with "How it turned out".
 
+- [A title wider than its picture](long-titles.md): a small diagram with a long title lost the end of the title. The picture now grows to the right to hold it. Done: 0.55.0.
 - [Two fk lines drawn on top of each other](lines-on-lines-in-a-database-diagram.md): from the ToReplyMe project. When two lines would share a stretch, one gets another track, or its end moves 6 pixels. Done: 0.54.0.
 - [Line texts drawn inside a group, far from their lines](line-texts-inside-a-group.md): from the ToReplyMe project. The text of a line to a group goes beside the part of the line that is seen, and a text far from its line gets a warning. Done: 0.53.0.
 - [`place` next to a node that holds other boxes](place-a-node-with-a-block.md): from the ToReplyMe project. `place` and `rank same` take a group, also a UML node with a block, and move it whole. Done: 0.52.0.

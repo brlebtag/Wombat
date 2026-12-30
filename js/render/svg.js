@@ -62,6 +62,9 @@
     const fp = model.frame ? 8 : 0; // the frame of UML keeps 8 pixels more around the picture
     const ox = PAD + fp - B.x, oy = PAD + fp + head - B.y;
     let Wd = Math.ceil(B.w + 2 * PAD + 2 * fp), Ht = Math.ceil(B.h + 2 * PAD + head + 2 * fp);
+    // a title wider than the picture: the picture grows to the right to hold it (the boxes stay at the left)
+    const titleEnd = model.title && !model.frame ? PAD + T.width(model.title, { size: 14, bold: true }) : 0;
+    if (titleEnd > Wd) Wd = Math.ceil(titleEnd + PAD);
     // UML's frame: a rectangle around the diagram, with its kind and name in the tab at the top left
     let frame = '';
     if (model.frame) {

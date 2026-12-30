@@ -1,0 +1,5 @@
+diagram free "Each line arrives where the other one leaves"
+a -> d
+a -> c
+b -> d
+b -> c
